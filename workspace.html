@@ -68,6 +68,7 @@ If you found this:
     <script id="class_system" src="modules/class/surroundsound/mic_panner.js" defer></script>
 
     <script id="class_system" src="modules/class/worklet/Visualizer.js" defer></script>
+    <script id="class_system" src="modules/class/worklet/VUMeter.js" defer></script>
     <script id="class_system" src="modules/class/worklet/LoudnessMeter.js" defer></script>
     <script id="class_system" src="modules/class/worklet/AudioRecorder.js" defer></script>
 
@@ -364,56 +365,40 @@ If you found this:
                 <div class="monosource_titlebarcontents monosource_titlebarpadding" id="performancecard">
                     <span class="monosource_span">
                         <div>
-                            <span class="monosource_span">
+                            <span class="monosource_span performance">
                                 <img src="icons/monosource/animation.svg" alt="Icon" width="14px" height="14px"
                                     class="logo-onprimary">
-                                <div class="spacerelement2">
-                                    <!-- This space is for layout purposes -->
-                                </div>
                                 <strong class="monospace_font_sub">FPS</strong>
-                                <div class="spacerelement2"></div>
                                 <p id="fpsText" class="monospace_font_sub">--</p>
+                                <span id="fpsSparkline" class="datatype">{l:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}</span>
                             </span>
-                            <span class="monosource_span">
+                            <span class="monosource_span performance">
                                 <img src="icons/monosource/memory.svg" alt="Icon" width="14px" height="14px"
                                     class="logo-onprimary">
-                                <div class="spacerelement2">
-                                    <!-- This space is for layout purposes -->
-                                </div>
                                 <strong class="monospace_font_sub">CPU</strong>
-                                <div class="spacerelement2"></div>
                                 <p id="cpuText" class="monospace_font_sub">--</p>
+                                <span id="cpuSparkline" class="datatype">{l:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}</span>
                             </span>
                         </div>
-                        <div class="divider_vert"></div>
-                        <canvas height="32px" id="perfCanvas1"></canvas>
                     </span>
                     <hr class="spacerelement2">
                     <span class="monosource_span">
                         <div>
-                            <span class="monosource_span">
+                            <span class="monosource_span performance">
                                 <img src="icons/monosource/memory_alt.svg" alt="Icon" width="14px" height="14px"
                                     class="logo-onprimary">
-                                <div class="spacerelement2">
-                                    <!-- This space is for layout purposes -->
-                                </div>
                                 <strong class="monospace_font_sub">RAM</strong>
-                                <div class="spacerelement2"></div>
                                 <p id="ramText" class="monospace_font_sub">--</p>
+                                <span id="ramSparkline" class="datatype">{l:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}</span>
                             </span>
-                            <span class="monosource_span">
+                            <span class="monosource_span performance">
                                 <img src="icons/monosource/gpu.svg" alt="Icon" width="14px" height="14px"
                                     class="logo-onprimary">
-                                <div class="spacerelement2">
-                                    <!-- This space is for layout purposes -->
-                                </div>
                                 <strong class="monospace_font_sub">GPU</strong>
-                                <div class="spacerelement2"></div>
                                 <p id="gpuText" class="monospace_font_sub">--</p>
+                                <span id="gpuSparkline" class="datatype">{l:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}</span>
                             </span>
                         </div>
-                        <div class="divider_vert"></div>
-                        <canvas height="32px" id="perfCanvas2"></canvas>
                     </span>
                 </div>
             </span>
@@ -561,15 +546,6 @@ If you found this:
             </div>
         </div>
 
-        <div class="masterSlider_container">
-            <div class="monosource_knob_volumeparent">
-                <div class="monosource_knob_volumegraphicguide_small" data-jackcolor="stereo"></div>
-                <div id="masterSlider_graphic" class="monosource_knob_volumegraphic_small">
-                </div>
-                <input type="range" id="masterSlider" class="monosource_knob" min="0" max="1" step="0.001" value="1">
-            </div>
-        </div>
-
         <div class="vumeter_container" id="vumetercard">
             <div class="vumeter_wrapper" data-channel="left">
                 <div class="needle" id="leftvu"></div>
@@ -596,31 +572,22 @@ If you found this:
 
             <span class="topbar_backdrop" id="topbar_backdrop"></span>
 
-            <div class="deckbar">
-                <button class="deckbarbutton alt-menu-item" aria-details="start" data-state="active" data-editor="A" accesskey="q">
-                    <img src="icons/monosource/sampler.svg" alt="Legend Icon" width="18px" height="18px">
-                    <span data-type="deckbar">Sampler</span>
-                </button>
-                <button class="deckbarbutton alt-menu-item" aria-details="start" data-state="inactive" data-editor="E" accesskey="w">
-                    <img src="icons/monosource/deck-icon.svg" alt="Legend Icon" width="18px" height="18px">
-                    <span data-type="deckbar">Looper</span>
-                </button>
-                <button class="deckbarbutton alt-menu-item" aria-details="middle" data-state="inactive" data-editor="C" accesskey="e">
-                    <img src="icons/monosource/videoclip.svg" alt="Legend Icon" width="18px" height="18px">
-                    <span data-type="deckbar">Program</span>
-                </button>
-                <button class="deckbarbutton alt-menu-item" aria-details="middle" data-state="inactive" data-editor="D" accesskey="r">
-                    <img src="icons/monosource/spectrogram.svg" alt="Legend Icon" width="18px" height="18px">
-                    <span data-type="deckbar">Spectator</span>
-                </button>
-                <button class="deckbarbutton alt-menu-item" aria-details="middle" data-state="inactive" data-editor="B" accesskey="t">
-                    <img src="icons/monosource/bbcode.svg" alt="Legend Icon" width="18px" height="18px">
-                    <span data-type="deckbar">Script Editor</span>
-                </button>
-                <hr class="spacer_deckbar">
-            </div>
-
             <div class="deckbarbottom">
+                <button class="deckbarbutton alt-menu-item" aria-details="start" data-state="active" data-editor="A" accesskey="q" title="Sampler">
+                    <img src="icons/monosource/sampler.svg" alt="Legend Icon" width="18px" height="18px">
+                </button>
+                <button class="deckbarbutton alt-menu-item" aria-details="start" data-state="inactive" data-editor="E" accesskey="w" title="Looper">
+                    <img src="icons/monosource/deck-icon.svg" alt="Legend Icon" width="18px" height="18px">
+                </button>
+                <button class="deckbarbutton alt-menu-item" aria-details="middle" data-state="inactive" data-editor="C" accesskey="e" title="Program">
+                    <img src="icons/monosource/videoclip.svg" alt="Legend Icon" width="18px" height="18px">
+                </button>
+                <button class="deckbarbutton alt-menu-item" aria-details="middle" data-state="inactive" data-editor="D" accesskey="r" title="Waveform Spectator">
+                    <img src="icons/monosource/spectrogram.svg" alt="Legend Icon" width="18px" height="18px">
+                </button>
+                <button class="deckbarbutton alt-menu-item" aria-details="middle" data-state="inactive" data-editor="B" accesskey="t" title="Teleprompter Script Editor">
+                    <img src="icons/monosource/bbcode.svg" alt="Legend Icon" width="18px" height="18px">
+                </button>
                 <hr class="spacer_deckbarbottom">
                 <div class="editortool" data-editor="A">
                     <button id="StopAllAudio" class="deckbarbuttonicon aprt-1_1" title="Panic [Backspace]">
@@ -656,11 +623,6 @@ If you found this:
                             class="logo-onprimary">
                     </button>
                     <hr class="spacerelement">
-                    <label for="playanimation" class="monospace_font_sub">
-                        Preview Animation
-                    </label>
-                    <hr class="spacerelement2">
-                    <input type="checkbox" class="monosource_checkbox_small" id="playanimation">
                     <hr class="spacerelement">
                     <div>
                         <strong class="mns-text-small monospace_font_sub">Slides</strong>
@@ -690,23 +652,9 @@ If you found this:
                 </div>
                 <div class="editortool" id="showdeck" data-editor="D" hidden>
                     <span class="monosource_span mns-text-small monospace_font_sub">
-                        Video
+                        Zoom
                     </span>
-                    <input type="range" class="monosource_range_default width75" id="zoomslider_1" value="1" min="1" max="10"
-                        step="0.5">
-                    <input type="range" class="monosource_range_default width75" id="zoomslider_2" value="1" min="1" max="10"
-                        step="0.5">
-                    <hr class="spacerelement">
-                    <span class="monosource_span mns-text-small monospace_font_sub">
-                        Audio
-                    </span>
-                    <input type="range" class="monosource_range_default width75" id="zoomslider_A" value="1" min="1" max="10"
-                        step="0.5">
-                    <input type="range" class="monosource_range_default width75" id="zoomslider_B" value="1" min="1" max="10"
-                        step="0.5">
-                    <input type="range" class="monosource_range_default width75" id="zoomslider_C" value="1" min="1" max="10"
-                        step="0.5">
-                    <input type="range" class="monosource_range_default width75" id="zoomslider_D" value="1" min="1" max="10"
+                    <input type="range" class="monosource_range_default width75" id="zoomslider" value="1" min="1" max="10"
                         step="0.5">
                 </div>
             </div>
@@ -736,67 +684,28 @@ If you found this:
                     <span>Source</span>
                     <hr class="spacer">
                 </span>
-                <div id="volume-mixer" data-divider="half">
-                    <span class="decktitle">Sampler</span>
-                    <div class="volume-mixer-child">
-                        <div class="version_flex">
-                            <input type="range" id="samplerGainSlider" class="volume_mixer_slider" min="0" max="2" step="0.01"
-                                value="1" title="Volume">
-                            <hr class="spacerelement2">
-                            <h6>Volume</h6>
-                            <h6 id="samplerGainValue" class="monospace_font">100%</h6>
-                        </div>
-                    </div>
-
-                    <hr class="divider">
-
-                    <span class="decktitle">Looper</span>
-                    <div class="volume-mixer-child">
-                        <div class="version_flex">
-                            <input type="range" id="looperGainSlider" class="volume_mixer_slider" min="0" max="2" step="0.01"
-                                value="1" title="Volume">
-                            <hr class="spacerelement2">
-                            <h6>Volume</h6>
-                            <h6 id="looperGainValue" class="monospace_font">100%</h6>
-                        </div>
-                    </div>
-
-                    <hr class="divider">
-
-                    <span class="decktitle">Ident</span>
-                    <div class="volume-mixer-child">
-                        <div class="version_flex">
-                            <input type="range" id="identGainSlider" class="volume_mixer_slider" min="0" max="2" step="0.01"
-                                value="1" title="Volume">
-                            <hr class="spacerelement2">
-                            <h6>Volume</h6>
-                            <h6 id="identGainValue" class="monospace_font">100%</h6>
-                        </div>
-                    </div>
-
-                    <hr class="divider">
-                    <span class="decktitle">Return</span>
-                    <div class="volume-mixer-child">
-                        <div class="version_flex">
-                            <input type="range" id="listengainSlider" class="volume_mixer_slider" min="0" max="2" step="0.01"
-                                value="1" title="Volume">
-                            <hr class="spacerelement2">
-                            <h5>IN A</h5>
-                            <h6>Volume</h6>
-                            <h6 id="listengainValue" class="monospace_font">100%</h6>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="version_flex">
-                            <input type="range" id="listengainSlider2" class="volume_mixer_slider" min="0" max="2" step="0.01"
-                                value="1">
-                            <hr class="spacerelement2">
-                            <h5>IN B</h5>
-                            <h6>Volume</h6>
-                            <h6 id="listengainValue2" class="monospace_font">100%</h6>
-                        </div>
-                    </div>
-                </div>
+                    <span class="margin8 decktitle decksub monosource_span">
+                        <span>Sampler</span>
+                        <hr class="spacer">
+                        <input type="range" id="samplerGainSlider" class="volume_mixer_slider_horizontal widthhalf" min="0" max="2" step="0.01" value="1" title="Volume">
+                        <hr class="spacerelement2">
+                        <code id="samplerGainValue">100%</code>
+                    </span>
+                    <span class="margin8 decktitle decksub monosource_span">
+                        <span>Looper</span>
+                        <hr class="spacer">
+                        <input type="range" id="looperGainSlider" class="volume_mixer_slider_horizontal widthhalf" min="0" max="2" step="0.01" value="1" title="Volume">
+                        <hr class="spacerelement2">
+                        <code id="looperGainValue">100%</code>
+                    </span>
+                    <span class="margin8 decktitle decksub monosource_span">
+                        <span>Ident</span>
+                        <hr class="spacer">
+                        <input type="range" id="identGainSlider" class="volume_mixer_slider_horizontal widthhalf" min="0" max="2" step="0.01" value="1" title="Volume">
+                        <hr class="spacerelement2">
+                        <code id="identGainValue">100%</code>
+                    </span>
+                    
                 <div id="volume-mixer" data-layout="knob_2x">
                     <div class="volume-mixer-child">
                         <div class="version_flex">
@@ -943,13 +852,20 @@ If you found this:
                     <span>Return</span>
                     <hr class="spacer">
                 </span>
-                <span class="margin8 decktitle smaller monosource_span">
+                <span class="margin8 decktitle decksub smaller monosource_span">
                     <span>Input A</span>
                     <hr class="spacer">
                     <select id="micSelector" class="monosource_select">
                         <option value="-1" disabled>&#xE02A; Select Device</option>
                         <option value="-2">Off</option>
                     </select>                 
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Volume</span>
+                    <hr class="spacer">
+                    <input type="range" id="listengainSlider" class="volume_mixer_slider_horizontal widthhalf" min="0" max="2" step="0.01" value="1" title="Volume">
+                    <hr class="spacerelement2">
+                    <code id="listengainValue">100%</code>
                 </span>
                 <div id="volume-mixer" data-layout="mimic" data-divider="half">
                     <div class="volume-mixer-child">
@@ -1052,13 +968,20 @@ If you found this:
                         </span>
                     </div>
                 </div>
-                <span class="margin8 decktitle smaller monosource_span">
+                <span class="margin8 decktitle decksub smaller monosource_span">
                     <span>Input B</span>
                     <hr class="spacer">
                     <select id="listenSelector" class="monosource_select">
                         <option value="-1" disabled>&#xE02A; Select Device</option>
                         <option value="-2">Off</option>
                     </select>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Volume</span>
+                    <hr class="spacer">
+                    <input type="range" id="listengainSlider2" class="volume_mixer_slider_horizontal widthhalf" min="0" max="2" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="listengainValue2">100%</code>
                 </span>
                 <div id="volume-mixer" data-layout="mimic" data-divider="half">
                     <div class="volume-mixer-child">
@@ -1506,12 +1429,12 @@ If you found this:
                         </div>
                     </div>
                 </div>
-                <span class="margin8 decktitle smaller monosource_span">
+                <span class="margin8 decktitle decksub smaller monosource_span">
                     <span>Default Font</span>
                     <hr class="spacer">
                     <input type="text" id="TELEPROMPT_FONTNAME" placeholder="Font Name">          
                 </span>
-                <span class="margin8 decktitle smaller monosource_span">
+                <span class="margin8 decktitle decksub smaller monosource_span">
                     <span>Font Scale</span>
                     <hr class="spacer">
                     <output id="TELEPROMPT_FONTSCALE_VALUE">--</output>
@@ -1616,11 +1539,25 @@ If you found this:
                 <div class="audiometer" id="masterdbcard">
                     <span class="margin8 decktitle monosource_span">
                         <img src="icons/monosource/vumeter.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
-                        <span>Audio Meter</span>
+                        <span>Master</span>
                         <hr class="spacer">
                         <code id="totalpeaks_voltage">--</code>
                         <hr class="spacerelement2">
                         <code id="totalpeaks_watts">--</code>
+                    </span>
+                    <span class="margin8 decktitle decksub monosource_span">
+                        <span>Volume</span>
+                        <hr class="spacer">
+                        <input type="range" id="masterSlider" class="volume_mixer_slider_horizontal widthhalf" min="0" max="1" step="0.001" value="1">
+                        <hr class="spacerelement2">
+                        <code id="masterValue">--</code>
+                    </span>
+                    <span class="margin8 decktitle decksub monosource_span">
+                        <span>Preamp</span>
+                        <hr class="spacer">
+                        <input type="range" id="preamp1" class="volume_mixer_slider_horizontal widthhalf" min="0.25" max="2" step="0.01" value="1">
+                        <hr class="spacerelement2">
+                        <code id="preampValue1">--</code>
                     </span>
                     <div class="ANDROMEDA_METERS">
                         <div class="audiometer_container" title="Audio Meter for Stereo" id="gainmeterparent">
@@ -1842,7 +1779,7 @@ If you found this:
                     <img src="icons/monosource/stereoizer.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
                     <span>TrueSound</span>
                     <hr class="spacerelement2">
-                    <code>3D</code>
+                    <strong>3D</strong>
                     <hr class="spacer">
                     <input type="checkbox" id="TRUESOUND_CHECK" class="monosource_switch_small">
                     <hr class="spacerelement">
@@ -1908,7 +1845,7 @@ If you found this:
                                         step="0.01" value="1">
                                 </div>
                                 <hr class="spacerelement2">
-                                <h6>Balance</h6>
+                                <h6>Haas Delay</h6>
                                 <h6 id="TrueSound_DELAY_SLIDER_VALUE" class="monospace_font">--</h6>
                             </div>
                         </div>
@@ -1958,7 +1895,7 @@ If you found this:
                                         step="0.01" value="1">
                                 </div>
                                 <hr class="spacerelement2">
-                                <h6>Wide Range</h6>
+                                <h6>Stereo Width</h6>
                                 <h6 id="TrueSound_WIDE_SLIDER_VALUE" class="monospace_font">--</h6>
                             </div>
                         </div>
@@ -2015,197 +1952,125 @@ If you found this:
                             title="Echo Effect &#10;&#10;This will create echo effect using it's delay node,&#10;which useful on mono channels.">
                     </span>
                 </span>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="virtualizer_WIDTH_MULTIPLIER" class="volume_mixer_slider_horizontal" min="0.5"
-                            max="1.5" step="0.01" value="1">
-                        <div class="version_flex">
-                            <strong id="virtualizer_WIDTH_MULTIPLIER_VALUE" class="monospace_font">--</strong>
-                            <h6>MULTIPLIER</h6>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="virtualizer_WIDTH_INPUT" class="volume_mixer_slider_horizontal" min="-1"
-                            max="1" step="0.01" value="0">
-                        <div class="version_flex">
-                            <strong id="virtualizer_WIDTH_INPUT_VALUE" class="monospace_font">--</strong>
-                            <h6>SEPARATION</h6>
-                        </div>
-                    </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="virtualizer_ECHOEFFECT" class="volume_mixer_slider_horizontal" min="0.015"
-                            max="0.04" step="0.001" value="0.015">
-                        <div class="version_flex">
-                            <strong id="virtualizer_ECHOEFFECT_VALUE" class="monospace_font">--</strong>
-                            <h6>ECHO DELAY</h6>
-                        </div>
-                    </div>
+                <span class="margin8 decktitle deckhead smaller monosource_span">
+                    <span>Stereo Widener</span>
+                    <hr class="spacer">
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Multiplier</span>
+                    <hr class="spacer">
+                    <input type="range" id="virtualizer_WIDTH_MULTIPLIER" class="volume_mixer_slider_horizontal width3f" min="0.25" max="2" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="virtualizer_WIDTH_MULTIPLIER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Separation</span>
+                    <hr class="spacer">
+                    <input type="range" id="virtualizer_WIDTH_INPUT" class="volume_mixer_slider_horizontal width3f" min="-1" max="1" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="virtualizer_WIDTH_INPUT_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Front Gain</span>
+                    <hr class="spacer">
+                    <input type="range" id="virtualizer_WIDTH_FRONT" class="volume_mixer_slider_horizontal width3f" min="0.25" max="1" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="virtualizer_WIDTH_FRONT_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Rear Gain</span>
+                    <hr class="spacer">
+                    <input type="range" id="virtualizer_WIDTH_REAR" class="volume_mixer_slider_horizontal width3f" min="0.25" max="1" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="virtualizer_WIDTH_REAR_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Side Gain</span>
+                    <hr class="spacer">
+                    <input type="range" id="virtualizer_WIDTH_SIDE" class="volume_mixer_slider_horizontal width3f" min="0.25" max="1" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="virtualizer_WIDTH_SIDE_VALUE">--</code>
+                </span>
 
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="virtualizer_ECHOEFFECT_GAIN" class="volume_mixer_slider_horizontal" min="0.15"
-                            max="0.8" step="0.01" value="1">
-                        <div class="version_flex">
-                            <strong id="virtualizer_ECHOEFFECT_GAIN_VALUE" class="monospace_font">--</strong>
-                            <h6>ECHO GAIN</h6>
-                        </div>
-                    </div>
-                </div>
-                
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="virtualizer_WIDTH_FRONT" class="volume_mixer_slider_horizontal" min="0.25" max="1"
-                            step="0.01" value="1">
-                        <div class="version_flex">
-                            <strong id="virtualizer_WIDTH_FRONT_VALUE" class="monospace_font">-</strong>
-                            <h6>FRONT</h6>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="virtualizer_WIDTH_REAR" class="volume_mixer_slider_horizontal" min="0.25" max="1"
-                            step="0.01" value="1">
-                        <div class="version_flex">
-                            <strong id="virtualizer_WIDTH_REAR_VALUE" class="monospace_font">-</strong>
-                            <h6>REAR</h6>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="virtualizer_WIDTH_SIDE" class="volume_mixer_slider_horizontal" min="0.25" max="1"
-                            step="0.01" value="1">
-                        <div class="version_flex">
-                            <strong id="virtualizer_WIDTH_SIDE_VALUE" class="monospace_font">-</strong>
-                            <h6>SIDE</h6>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle deckhead smaller monosource_span">
+                    <span>Virtual Echo</span>
+                    <hr class="spacer">
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Delay</span>
+                    <hr class="spacer">
+                    <input type="range" id="virtualizer_ECHOEFFECT" class="volume_mixer_slider_horizontal width3f" min="0.015" max="0.04" step="0.001" value="0.015">
+                    <hr class="spacerelement2">
+                    <code id="virtualizer_ECHOEFFECT_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Gain</span>
+                    <hr class="spacer">
+                    <input type="range" id="virtualizer_ECHOEFFECT_GAIN" class="volume_mixer_slider_horizontal width3f" min="0.15" max="0.8" step="0.01" value="0.5">
+                    <hr class="spacerelement2">
+                    <code id="virtualizer_ECHOEFFECT_GAIN_VALUE">--</code>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/pitchshift.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
                     <span>Pitch Shift</span>
                     <hr class="spacer">
-                    <strong id="pitchSliderValue" class="monospace_font">--</strong>
                 </span>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="pitchSlider" class="volume_mixer_slider_horizontal" min="-12" max="12" step="0.25"
-                            value="0">
-                    </div>
-                </div>
-
-                <span class="margin8 decktitle monosource_span">
-                    <img src="icons/monosource/tuning.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
-                    <span>A4 Tuning</span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Transpose</span>
                     <hr class="spacer">
-                    <strong id="tuning_t" class="monospace_font">--</strong>
+                    <input type="range" id="pitchSlider" class="volume_mixer_slider_horizontal width3f" min="-12" max="12" step="0.50" value="0">
+                    <hr class="spacerelement2">
+                    <code id="pitchSliderValue">--</code>
                 </span>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="tuning_s" class="volume_mixer_slider_horizontal" min="415" max="475" step="1"
-                            value="0">
-                    </div>
-                </div>
-
-                <span class="margin8 decktitle monosource_span">
-                    <img src="icons/monosource/preamp.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
-                    <span>Preamp</span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Frequency</span>
                     <hr class="spacer">
-                    <strong id="preampValue1" class="monospace_font">--</strong>
+                    <input type="range" id="tuning_s" class="volume_mixer_slider_horizontal width3f" min="415" max="465" step="1" value="440">
+                    <hr class="spacerelement2">
+                    <code id="tuning_t">--</code>
                 </span>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="preamp1" class="volume_mixer_slider_horizontal" min="0.25" max="2" step="0.01"
-                            value="1">
-                    </div>
-                </div>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/compressor.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
                     <span>Compressor</span>
                     <hr class="spacer">
                 </span>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="compthresholdSlider_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="compthresholdSlider" class="monosource_knob" min="0" max="100"
-                                        step="1" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Threshold</h6>
-                                <h6 id="compthresholdValue" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="compratioSlider_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="compratioSlider" class="monosource_knob" min="1" max="8" step="0.01"
-                                        value="4">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Ratio</h6>
-                                <h6 id="compratioValue" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="compattackSlider_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="compattackSlider" class="monosource_knob" min="0.001" max="0.05"
-                                        step="0.001" value="0.005">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Attack</h6>
-                                <h6 id="compattackValue" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="comprelSlider_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="comprelSlider" class="monosource_knob" min="0" max="1" step="0.001"
-                                        value="0.02">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Release</h6>
-                                <h6 id="comprelValue" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="compkneeSlider_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="compkneeSlider" class="monosource_knob" min="0" max="40" step="1"
-                                        value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Knee</h6>
-                                <h6 id="compkneeValue" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Threshold</span>
+                    <hr class="spacer">
+                    <input type="range" id="compthresholdSlider" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="1" value="0">
+                    <hr class="spacerelement2">
+                    <code id="compthresholdValue">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Ratio</span>
+                    <hr class="spacer">
+                    <input type="range" id="compratioSlider" class="volume_mixer_slider_horizontal width3f" min="1" max="12" step="0.01" value="4">
+                    <hr class="spacerelement2">
+                    <code id="compratioValue">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Attack</span>
+                    <hr class="spacer">
+                    <input type="range" id="compattackSlider" class="volume_mixer_slider_horizontal width3f" min="0.005" max="0.10" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="compattackValue">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Release</span>
+                    <hr class="spacer">
+                    <input type="range" id="comprelSlider" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="comprelValue">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Knee</span>
+                    <hr class="spacer">
+                    <input type="range" id="compkneeSlider" class="volume_mixer_slider_horizontal width3f" min="0" max="40" step="1" value="0">
+                    <hr class="spacerelement2">
+                    <code id="compkneeValue">--</code>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/bitcrusher.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -2213,72 +2078,45 @@ If you found this:
                     <hr class="spacer">
                     <input type="checkbox" id="BITCRUSHER_SWITCH" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="BITCRUSHER_bits_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="BITCRUSHER_bits_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Bits</h6>
-                                <h6 id="BITCRUSHER_bits_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Bits</span>
+                    <hr class="spacer">
+                    <input type="range" id="BITCRUSHER_bits_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="1" value="0">
+                    <hr class="spacerelement2">
+                    <code id="BITCRUSHER_bits_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Down Sample</span>
+                    <hr class="spacer">
+                    <input type="range" id="BITCRUSHER_downsample_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="1" value="0">
+                    <hr class="spacerelement2">
+                    <code id="BITCRUSHER_downsample_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Mix</span>
+                    <hr class="spacer">
+                    <input type="range" id="BITCRUSHER_wet_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="1" value="0">
+                    <hr class="spacerelement2">
+                    <code id="BITCRUSHER_wet_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Shape</span>
+                    <hr class="spacer">
+                    <div class="columnrow_init row retrochip_onworkbench widthhalf">
+                        <button class="osctype_bitc_set" data-type="sine" title="Sine">
+                            <img src="icons/monosource/osc_sine.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="osctype_bitc_set" data-type="saw" title="Saw">
+                            <img src="icons/monosource/osc_saw.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="osctype_bitc_set" data-type="square" title="Square">
+                            <img src="icons/monosource/osc_square.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="osctype_bitc_set" data-type="triangle" title="Triangle">
+                            <img src="icons/monosource/osc_triangle.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
                     </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="BITCRUSHER_downsample_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="BITCRUSHER_downsample_SLIDER" class="monosource_knob" min="0" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Down Sample</h6>
-                                <h6 id="BITCRUSHER_downsample_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="BITCRUSHER_wet_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="BITCRUSHER_wet_SLIDER" class="monosource_knob" min="0.05" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Wet</h6>
-                                <h6 id="BITCRUSHER_wet_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="BITCRUSHER_outputGain_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="BITCRUSHER_outputGain_SLIDER" class="monosource_knob" min="0.05" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Output Gain</h6>
-                                <h6 id="BITCRUSHER_outputGain_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/osc.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -2286,69 +2124,59 @@ If you found this:
                     <hr class="spacer">
                     <input type="checkbox" id="OSC_SWITCH" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="OSC_FREQUENCY" class="volume_mixer_slider_horizontal" min="24" max="2048" step="1"
-                            value="440">
-                        <div class="version_flex widthfill">
-                            <strong id="OSC_FREQUENCY_VALUE" class="monospace_font">--</strong>
-                            <h6>FREQUENCY</h6>
-                        </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Channel</span>
+                    <hr class="spacer">
+                    <div class="columnrow_init row retrochip_onworkbench widthhalf">
+                        <button class="oscch_set" data-type="0" title="Set to Stereo">
+                            <img src="icons/monosource/surround_stereo.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="oscch_set" data-type="1" title="Set to Side Surround">
+                            <img src="icons/monosource/surround_side.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="oscch_set" data-type="2" title="Set to Back Surround">
+                            <img src="icons/monosource/surround_rear.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="oscch_set" data-type="3" title="Set to Center">
+                            <img src="icons/monosource/surround_center.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
                     </div>
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="OSC_GAIN" class="volume_mixer_slider_horizontal" min="0" max="1" step="0.01"
-                            value="1">
-                        <div class="version_flex widthfill">
-                            <strong id="OSC_GAIN_VALUE" class="monospace_font">--</strong>
-                            <h6>GAIN</h6>
-                        </div>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Shape</span>
+                    <hr class="spacer">
+                    <div class="columnrow_init row retrochip_onworkbench widthhalf">
+                        <button class="osctype_set" data-type="sine" title="Sine">
+                            <img src="icons/monosource/osc_sine.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="osctype_set" data-type="saw" title="Saw">
+                            <img src="icons/monosource/osc_saw.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="osctype_set" data-type="square" title="Square">
+                            <img src="icons/monosource/osc_square.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="osctype_set" data-type="triangle" title="Triangle">
+                            <img src="icons/monosource/osc_triangle.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
+                        <button class="osctype_set" data-type="noise" title="Noise">
+                            <img src="icons/monosource/osc_noise.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
+                        </button>
                     </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child margin8">
-                        <div class="version_flex widthfill">
-                            <div class="columnrow_init row retrochip_onworkbench">
-                                <button class="oscch_set" data-type="0" title="Set to Stereo">
-                                    <img src="icons/monosource/surround_stereo.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                                <button class="oscch_set" data-type="1" title="Set to Side Surround">
-                                    <img src="icons/monosource/surround_side.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                                <button class="oscch_set" data-type="2" title="Set to Back Surround">
-                                    <img src="icons/monosource/surround_rear.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                                <button class="oscch_set" data-type="3" title="Set to Center">
-                                    <img src="icons/monosource/surround_center.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                            </div>
-                            <hr class="spacerelement2">
-                            <h6>CHANNEL</h6>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child margin8">
-                        <div class="version_flex widthfill">
-                            <div class="columnrow_init row retrochip_onworkbench">
-                                <button class="osctype_set" data-type="sine" title="Sine">
-                                    <img src="icons/monosource/osc_sine.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                                <button class="osctype_set" data-type="saw" title="Saw">
-                                    <img src="icons/monosource/osc_saw.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                                <button class="osctype_set" data-type="square" title="Square">
-                                    <img src="icons/monosource/osc_square.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                                <button class="osctype_set" data-type="triangle" title="Triangle">
-                                    <img src="icons/monosource/osc_triangle.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                                <button class="osctype_set" data-type="noise" title="Noise">
-                                    <img src="icons/monosource/osc_noise.svg" alt="Legend Icon" width="18px" class="logo-onprimary">
-                                </button>
-                            </div>
-                            <hr class="spacerelement2">
-                            <h6>SHAPE</h6>
-                        </div>
-                    </div>
-                </div>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Frequency</span>
+                    <hr class="spacer">
+                    <input type="range" id="OSC_FREQUENCY" class="volume_mixer_slider_horizontal width3f" min="24" max="2048" step="1" value="440">
+                    <hr class="spacerelement2">
+                    <code id="OSC_FREQUENCY_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Gain</span>
+                    <hr class="spacer">
+                    <input type="range" id="OSC_GAIN" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="OSC_GAIN_VALUE">--</code>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/chorus.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -2356,138 +2184,62 @@ If you found this:
                     <hr class="spacer">
                     <input type="checkbox" id="CHORUS_SWITCH" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_wet_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_wet" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Wet</h6>
-                                <h6 id="chorus_wet_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_depth_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_depth" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Depth</h6>
-                                <h6 id="chorus_depth_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_rate_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_rate" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Rate</h6>
-                                <h6 id="chorus_rate_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_delay_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_delay" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Delay</h6>
-                                <h6 id="chorus_delay_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_voices_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_voices" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Voices</h6>
-                                <h6 id="chorus_voices_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_spread_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_spread" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Spread</h6>
-                                <h6 id="chorus_spread_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_feedback_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_feedback" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Feedback</h6>
-                                <h6 id="chorus_feedback_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="chorus_lowcut_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="chorus_lowcut" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Low Cut</h6>
-                                <h6 id="chorus_lowcut_text" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Wet</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_wet" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_wet_text">-</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Depth</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_depth" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_depth_text">-</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Rate</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_rate" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_rate_text">-</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Delay</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_delay" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_delay_text">-</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Voices</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_voices" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_voices_text">-</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Spread</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_spread" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_spread_text">-</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Feedback</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_feedback" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_feedback_text">-</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Low Cut</span>
+                    <hr class="spacer">
+                    <input type="range" id="chorus_lowcut" class="volume_mixer_slider_horizontal width3f" min="0" max="100" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="chorus_lowcut_text">-</code>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/phaser.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -2495,106 +2247,48 @@ If you found this:
                     <hr class="spacer">
                         <input type="checkbox" id="PHASER_CHECK" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="PHASER_rate_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="PHASER_rate_SLIDER" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Rate</h6>
-                                <h6 id="PHASER_rate_SLIDER_VALUE" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="PHASER_depth_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="PHASER_depth_SLIDER" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Depth</h6>
-                                <h6 id="PHASER_depth_SLIDER_VALUE" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="PHASER_center_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="PHASER_center_SLIDER" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Center</h6>
-                                <h6 id="PHASER_center_SLIDER_VALUE" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="PHASER_stages_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="PHASER_stages_SLIDER" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Stages</h6>
-                                <h6 id="PHASER_stages_SLIDER_VALUE" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="PHASER_feedback_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="PHASER_feedback_SLIDER" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Feedback</h6>
-                                <h6 id="PHASER_feedback_SLIDER_VALUE" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="PHASER_wet_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="PHASER_wet_SLIDER" class="monosource_knob" min="0" max="100"
-                                        step="0.01" value="0">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Wet</h6>
-                                <h6 id="PHASER_wet_SLIDER_VALUE" class="monospace_font">-</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Rate</span>
+                    <hr class="spacer">
+                    <input type="range" id="PHASER_rate_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="PHASER_rate_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Depth</span>
+                    <hr class="spacer">
+                    <input type="range" id="PHASER_depth_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="PHASER_depth_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Center</span>
+                    <hr class="spacer">
+                    <input type="range" id="PHASER_center_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="PHASER_center_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Stages</span>
+                    <hr class="spacer">
+                    <input type="range" id="PHASER_stages_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="PHASER_stages_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Feedback</span>
+                    <hr class="spacer">
+                    <input type="range" id="PHASER_feedback_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="PHASER_feedback_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Wet</span>
+                    <hr class="spacer">
+                    <input type="range" id="PHASER_wet_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="PHASER_wet_SLIDER_VALUE">--</code>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/flanger.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -2602,130 +2296,55 @@ If you found this:
                     <hr class="spacer">
                     <input type="checkbox" id="FLANGER_SWITCH" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="FLANGER_wet_SLIDER" class="volume_mixer_slider_horizontal" min="0.1" max="1"
-                            step="0.01" value="1">
-                        <div>
-                            <span class="monosource_span">
-                                <img src="icons/monosource/waveform_headroom.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                                <hr class="spacer">
-                                <div class="version_flex">
-                                    <strong id="FLANGER_wet_SLIDER_VALUE" class="monospace_font">-</strong>
-                                    <h6>WET</h6>
-                                </div>
-                                <hr class="spacer">
-                                <img src="icons/monosource/waveform_boost.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                            </span>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="FLANGER_depth_SLIDER" class="volume_mixer_slider_horizontal" min="0" max="1.5"
-                            step="0.01" value="1">
-                        <div>
-                            <span class="monosource_span">
-                                <img src="icons/monosource/waveform_headroom.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                                <hr class="spacer">
-                                <div class="version_flex">
-                                    <strong id="FLANGER_depth_SLIDER_VALUE" class="monospace_font">-</strong>
-                                    <h6>DEPTH</h6>
-                                </div>
-                                <hr class="spacer">
-                                <img src="icons/monosource/waveform_boost.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="FLANGER_feedback_SLIDER" class="volume_mixer_slider_horizontal" min="0.25" max="2" step="0.01"
-                            value="1">
-                        <div>
-                            <span class="monosource_span">
-                                <img src="icons/monosource/waveform_headroom.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                                <hr class="spacer">
-                                <div class="version_flex">
-                                    <strong id="FLANGER_feedback_SLIDER_VALUE" class="monospace_font">--</strong>
-                                    <h6>FEEDBACK</h6>
-                                </div>
-                                <hr class="spacer">
-                                <img src="icons/monosource/waveform_boost.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="FLANGER_cycleBeats_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="FLANGER_cycleBeats_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Cycle Beats</h6>
-                                <h6 id="FLANGER_cycleBeats_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="FLANGER_bpm_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="FLANGER_bpm_SLIDER" class="monosource_knob" min="0" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>BPM</h6>
-                                <h6 id="FLANGER_bpm_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="FLANGER_clipThreshold_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="FLANGER_clipThreshold_SLIDER" class="monosource_knob" min="0.05" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Clip Threshold</h6>
-                                <h6 id="FLANGER_clipThreshold_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="FLANGER_clipMax_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="FLANGER_clipMax_SLIDER" class="monosource_knob" min="0.05" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Clip Maximum</h6>
-                                <h6 id="FLANGER_clipMax_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Wet</span>
+                    <hr class="spacer">
+                    <input type="range" id="FLANGER_wet_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="FLANGER_wet_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Depth</span>
+                    <hr class="spacer">
+                    <input type="range" id="FLANGER_depth_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="FLANGER_depth_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Feedback</span>
+                    <hr class="spacer">
+                    <input type="range" id="FLANGER_feedback_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="FLANGER_feedback_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Cycle Beats</span>
+                    <hr class="spacer">
+                    <input type="range" id="FLANGER_cycleBeats_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="FLANGER_cycleBeats_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>BPM</span>
+                    <hr class="spacer">
+                    <input type="range" id="FLANGER_bpm_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="FLANGER_bpm_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Clip Threshold</span>
+                    <hr class="spacer">
+                    <input type="range" id="FLANGER_clipThreshold_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="FLANGER_clipThreshold_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Clip Maximum</span>
+                    <hr class="spacer">
+                    <input type="range" id="FLANGER_clipMax_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="FLANGER_clipMax_SLIDER_VALUE">--</code>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/echo.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -2733,106 +2352,48 @@ If you found this:
                     <hr class="spacer">
                     <input type="checkbox" id="ECHO_CHECK" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="ECHO_WET_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="ECHO_WET_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Wet</h6>
-                                <h6 id="ECHO_WET_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="ECHO_FEEDBACK_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="ECHO_FEEDBACK_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Feedback</h6>
-                                <h6 id="ECHO_FEEDBACK_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="ECHO_ECHOES_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="ECHO_ECHOES_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Echoes</h6>
-                                <h6 id="ECHO_ECHOES_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="ECHO_TIME_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="ECHO_TIME_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Time</h6>
-                                <h6 id="ECHO_TIME_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="ECHO_TEMPO_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="ECHO_TEMPO_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Tempo</h6>
-                                <h6 id="ECHO_TEMPO_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="ECHO_BEAT_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="ECHO_BEAT_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Beat</h6>
-                                <h6 id="ECHO_BEAT_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Wet</span>
+                    <hr class="spacer">
+                    <input type="range" id="ECHO_WET_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="ECHO_WET_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Feedback</span>
+                    <hr class="spacer">
+                    <input type="range" id="ECHO_FEEDBACK_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="ECHO_FEEDBACK_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Echoes</span>
+                    <hr class="spacer">
+                    <input type="range" id="ECHO_ECHOES_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="ECHO_ECHOES_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Time</span>
+                    <hr class="spacer">
+                    <input type="range" id="ECHO_TIME_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="ECHO_TIME_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Tempo</span>
+                    <hr class="spacer">
+                    <input type="range" id="ECHO_TEMPO_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="ECHO_TEMPO_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Beat</span>
+                    <hr class="spacer">
+                    <input type="range" id="ECHO_BEAT_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.001" value="0">
+                    <hr class="spacerelement2">
+                    <code id="ECHO_BEAT_SLIDER_VALUE">--</code>
+                </span>
                 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/reverb.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -2840,147 +2401,65 @@ If you found this:
                     <hr class="spacer">
                     <input type="checkbox" id="REVERB_SWITCH" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="REVERB_DRY_SLIDER" class="volume_mixer_slider_horizontal" min="0.1" max="1"
-                            step="0.01" value="1">
-                        <div>
-                            <span class="monosource_span">
-                                <img src="icons/monosource/waveform_headroom.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                                <hr class="spacer">
-                                <div class="version_flex">
-                                    <strong id="REVERB_DRY_SLIDER_VALUE" class="monospace_font">-</strong>
-                                    <h6>DRY</h6>
-                                </div>
-                                <hr class="spacer">
-                                <img src="icons/monosource/waveform_boost.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                            </span>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child margin8">
-                        <input type="range" id="REVERB_WET_SLIDER" class="volume_mixer_slider_horizontal" min="0" max="1.5"
-                            step="0.01" value="1">
-                        <div>
-                            <span class="monosource_span">
-                                <img src="icons/monosource/waveform_headroom.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                                <hr class="spacer">
-                                <div class="version_flex">
-                                    <strong id="REVERB_WET_SLIDER_VALUE" class="monospace_font">-</strong>
-                                    <h6>WET</h6>
-                                </div>
-                                <hr class="spacer">
-                                <img src="icons/monosource/waveform_boost.svg" alt="Legend Icon" width="18px"
-                                    class="logo-onprimary">
-                            </span>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Dry</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_DRY_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0.1" max="1" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_DRY_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Wet</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_WET_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0.1" max="1.5" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_WET_SLIDER_VALUE">--</code>
+                </span>
                 <div id="volume-mixer" data-layout="mimic" data-divider="half">
                     <canvas width="500" height="125" id="reverbWaveform"></canvas>
                 </div>
-                <div id="volume-mixer" data-layout="mimic" data-divider="half">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="REVERB_DIFFUSION_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="REVERB_DIFFUSION_SLIDER" class="monosource_knob" min="0" max="0.2"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Diffusion</h6>
-                                <h6 id="REVERB_DIFFUSION_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="REVERB_DENSITY_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="REVERB_DENSITY_SLIDER" class="monosource_knob" min="0" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Density</h6>
-                                <h6 id="REVERB_DENSITY_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="REVERB_REFLECTION_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="REVERB_REFLECTION_SLIDER" class="monosource_knob" min="0.05" max="1"
-                                        step="0.05" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Reflection</h6>
-                                <h6 id="REVERB_REFLECTION_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="REVERB_DELAY_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="REVERB_DELAY_SLIDER" class="monosource_knob" min="0" max="0.04"
-                                        step="0.001" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Delay</h6>
-                                <h6 id="REVERB_DELAY_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="REVERB_DECAY_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="REVERB_DECAY_SLIDER" class="monosource_knob" min="0.2" max="3"
-                                        step="0.01" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Decay</h6>
-                                <h6 id="REVERB_DECAY_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="version_flex">
-                                <div class="monosource_knob_volumeparent">
-                                    <div class="monosource_knob_volumegraphicguide_small"></div>
-                                    <div id="REVERB_RATIO_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                    </div>
-                                    <input type="range" id="REVERB_RATIO_SLIDER" class="monosource_knob" min="0.1" max="1.5"
-                                        step="0.1" value="1">
-                                </div>
-                                <hr class="spacerelement2">
-                                <h6>Ratio</h6>
-                                <h6 id="REVERB_RATIO_SLIDER_VALUE" class="monospace_font">--</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Diffusion</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_DIFFUSION_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="0.2" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_DIFFUSION_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Density</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_DENSITY_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.05" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_DENSITY_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Reflection</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_REFLECTION_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0.05" max="1" step="0.05" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_REFLECTION_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Delay</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_DELAY_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="0.04" step="0.001" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_DELAY_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Decay</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_DECAY_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0.2" max="3" step="0.01" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_DECAY_SLIDER_VALUE">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span" data-end="true">
+                    <span>Ratio</span>
+                    <hr class="spacer">
+                    <input type="range" id="REVERB_RATIO_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0.1" max="1.5" step="0.1" value="1">
+                    <hr class="spacerelement2">
+                    <code id="REVERB_RATIO_SLIDER_VALUE">--</code>
+                </span>
 
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/instant_mix.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
@@ -3185,53 +2664,27 @@ If you found this:
                     <hr class="spacer">
                     <input type="checkbox" id="CUTOFF_SWITCH" class="monosource_switch_small">
                 </span>
-                <div id="volume-mixer" data-layout="mimic">
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="monosource_knob_volumeparent">
-                                <div class="monosource_knob_volumegraphicguide_small"></div>
-                                <div id="ANIMATIONTIME_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                </div>
-                                <input type="range" id="ANIMATIONTIME_SLIDER" class="monosource_knob" min="0" max="5" step="0.1"
-                                    value="2">
-                            </div>
-                            <div class="version_flex">
-                                <h6>Animation Time</h6>
-                                <h6 id="ANIMATIONTIME_TEXT" class="monospace_font">0</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="monosource_knob_volumeparent">
-                                <div class="monosource_knob_volumegraphicguide_small"></div>
-                                <div id="LOWCUT_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                </div>
-                                <input type="range" id="LOWCUT_SLIDER" class="monosource_knob" min="0.02" max="16" step="0.05"
-                                    value="1">
-                            </div>
-                            <div class="version_flex">
-                                <h6>Low Pass</h6>
-                                <h6 id="LOWCUT_TEXT" class="monospace_font">0</h6>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="volume-mixer-child">
-                        <div class="widthfill">
-                            <div class="monosource_knob_volumeparent">
-                                <div class="monosource_knob_volumegraphicguide_small"></div>
-                                <div id="HIGHCUT_SLIDER_graphic" class="monosource_knob_volumegraphic_small">
-                                </div>
-                                <input type="range" id="HIGHCUT_SLIDER" class="monosource_knob" min="0.02" max="16" step="0.05"
-                                    value="1">
-                            </div>
-                            <div class="version_flex">
-                                <h6>High Pass</h6>
-                                <h6 id="HIGHCUT_TEXT" class="monospace_font">0</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Animation Time</span>
+                    <hr class="spacer">
+                    <input type="range" id="ANIMATIONTIME_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0" max="1" step="0.1" value="0">
+                    <hr class="spacerelement2">
+                    <code id="ANIMATIONTIME_TEXT">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>Low Pass</span>
+                    <hr class="spacer">
+                    <input type="range" id="LOWCUT_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0.02" max="16" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="LOWCUT_TEXT">--</code>
+                </span>
+                <span class="margin8 decktitle decksub monosource_span">
+                    <span>High Pass</span>
+                    <hr class="spacer">
+                    <input type="range" id="HIGHCUT_SLIDER" class="volume_mixer_slider_horizontal width3f" min="0.02" max="0.8" step="0.01" value="0">
+                    <hr class="spacerelement2">
+                    <code id="HIGHCUT_TEXT">--</code>
+                </span>
             </div>
 
             <div class="decks">
@@ -3850,6 +3303,14 @@ If you found this:
                             </div>
                             <div class="formatdesign" id="formatarea">
                                 <div class="borderright">
+                                    <h5 class="margin8">Options</h5>
+                                    <div id="playerControls_nogap" class="margin8">
+                                        <h4 class="monospace_font_sub">
+                                            Preview Animation
+                                        </h4>
+                                        <hr class="spacerelement2">
+                                        <input type="checkbox" class="monosource_checkbox_small" id="playanimation">
+                                    </div>
                                     <h5 class="margin8">Basic Formats</h5>
                                     <div id="playerControls_nogap">
                                         <button onclick="insertBBCode('b')"
@@ -4317,8 +3778,6 @@ If you found this:
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
                                         </div>
-                                        <input type="range" id="progress1_spec" class="monosource_spectrogram_range" value="0"
-                                            min="0" max="512" step="0.1">
                                         <progress id="spec_MediaExtDeck1_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>
@@ -4344,8 +3803,6 @@ If you found this:
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
                                         </div>
-                                        <input type="range" id="progress2_spec" class="monosource_spectrogram_range" value="0"
-                                            min="0" max="512" step="0.1">
                                         <progress id="spec_MediaExtDeck2_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>
@@ -4371,8 +3828,6 @@ If you found this:
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
                                         </div>
-                                        <input type="range" id="progressA_spec" class="monosource_spectrogram_range" value="0"
-                                            min="0" max="512" step="0.1">
                                         <progress id="spec_mediaA_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>
@@ -4398,8 +3853,6 @@ If you found this:
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
                                         </div>
-                                        <input type="range" id="progressB_spec" class="monosource_spectrogram_range" value="0"
-                                            min="0" max="512" step="0.1">
                                         <progress id="spec_mediaB_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>
@@ -4425,8 +3878,6 @@ If you found this:
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
                                         </div>
-                                        <input type="range" id="progressC_spec" class="monosource_spectrogram_range" value="0"
-                                            min="0" max="512" step="0.1">
                                         <progress id="spec_mediaC_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>
@@ -4452,8 +3903,6 @@ If you found this:
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
                                         </div>
-                                        <input type="range" id="progressD_spec" class="monosource_spectrogram_range" value="0"
-                                            min="0" max="512" step="0.1">
                                         <progress id="spec_mediaD_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>

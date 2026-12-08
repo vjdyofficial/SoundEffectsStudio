@@ -1,241 +1,212 @@
-const { stat } = require("original-fs");
 
-// Canvas 1: FPS + CPU
-const canvas1 = document.getElementById("perfCanvas1");
-const ctxperf1 = canvas1.getContext("2d");
-canvas1.width = 100;
-canvas1.height = 64;
+const { stat } = require("original-fs");
 
 window.SFXSTUDIO_VSYNC = true;
 
-const VSYNC = document.getElementById('VSYNC')
+const VSYNC = document.getElementById("VSYNC");
 
 VSYNC.addEventListener("change", (e) => {
-  checked = e.target.checked;
+  const checked = e.target.checked;
+
   window.SFXSTUDIO_VSYNC = checked;
+  localStorage.setItem("SFXSTUDIO_VSYNC", checked ? 1 : 0);
+});
 
-  localStorage.setItem('SFXSTUDIO_VSYNC', checked ? 1 : 0)
-})
-
-savedVSYNC = localStorage.getItem('SFXSTUDIO_VSYNC') || 1;
-VSYNC.checked = savedVSYNC == 1 ? true : false;
+const savedVSYNC = localStorage.getItem("SFXSTUDIO_VSYNC") || 1;
+VSYNC.checked = savedVSYNC == 1;
 VSYNC.dispatchEvent(new Event("change"));
 
-// Canvas 2: RAM + GPU
-const canvas2 = document.getElementById("perfCanvas2");
-const ctxperf2 = canvas2.getContext("2d");
-canvas2.width = 100;
-canvas2.height = 64;
+// --- Performance configuration ---
+const maxPoints = 30;
+const updateInterval = 500;
 
-var lastUpdate;
+let lastPerformanceUpdate = performance.now();
+let lastSampleUpdate = performance.now();
 
-const maxPoints = 200;
+// --- Histories: initialized to zero ---
+const createHistory = () => Array(maxPoints).fill(0);
 
-// --- Histories ---
-let fpsHistory = [],
-  cpuHistory = [];
-let ramHistory = [],
-  gpuHistory = [];
+let fpsHistory = createHistory();
+let cpuHistory = createHistory();
+let ramHistory = createHistory();
+let gpuHistory = createHistory();
 
 // --- CPU tracking ---
 let prevCpu = os.cpus();
 let lastCpuUpdate = 0;
-const cpuUpdateInterval = 500;
-let cpuCurrent = 0,
-  cpuTarget = 0;
+
+let cpuCurrent = 0;
+let cpuTarget = 0;
 
 // --- RAM & GPU ---
-let ramCurrent = 0,
-  ramTarget = 0;
-let gpuCurrent = 0,
-  gpuTarget = 0;
+let ramCurrent = 0;
+let ramTarget = 0;
 
+let gpuCurrent = 0;
+let gpuTarget = 0;
+
+// --- Sparkline helpers ---
+function clampPercent(value) {
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+function updateHistory(history, value) {
+  history.push(clampPercent(value));
+
+  if (history.length > maxPoints) {
+    history.shift();
+  }
+
+  return `{l:${history.join(",")}}`;
+}
+
+// --- Datatype display ---
+function updateSparkline(id, history) {
+  const element = document.getElementById(id);
+
+  if (!element) return;
+
+  element.textContent = `{l:${history.join(",")}}`;
+}
+
+// --- CPU tracking ---
 function getRealCPU() {
   const cpus = os.cpus();
-  let idleDiff = 0,
-    totalDiff = 0;
+
+  let idleDiff = 0;
+  let totalDiff = 0;
+
   for (let i = 0; i < cpus.length; i++) {
     const prev = prevCpu[i].times;
     const curr = cpus[i].times;
+
     idleDiff += curr.idle - prev.idle;
+
     totalDiff +=
       Object.values(curr).reduce((a, v) => a + v, 0) -
       Object.values(prev).reduce((a, v) => a + v, 0);
   }
+
   prevCpu = cpus;
 
-  const totalpercent = Math.min(
-    Math.max(100 - Math.round((idleDiff / totalDiff) * 100), 0),
-    100,
-  );
   return totalDiff
-    ? Math.min(Math.max(100 - Math.round((idleDiff / totalDiff) * 100), 0), 100)
+    ? clampPercent(100 - (idleDiff / totalDiff) * 100)
     : 0;
 }
 
+// --- RAM tracking ---
 function getRAM() {
   const used = os.totalmem() - os.freemem();
-  const totalpercent = Math.round((used / os.totalmem()) * 100);
-  return Math.round((used / os.totalmem()) * 100);
+
+  return clampPercent((used / os.totalmem()) * 100);
 }
 
+// --- GPU tracking ---
 function getGPU() {
-  // Replace with real GPU usage module later
-  return Math.min(Math.max(Math.round(Math.random() * 50 + 10), 0), 100);
+  // Replace with a real GPU monitoring module later.
+  return clampPercent(Math.random() * 50 + 10);
 }
 
-function drawGraph(
-  ctx,
-  data,
-  color,
-  sectionIndex,
-  totalSections,
-  width,
-  height,
-) {
-  const sectionHeight = height / totalSections;
-  const bottom = sectionHeight * (sectionIndex + 1);
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  ctx.beginPath();
-  data.forEach((value, i) => {
-    const x = (i / data.length) * width;
-    const y = bottom - (value / 100) * sectionHeight;
-
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-}
-
+// --- FPS tracking ---
 let lastFrame = performance.now();
-const frameRate = 30;
 let fps = 0;
 
-// --- Functions ---
 function getFPS() {
   const now = performance.now();
+
   fps = Math.min(144, Math.max(0, 1000 / (now - lastFrame)));
+
   lastFrame = now;
+
   return fps;
 }
 
-// --- Text updates every 250ms ---
-setInterval(() => {
+// --- Performance text updates ---
+function updatePerformanceText() {
   document.getElementById("fpsText").textContent = Math.round(fps);
-  document.getElementById("cpuText").textContent = Math.round(cpuCurrent) + "%";
-  document.getElementById("ramText").textContent = Math.round(ramCurrent) + "%";
-  document.getElementById("gpuText").textContent = Math.round(gpuCurrent) + "%";
-}, 500);
+  document.getElementById("cpuText").textContent = `${Math.round(cpuCurrent)}%`;
+  document.getElementById("ramText").textContent = `${Math.round(ramCurrent)}%`;
+  document.getElementById("gpuText").textContent = `${Math.round(gpuCurrent)}%`;
 
-// --- Main loop ---
+  // Datatype sparklines
+  updateSparkline("fpsSparkline", fpsHistory);
+  updateSparkline("cpuSparkline", cpuHistory);
+  updateSparkline("ramSparkline", ramHistory);
+  updateSparkline("gpuSparkline", gpuHistory);
+
+  // Warning colors
+  const isDarkMode = matchMedia("(prefers-color-scheme: dark)").matches;
+
+  const warnColor = isDarkMode ? "#ffad5c" : "#aa6644";
+  const highColor = isDarkMode ? "#ff5c77" : "#774455";
+
+  document.getElementById("cpuText").style.color =
+    cpuTarget > 90 ? highColor :
+    cpuTarget > 80 ? warnColor : "inherit";
+
+  document.getElementById("ramText").style.color =
+    ramTarget > 90 ? highColor :
+    ramTarget > 80 ? warnColor : "inherit";
+}
+
+// --- Main performance loop ---
 function update() {
   const now = performance.now();
 
-  // FPS
+  // FPS measurement remains frame-based
   getFPS();
-  fpsHistory.push((fps / 144) * 100);
-  if (fpsHistory.length > maxPoints) fpsHistory.shift();
 
-  // CPU, RAM, GPU every 500ms
-  if (now - lastCpuUpdate >= cpuUpdateInterval) {
+  // CPU, RAM and GPU sampling
+  if (now - lastCpuUpdate >= updateInterval) {
     cpuTarget = getRealCPU();
     ramTarget = getRAM();
     gpuTarget = getGPU();
+
     lastCpuUpdate = now;
   }
 
+  // Smooth transitions
   cpuCurrent += (cpuTarget - cpuCurrent) * 0.1;
   ramCurrent += (ramTarget - ramCurrent) * 0.1;
   gpuCurrent += (gpuTarget - gpuCurrent) * 0.1;
 
-  cpuHistory.push(cpuCurrent);
-  if (cpuHistory.length > maxPoints) cpuHistory.shift();
-  ramHistory.push(ramCurrent);
-  if (ramHistory.length > maxPoints) ramHistory.shift();
-  gpuHistory.push(gpuCurrent);
-  if (gpuHistory.length > maxPoints) gpuHistory.shift();
+  // Update history and UI every 500ms
+  if (now - lastSampleUpdate >= updateInterval) {
 
-  // Clear canvases
-  ctxperf1.clearRect(0, 0, canvas1.width, canvas1.height);
-  ctxperf2.clearRect(0, 0, canvas2.width, canvas2.height);
+    // FPS normalized to 0–100 using 144 FPS
+    const normalizedFPS = (fps / 144) * 100;
 
-  const isDarkMode = matchMedia("(prefers-color-scheme: dark)").matches;
+    updateHistory(fpsHistory, normalizedFPS);
+    updateHistory(cpuHistory, cpuCurrent);
+    updateHistory(ramHistory, ramCurrent);
+    updateHistory(gpuHistory, gpuCurrent);
 
-  // Colors
-  const fpsColor = isDarkMode ? "#dfff93" : "#6b7a49ff";
-  const cpuColor = isDarkMode ? "#77f8f4" : "#487e7cff";
-  const ramColor = isDarkMode ? "#ffad5c" : "#aa6644";
-  const gpuColor = isDarkMode ? "#ff5c77" : "#774455";
+    updatePerformanceText();
 
-  const warncolor = isDarkMode ? "#ffad5c" : "#aa6644";
-  const highcolor = isDarkMode ? "#ff5c77" : "#774455";
+    lastSampleUpdate = now;
+  }
 
-  document.getElementById("cpuText").style.color =
-    cpuTarget > 90 ? highcolor : cpuTarget > 80 ? warncolor : "inherit";
-  document.getElementById("ramText").style.color =
-    ramTarget > 90 ? highcolor : ramTarget > 80 ? warncolor : "inherit";
+  // Existing application update callbacks
+  const frames = window.SFXSTUDIO_VSYNC
+    ? 1
+    : (1000 / window.SFXSTUDIO_FRAMERATEVALUE);
 
-  // Draw FPS + CPU on canvas1
-  drawGraph(
-    ctxperf1,
-    fpsHistory,
-    fpsColor,
-    0,
-    2,
-    canvas1.width,
-    canvas1.height,
-  );
-  drawGraph(
-    ctxperf1,
-    cpuHistory,
-    cpuColor,
-    1,
-    2,
-    canvas1.width,
-    canvas1.height,
-  );
-
-  // Draw RAM + GPU on canvas2
-  drawGraph(
-    ctxperf2,
-    ramHistory,
-    ramColor,
-    0,
-    2,
-    canvas2.width,
-    canvas2.height,
-  );
-  drawGraph(
-    ctxperf2,
-    gpuHistory,
-    gpuColor,
-    1,
-    2,
-    canvas2.width,
-    canvas2.height,
-  );
-
-  const frames = SFXSTUDIO_VSYNC ? 1 : (1000 / window.SFXSTUDIO_FRAMERATEVALUE);
-
-  if (now - lastUpdate >= frames) {
+  if (now - lastPerformanceUpdate >= frames) {
     window.FUNCTION_UPDATE[2]();
   }
 
-  if (now - lastUpdate >= 1000 / window.SFXSTUDIO_FRAMERATEVALUE) {
+  if (now - lastPerformanceUpdate >= 1000 / window.SFXSTUDIO_FRAMERATEVALUE) {
     window.FUNCTION_UPDATE[0]();
     window.FUNCTION_UPDATE[1]();
-    lastUpdate = now;
+
+    lastPerformanceUpdate = now;
   }
 
   requestAnimationFrame(update);
 }
 
 update();
+
 
 function getTimeOfDayLabel(hour) {
   // Define thresholds in descending order

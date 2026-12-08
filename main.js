@@ -6,14 +6,10 @@ const {
   Tray,
   Menu,
   nativeTheme,
-  nativeImage,
   Notification,
   dialog,
   shell,
-  desktopCapturer,
   screen,
-  session,
-  ipcRenderer,
 } = require("electron");
 
 app.setAppUserModelId("app.vjdyofficial.andromeda");
@@ -23,14 +19,10 @@ let isCrashed = false;
 const { fileURLToPath } = require("url");
 const os = require("os");
 const fs = require("fs");
-const fsp = require("fs/promises");
 const exec = require("child_process").exec;
 const { spawn } = require("child_process");
 const path = require("path");
 const { https } = require("follow-redirects");
-const { getFonts2 } = require("font-list");
-const crypto = require("crypto");
-const { Worker } = require("worker_threads");
 const Formats = require("./modules/common/formats");
 
 const sfxRoot = path.join(
@@ -98,37 +90,6 @@ ipcMain.handle("options-dialog", async (event, options = {}, title) => {
     cancelId: buttons.indexOf("Cancel"),
   });
 });
-
-// Animate from current size to target size in duration ms
-function animateResize(win, startW, startH, endW, endH, duration) {
-  win.webContents.send("isolate_component", true);
-  const fps = 60;
-  const steps = (duration / 1000) * fps;
-  let currentStep = 0;
-
-  // Easing function: easeOutQuad
-  // t = current step, b = start value, c = change in value, d = total steps
-  const easeOutQuad = (t, b, c, d) => -c * (t /= d) * (t - 2) + b;
-
-  const changeW = endW - startW;
-  const changeH = endH - startH;
-
-  const interval = setInterval(() => {
-    if (currentStep >= steps) {
-      clearInterval(interval);
-      win.setBounds({ width: endW, height: endH });
-      win.webContents.send("isolate_component", false);
-      return;
-    }
-
-    const width = Math.round(easeOutQuad(currentStep, startW, changeW, steps));
-    const height = Math.round(easeOutQuad(currentStep, startH, changeH, steps));
-
-    win.setBounds({ width, height });
-
-    currentStep++;
-  }, 1000 / fps);
-}
 
 function loadSFXList(jsonPath) {
   if (!fs.existsSync(jsonPath)) {
@@ -647,32 +608,6 @@ ipcMain.handle("get-appdata-path", () => {
   return app.getPath("appData"); // returns string
 });
 
-ipcMain.handle("get-regular-fonts", async () => {
-  try {
-    const detailed = await getFonts2({ disableQuoting: true });
-    const regularFamilies = new Set();
-
-    detailed.forEach((font) => {
-      const style = (font.style || "").toLowerCase();
-      const weight = (font.weight || "").toLowerCase();
-
-      // --- Exclude ONLY bold or italic styles
-      const isBold = style.includes("bold") || weight.includes("bold");
-      const isItalic = style.includes("italic") || weight.includes("italic");
-
-      if (!isBold && !isItalic) {
-        // Condensed fonts ALSO included here because we didn't block them
-        regularFamilies.add(font.familyName);
-      }
-    });
-
-    return Array.from(regularFamilies).sort();
-  } catch (err) {
-    console.error("Font access error:", err);
-    return [];
-  }
-});
-
 const { execFile } = require("child_process");
 const { get } = require("http");
 
@@ -680,6 +615,135 @@ const contentdownload = [
   { item: "sfx.zip", directory: sfxRoot },
   { item: "loopers.zip", directory: looperRoot },
 ];
+
+const ffprobeStatic = require("@derhuerst/ffprobe-static");
+let ffprobePath = ffprobeStatic.path ?? ffprobeStatic;
+ffprobePath = ffprobePath.replace("app.asar", "app.asar.unpacked");
+
+function createStatsInfo(file, ffprobePath) {
+  return new Promise((resolve, reject) => {
+    const args = [
+      "-v",
+      "quiet",
+      "-print_format",
+      "json",
+      "-show_streams",
+      "-show_format",
+      file,
+    ];
+
+    const process = spawn(ffprobePath, args);
+
+    let stdout = "";
+    let stderr = "";
+
+    process.stdout.on("data", (data) => {
+      stdout += data.toString();
+    });
+
+    process.stderr.on("data", (data) => {
+      stderr += data.toString();
+    });
+
+    process.on("error", reject);
+
+    process.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(stderr || `ffprobe exited with code ${code}`));
+        return;
+      }
+
+      try {
+        const data = JSON.parse(stdout);
+
+        const streams = data.streams
+          .filter(
+            (stream) =>
+              stream.codec_type === "audio" || stream.codec_type === "video",
+          )
+          .map((stream) => {
+            if (stream.codec_type === "audio") {
+              return {
+                type: "audio",
+                index: stream.index,
+
+                codec: stream.codec_name,
+                codecLong: stream.codec_long_name,
+
+                sampleRate: stream.sample_rate
+                  ? Number(stream.sample_rate)
+                  : null,
+
+                channels: stream.channels ?? null,
+                channelLayout: stream.channel_layout ?? null,
+
+                bitrate: stream.bit_rate ? Number(stream.bit_rate) : null,
+
+                bitsPerSample:
+                  stream.bits_per_sample ?? stream.bits_per_raw_sample ?? null,
+
+                duration: stream.duration ? Number(stream.duration) : null,
+
+                language: stream.tags?.language ?? null,
+
+                title: stream.tags?.title ?? null,
+              };
+            }
+
+            if (stream.codec_type === "video") {
+              return {
+                type: "video",
+                index: stream.index,
+
+                codec: stream.codec_name,
+                codecLong: stream.codec_long_name,
+
+                width: stream.width ?? null,
+                height: stream.height ?? null,
+
+                frameRate: stream.r_frame_rate ?? null,
+
+                bitrate: stream.bit_rate ? Number(stream.bit_rate) : null,
+
+                duration: stream.duration ? Number(stream.duration) : null,
+
+                pixelFormat: stream.pix_fmt ?? null,
+
+                profile: stream.profile ?? null,
+
+                language: stream.tags?.language ?? null,
+
+                title: stream.tags?.title ?? null,
+              };
+            }
+          });
+
+        resolve({
+          format: {
+            name: data.format?.format_name ?? null,
+            longName: data.format?.format_long_name ?? null,
+            duration: data.format?.duration
+              ? Number(data.format.duration)
+              : null,
+            size: data.format?.size ? Number(data.format.size) : null,
+            bitrate: data.format?.bit_rate
+              ? Number(data.format.bit_rate)
+              : null,
+          },
+
+          streams,
+        });
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
+}
+
+ipcMain.handle("media:stats", async (_event, file) => {
+  if (typeof file !== "string") throw new Error("Invalid file path");
+  return createStatsInfo(file, ffprobePath);
+});
 
 ipcMain.handle("download-update-pack", async (event, content) => {
   const appData = app.getPath("appData");
@@ -823,8 +887,6 @@ if (!fs.existsSync(appDataPath)) fs.mkdirSync(appDataPath, { recursive: true });
 
 const SUPPORTED_FORMATS = [
   { name: "Microsoft Wave Files", extensions: ["wav"] },
-  { name: "MIDI Sequence", extensions: ["mid"] },
-  { name: "Karaoke Sequence", extensions: ["kar"] },
   { name: "MP3 Audio Files", extensions: ["mp3"] },
   { name: "Ogg Vorbis Audio Files", extensions: ["ogg"] },
   { name: "FLAC Audio Files", extensions: ["flac"] },
@@ -2460,64 +2522,6 @@ if (!gotTheLock) {
       });
     }
 
-    function createFontWindow() {
-      return new Promise((resolve) => {
-        fontWindow = new BrowserWindow({
-          title: "Dialogs - Font",
-          width: 400,
-          minWidth: 400,
-          maxWidth: 400,
-          height: 480,
-          minHeight: 480,
-          maxHeight: 640,
-          backgroundColor: bgColor,
-          show: false,
-          alwaysOnTop: false,
-          resizable: true, // ✅ can resize
-          parent: mainWindow, // Make it a child of mainWindow
-          modal: true, // This blocks interaction with mainWindow
-          maximizable: false, // 🚫 no maximize button
-          minimizable: false,
-          skipTaskbar: false,
-          closable: true,
-          icon: path.join(__dirname, "icon.png"),
-          skipTaskbar: true,
-          autoHideMenuBar: true, // 🪄 This hides the menu bar!
-
-          webPreferences: {
-            preload: path.join(__dirname, "preload.js"),
-            nodeIntegration: true,
-            contextIsolation: false,
-            devTools: !app.isPackaged,
-          },
-        });
-
-        ["maximize"].forEach((evt) => {
-          fontWindow.on(evt, (e) => {
-            e.preventDefault();
-          });
-        });
-
-        fontWindow.on("close", (e) => {
-          fontWindow.destroy();
-          fontWindow = null;
-          e.preventDefault();
-        });
-        fontWindow.loadFile("fontselection.html");
-
-        fontWindow.webContents.on("render-process-gone", (event, details) => {
-          console.error("⚠️ Renderer process gone!", details);
-          fontWindow.destroy(); // Destroy the main window to prevent further issues
-          fontWindow = null;
-        });
-
-        ipcMain.on("allfontsloaded", (event) => {
-          fontWindow.show();
-          resolve();
-        });
-      });
-    }
-
     function createColorWindow() {
       return new Promise((resolve) => {
         colorWindow = new BrowserWindow({
@@ -2611,34 +2615,6 @@ if (!gotTheLock) {
     }
 
     createMain();
-
-    async function getRegularFonts() {
-      try {
-        const detailed = await getFonts2({ disableQuoting: true });
-        const regularFamilies = new Set();
-
-        detailed.forEach((font) => {
-          const style = (font.style || "").toLowerCase();
-          const weight = (font.weight || "").toLowerCase();
-
-          const isBold = style.includes("bold") || weight.includes("bold");
-
-          const isItalic =
-            style.includes("italic") || weight.includes("italic");
-
-          if (!isBold && !isItalic) {
-            regularFamilies.add(font.familyName);
-          }
-        });
-
-        return Array.from(regularFamilies).sort((a, b) =>
-          a.localeCompare(b, undefined, { sensitivity: "base" }),
-        );
-      } catch (err) {
-        console.error("Font access error:", err);
-        return [];
-      }
-    }
 
     async function createWindows() {
       await delay(1000);
@@ -2905,6 +2881,7 @@ if (!gotTheLock) {
 
       setTimeout(() => {
         splashWindow.destroy();
+        mainWindow.webContents.send("startaudio");
 
         const file = firstFile.find(
           (arg) => typeof arg === "string" && detectFileSupport(arg),
@@ -2952,13 +2929,6 @@ if (!gotTheLock) {
 
     ipcMain.on("welcome", (event) => {
       createWelcome();
-    });
-
-    ipcMain.on("font-selected", (event, fontFamily) => {
-      console.log("User selected font:", fontFamily);
-      fontWindow.destroy();
-      fontWindow = null;
-      mainWindow.webContents.send("apply-font", fontFamily);
     });
 
     updateWindowColor();

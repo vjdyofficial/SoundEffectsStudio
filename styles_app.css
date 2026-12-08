@@ -2,6 +2,11 @@
   --topapp: calc(calc(var(--topbarheight) * 2) + 32px);
   --bottomapp: 24px;
   --altmenu: none;
+  --graph1: #a6ff00;
+  --graph2: #00f1ff;
+  --graph3: #ffbf00;
+  --graph4: #ff008b;
+  
   --gradients: 
     #81ff00, 
     #fda646 40%, 
@@ -674,7 +679,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1.25 / 1;
 }
 
 .ANDROMEDA_METERS[data-orientation="landscape"] {
@@ -931,4 +936,181 @@
 #telepromptfont {
   padding: 4px 6px !important;
   height: px;
+}
+
+.performance {
+  gap: 4px;
+
+  p {
+    --root: 25px;
+    min-width: var(--root);
+    max-width: var(--root);
+  }
+}
+
+.datatype {
+  font-family: "Datatype", monospace;
+  display: block;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.2;
+  font-variation-settings: 'wdth' 60;
+  font-weight: 900;
+}
+
+.datatype#fpsSparkline {
+  color: color-mix(in srgb, var(--graph1) 50%, var(--text));
+}
+
+.datatype#cpuSparkline {
+  color: color-mix(in srgb, var(--graph2) 50%, var(--text));
+}
+
+.datatype#ramSparkline {
+  color: color-mix(in srgb, var(--graph3) 50%, var(--text));
+}
+
+.datatype#gpuSparkline {
+  color: color-mix(in srgb, var(--graph4) 50%, var(--text));
+}
+
+.vumeter_container {
+  --root: calc(var(--topbarheight) * 2);
+  position: fixed;
+  width: calc(400px - 16px - 0px);
+  top: 32px;
+  right: 8px;
+  height: var(--root);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1.5px solid var(--backgroundborder);
+  box-sizing: border-box;
+
+  .vumeter_wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--text) 1.5%, transparent);
+    background-color: black;
+    background-image: url("./images/system/vu-meter-bg.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    &:nth-child(2) {
+      border-left: 3px solid transparent;
+    }
+
+    &[data-channel="left"]::before {
+      content: "Left";
+      position: absolute;
+      bottom: 9px;
+      left: 12px;
+      color: black;
+      font-size: 12px;
+      font-weight: 560;
+      display: flex;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      font-family: 'Roboto Mono', monospace;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+
+    &[data-channel="left"]::after, 
+    &[data-channel="right"]::after {
+      content: "Peak";
+      position: absolute;
+      bottom: 9px;
+      height: 16px;
+      right: 9px;
+      color: black;
+      font-size: 12px;
+      font-weight: 560;
+      display: flex;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      font-family: 'Roboto Mono', monospace;
+      text-transform: uppercase;
+      z-index: 1;
+      padding-right: 4px;
+      border-right: 16px solid black;
+      border-right-color: #4b131d;
+      transition: border-right-color 0.3s ease;
+      will-change: border-right-color;
+    }
+
+    &[data-channel="left"][data-peaking="true"]::after, 
+    &[data-channel="right"][data-peaking="true"]::after {
+      border-right-color: #d21b3b;
+    }
+    
+
+    &[data-channel="right"]::before {
+      content: "Right";
+      position: absolute;
+      bottom: 9px;
+      left: 12px;
+      color: black;
+      font-size: 12px;
+      font-weight: 560;
+      display: flex;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Roboto Mono', monospace;
+      text-transform: uppercase;
+      box-sizing: border-box;
+      z-index: 1;
+    }
+  }
+}
+
+.needle {
+  position: absolute;
+  bottom: 4px;
+  width: 3px;
+  height: 75%;
+  background-image: linear-gradient(to bottom, #555555 25%, #292929 85%, transparent 85%);
+  transform-origin: bottom center;
+  transform: rotate(-45deg);
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 1s cubic-bezier(0, 0, 0, 1) !important;
+}
+
+.needlesupport {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--text) 1.5%, transparent);
+  background-image: url("./images/system/vu-meter-fg.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  z-index: 2;
+}
+
+.decksub {
+  .monosource_knob_volumeparent {
+    width: auto;
+    height: 50px !important;
+  }
 }

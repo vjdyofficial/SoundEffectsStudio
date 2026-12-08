@@ -209,6 +209,11 @@ function disableAllTrackSub() {
 }
 
 const VideoBroadcast = new BroadcastChannel("videobroadcast");
+let videoLoading = false;
+
+video.addEventListener("seeked", () => {
+  videoLoading = false;
+});
 
 VideoBroadcast.onmessage = (event) => {
   if (event.data.type === "VIDEO_STATE") {
@@ -265,7 +270,8 @@ VideoBroadcast.onmessage = (event) => {
     if (data.playing) {
       if (video.paused) video.play();
       // Hard sync if main jumps
-      if (Math.abs(video.currentTime - data.time) > 0.2) {
+      if (!videoLoading && !video.seeking && Math.abs(video.currentTime - data.time) > 0.2) {
+        videoLoading = true;
         video.currentTime = data.time;
         videoTime = data.time;
       }

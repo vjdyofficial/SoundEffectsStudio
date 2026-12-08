@@ -1111,7 +1111,9 @@ async function initDeckPreload(params) {
       const value = parseFloat(e.target.value);
       gainValue = value;
       gainNode.gain.value = gainValue;
-      valueDisplay.textContent = gainTodB(value);
+      if (valueDisplay) {
+        valueDisplay.textContent = gainTodB(gainValue);
+      }
       document.getElementById(`audioWaveTime_${deckId}`).style.transform =
         `scaleY(${gainValue})`;
 
@@ -1461,7 +1463,7 @@ virtualizer_WIDTH_INPUT.addEventListener("input", (e) => {
   const v = Number(e.target.value);
   const p = String((Math.abs(v) * 100).toFixed(0) + "%");
   virtualizer_WIDTH_INPUT_VALUE.textContent =
-    v <= -0.01 ? p + " MERGE" : v >= 0.01 ? p + " SEPARATE" : "NORMAL";
+    v <= -0.01 ? p + " Merge" : v >= 0.01 ? p + " Wide" : "Normal";
 
   const s = v <= -0.01 ? v : virtualizerEncoded.checked ? v * 0.75 : v;
 
@@ -1649,7 +1651,7 @@ const AnimationSliderText = document.getElementById("ANIMATIONTIME_TEXT");
 
 AnimationSlider.addEventListener("input", (e) => {
   window.CUTOFF_ANIMATIONTIME = Number(e.target.value);
-  AnimationSliderText.textContent = Number(e.target.value) + "sec/run";
+  AnimationSliderText.textContent = Number(e.target.value).toFixed(1) + "sec/run";
   localStorage.setItem(
     "SFXSTUDIO_FX_CUTOFF_ANIMATIONTIMEVALUE",
     Number(e.target.value),
@@ -1920,7 +1922,7 @@ function setupBitCrusherSliders(bc) {
   const BITCRUSHER_SLIDERS = {
     bits: {
       min: 6,
-      max: 16,
+      max: 32,
       step: 1,
       def: 8,
       fmt: (v) => v + (v === 1 ? " bit" : " bits"),
@@ -1931,7 +1933,7 @@ function setupBitCrusherSliders(bc) {
       max: 64,
       step: 1,
       def: 4,
-      fmt: (v) => "x" + v + " (" + Math.round(sr / v) + " Hz)",
+      fmt: (v) => "x" + v,
       set: (v) => bc.setDownsample(v),
     },
     wet: {
@@ -1939,16 +1941,8 @@ function setupBitCrusherSliders(bc) {
       max: 1,
       step: 0.01,
       def: 1,
-      fmt: (v) => Math.round(v * 100) + " %",
+      fmt: (v) => Math.round(v * 100) + "%",
       set: (v) => bc.setWet(v),
-    },
-    outputGain: {
-      min: -48,
-      max: 48,
-      step: 0.5,
-      def: 0,
-      fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(1) + " dB",
-      set: (v) => bc.setOutputGain(v),
     },
   };
 
@@ -1981,6 +1975,17 @@ BITCRUSHER_SWITCH.checked =
   localStorage.getItem("SFXSTUDIO_FX_BITCRUSHER_ENABLED") === "true";
 
 BITCRUSHER_SWITCH.dispatchEvent(new Event("change"));
+
+document.querySelectorAll(".osctype_bitc_set").forEach((btn) => {
+  const type = btn.dataset.type;
+
+  btn.addEventListener("click", () => {
+    bc.setShape(type);
+    localStorage.setItem("OSC_BITC_TYPE", type);
+  });
+});
+
+bc.setShape(localStorage.getItem("OSC_BITC_TYPE") || "square");
 
 const phaser = new Phaser(
   audioCtx,
@@ -2783,14 +2788,8 @@ const masterValue = document.querySelector(".masterSlider_container");
 // Update on slider move
 masterSlider.addEventListener("input", (e) => {
   faderNode.gain.value = Number(e.target.value);
-  masterValue.dataset.value =
-    gainTodB(e.target.value) +
-    " " +
-    (Number(e.target.value) * 100).toFixed(0) +
-    "%";
-  document.getElementById("info_master").textContent =
-    masterValue.dataset.value;
-  e.target.title = `VOLUME: \n` + masterValue.dataset.value;
+  document.getElementById("masterValue").textContent = gainTodB(e.target.value);
+  document.getElementById("info_master").textContent = gainTodB(e.target.value);
   localStorage.setItem("masterVolume", e.target.value); // save
 });
 
@@ -2815,6 +2814,8 @@ const dest = audioCtx.createMediaStreamDestination();
 const audioCanvas = document.getElementById("audioForm");
 const visualizer = new Visualizer(audioCanvas);
 visualizer.resize(1024, 256);
+visualizer.setSpeed(12);                     // pixels per call (alias: viz.speed(2))
+visualizer.changeSpectroColor('colorize'); 
 
 window.UPDATECOLORS = () => {
   visualizer.setColors({
@@ -3529,8 +3530,14 @@ meters.dataset.orientation =
 
 function updateAudioVisualizer(dataArray, timedata, peak1, peak2) {
   switch (VISUALIZER_TYPE) {
+    case 1:
+      visualizer.drawSpectrogram(dataArray);
+      break;
     case 2:
       visualizer.drawScope(timedata, window.SFXSTUDIOGAIN_SCOPE);
+      break;
+    case 3:
+      visualizer.drawWaveform(timedata);
       break;
     default:
       visualizer.drawSpectrum(dataArray);
@@ -3543,71 +3550,12 @@ let peakToLevel = (amplitude) => {
   return Math.min(1, Math.max(0, (db + 60) / 72));
 };
 
-const _vumeterModuleLoaded = new WeakSet();
-function createStereoMeter(audioCtx, sourceNode) {
-  const channels = 8;
-  let meterNode = null;
-  let silentSink = null;
-
-  const ready = (async () => {
-    if (!_vumeterModuleLoaded.has(audioCtx)) {
-      const blob = new Blob([MeterProcessorCode], { type: "text/javascript" });
-      const moduleURL = URL.createObjectURL(blob);
-      try {
-        await audioCtx.audioWorklet.addModule(moduleURL);
-        _vumeterModuleLoaded.add(audioCtx);
-      } finally {
-        URL.revokeObjectURL(moduleURL);
-      }
-    }
-
-    meterNode = new AudioWorkletNode(audioCtx, "volume-meter", {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
-      outputChannelCount: [channels],
-      channelCount: channels,
-      channelCountMode: "explicit",
-      channelInterpretation: "discrete",
-      processorOptions: { channels, smoothing: 0.8, fps: 60 },
-    });
-
-    meterNode.port.onmessage = ({ data }) => {
-      levelL = peakToLevel(data[0]);
-      levelR = peakToLevel(data[2]);
-      levelLVU = Math.round(levelL * 120);
-      levelRVU = Math.round(levelR * 120);
-    };
-    meterNode.onprocessorerror = (error) =>
-      console.error("[Stereo meter] Processor error:", error);
-
-    sourceNode.connect(meterNode);
-    silentSink = audioCtx.createGain();
-    silentSink.gain.value = 0;
-    meterNode.connect(silentSink);
-    silentSink.connect(audioCtx.destination);
-  })();
-
-  ready.catch((error) => console.error("[Stereo meter] Setup failed:", error));
-
-  let frameuse = null;
-  let frameType = "raf"; // Track current frame type: 'raf' or 'interval'
-  let lastFrameTime = 0;
-  const frameInterval = 1000 / 60; // 60 fps limit
-
-  function update() {
-    analysermeter.getByteTimeDomainData(timeData);
-    analysermeter.getByteFrequencyData(freqData);
-  }
-
-  window.FUNCTION_UPDATE[2] = update;
-
-  return {
-    get meterNode() {
-      return meterNode;
-    },
-    ready,
-  };
+function updateData() {
+  analysermeter.getByteTimeDomainData(timeData);
+  analysermeter.getByteFrequencyData(freqData);
 }
+
+window.FUNCTION_UPDATE[2] = updateData;
 
 let smoothL = 0;
 let smoothR = 0;
@@ -3615,16 +3563,34 @@ let smoothR = 0;
 const release = 0.04; // seconds (meter fall speed)
 let lastTime = performance.now();
 
-function updateMeters() {
-  updateNeedleSmooth(`#leftvu`, levelLVU);
-  updateNeedleSmooth(`#rightvu`, levelRVU);
-}
-
 const gainmasterMeter = audioCtx.createGain();
 gainmasterMeter.gain.value = 1;
 gainmasterMeter.channelCount = 32;
 
-createStereoMeter(audioCtx, gainmasterMeter);
+const containerVUL = document.querySelector('[data-channel="left"]')
+const containerVUR = document.querySelector('[data-channel="right"]')
+
+const redvu = [false,false];
+
+const vu = new VUMeter(audioCtx, gainmasterMeter, {
+  sum: "itu",
+  referenceDb: -24,
+  onUpdate: (m) => {
+    levelLVU = m.levelLVU;   // 0..120
+    levelRVU = m.levelRVU;   // 0..120
+    redvu[0] = m.isRedL;
+    redvu[1] = m.isRedR;
+  },
+});
+
+function updateMeters() {
+  updateNeedleSmooth(`#leftvu`, levelLVU);
+  updateNeedleSmooth(`#rightvu`, levelRVU);
+  containerVUL.dataset.peaking = redvu[0];
+  containerVUR.dataset.peaking = redvu[1];
+}
+
+vu.changeSum("avg", true);    // include LFE (-3 dB)
 
 masterVolume.connect(gainmasterMeter);
 masterVolume.connect(visualizersplit);

@@ -169,6 +169,13 @@
 }
 
 @font-face {
+    font-family: 'Datatype';
+    src: url('./fonts/Datatype.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
+@font-face {
     font-family: 'Material Symbols Outlined';
     font-style: normal;
     font-weight: 100 700;

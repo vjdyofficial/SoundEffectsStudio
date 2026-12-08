@@ -1132,7 +1132,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!slider) return console.warn(`Missing slider element: progress${id}`);
 
     setTimeSeekbar(`progress${id}`, audio);
-    setTimeSeekbar(`progress${id}_spec`, audio);
   });
 
   ["1", "2"].forEach((id) => {
@@ -1143,7 +1142,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!slider) return console.warn(`Missing slider element: progress${id}`);
 
     setTimeSeekbar(`progress${id}`, audio);
-    setTimeSeekbar(`progress${id}_spec`, audio);
   });
 });
 
@@ -1195,168 +1193,6 @@ function createStats(audio) {
 
 const { spawn } = require("child_process");
 const ffprobe = require("@derhuerst/ffprobe-static");
-
-function createStatsInfo(file, ffprobePath) {
-  return new Promise((resolve, reject) => {
-    const args = [
-      "-v",
-      "quiet",
-      "-print_format",
-      "json",
-      "-show_streams",
-      "-show_format",
-      file,
-    ];
-
-    const process = spawn(ffprobePath, args);
-
-    let stdout = "";
-    let stderr = "";
-
-    process.stdout.on("data", (data) => {
-      stdout += data.toString();
-    });
-
-    process.stderr.on("data", (data) => {
-      stderr += data.toString();
-    });
-
-    process.on("error", reject);
-
-    process.on("close", (code) => {
-      if (code !== 0) {
-        reject(new Error(stderr || `ffprobe exited with code ${code}`));
-        return;
-      }
-
-      try {
-        const data = JSON.parse(stdout);
-
-        const streams = data.streams
-          .filter(
-            (stream) =>
-              stream.codec_type === "audio" || stream.codec_type === "video",
-          )
-          .map((stream) => {
-            if (stream.codec_type === "audio") {
-              return {
-                type: "audio",
-                index: stream.index,
-
-                codec: stream.codec_name,
-                codecLong: stream.codec_long_name,
-
-                sampleRate: stream.sample_rate
-                  ? Number(stream.sample_rate)
-                  : null,
-
-                channels: stream.channels ?? null,
-                channelLayout: stream.channel_layout ?? null,
-
-                bitrate: stream.bit_rate ? Number(stream.bit_rate) : null,
-
-                bitsPerSample:
-                  stream.bits_per_sample ?? stream.bits_per_raw_sample ?? null,
-
-                duration: stream.duration ? Number(stream.duration) : null,
-
-                language: stream.tags?.language ?? null,
-
-                title: stream.tags?.title ?? null,
-              };
-            }
-
-            if (stream.codec_type === "video") {
-              return {
-                type: "video",
-                index: stream.index,
-
-                codec: stream.codec_name,
-                codecLong: stream.codec_long_name,
-
-                width: stream.width ?? null,
-                height: stream.height ?? null,
-
-                frameRate: stream.r_frame_rate ?? null,
-
-                bitrate: stream.bit_rate ? Number(stream.bit_rate) : null,
-
-                duration: stream.duration ? Number(stream.duration) : null,
-
-                pixelFormat: stream.pix_fmt ?? null,
-
-                profile: stream.profile ?? null,
-
-                language: stream.tags?.language ?? null,
-
-                title: stream.tags?.title ?? null,
-              };
-            }
-          });
-
-        resolve({
-          format: {
-            name: data.format?.format_name ?? null,
-            longName: data.format?.format_long_name ?? null,
-            duration: data.format?.duration
-              ? Number(data.format.duration)
-              : null,
-            size: data.format?.size ? Number(data.format.size) : null,
-            bitrate: data.format?.bit_rate
-              ? Number(data.format.bit_rate)
-              : null,
-          },
-
-          streams,
-        });
-      } catch (error) {
-        reject(error);
-      }
-    });
-  });
-}
-
-function createStatsAdvanced(file) {
-  return new Promise((resolve, reject) => {
-    const args = [
-      "-v",
-      "quiet",
-      "-print_format",
-      "json",
-      "-show_format",
-      "-show_streams",
-      file,
-    ];
-
-    const process = spawn(ffprobe, args);
-
-    let stdout = "";
-    let stderr = "";
-
-    process.stdout.on("data", (data) => {
-      stdout += data;
-    });
-
-    process.stderr.on("data", (data) => {
-      stderr += data;
-    });
-
-    process.on("error", reject);
-
-    process.on("close", (code) => {
-      if (code !== 0) {
-        reject(new Error(`ffprobe exited with code ${code}\n${stderr}`));
-        return;
-      }
-
-      try {
-        resolve(JSON.parse(stdout));
-      } catch (error) {
-        reject(error);
-      }
-    });
-  });
-}
 
 window.SFXSTUDIO_CODECFORMAT = [];
 
@@ -1614,9 +1450,9 @@ function formatFrameRate(value) {
   return `${value} fps`;
 }
 
-async function showStats(file, ffprobePath, statsElement, id) {
+async function showStats(file, statsElement, id) {
   try {
-    const stats = await createStatsInfo(file, ffprobePath);
+    const stats = await ipcRenderer.invoke("media:stats", file);
     statsElement.innerHTML = statsToHTML(stats, id);
   } catch (error) {
     console.error("Failed to get media information:", error);

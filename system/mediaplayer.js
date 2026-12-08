@@ -330,7 +330,6 @@ function getChannelLayoutName(channelCount) {
 
 function createWaveform(event) {
   const {
-    waveform,
     waveform2,
     width,
     height,
@@ -338,10 +337,25 @@ function createWaveform(event) {
     height2,
     channelCount,
     id,
-    sampleRate,
     canvasprocess,
     canvasprocess2,
   } = event.data;
+
+  // Quiet = teal, loud = red. Change the hues to taste.
+  const HUE_QUIET = 170;
+  const HUE_LOUD = 0;
+  const BOOST = 0.6; // below 1 lifts quiet parts so colors are visible
+
+  function intensityColor(point) {
+    const level = Math.min(
+      1,
+      Math.max(Math.abs(point.min), Math.abs(point.max)),
+    );
+    const t = Math.pow(level, BOOST);
+    const hue = HUE_QUIET + (HUE_LOUD - HUE_QUIET) * t;
+    const lightness = 35 + t * 30;
+    return `hsl(${hue}, 100%, ${lightness}%)`;
+  }
 
   // =========================
   // Canvas 1 - Normal waveform
@@ -355,40 +369,43 @@ function createWaveform(event) {
   const amp = height / 2;
 
   for (let channel = 0; channel < channelCount; channel++) {
+    const channelData = waveform2[channel];
+    if (!channelData) continue;
     for (let x = 0; x < width; x++) {
-      const waveformGET = waveform2[channel];
-      const point = waveformGET[x];
+      const point = channelData[x];
       if (!point) continue;
       const { min, max } = point;
       ctx.fillRect(x, (1 + min) * amp, 1, Math.max(1, (max - min) * amp));
     }
   }
 
-  // =========================
-  // Canvas 2 - Multichannel
-  // =========================
+  // =========================================
+  // Canvas 2 - Multichannel, colored by level
+  // =========================================
 
   const ctx2 = document.getElementById(canvasprocess2).getContext("2d");
 
   ctx2.clearRect(0, 0, width2, height2);
-  ctx2.fillStyle = "#dfff93";
 
-  const channelHeight = height2 / channelCount;
+  const amp2 = height2 / 2;
+  const center = height2 / 2;
 
   for (let channel = 0; channel < channelCount; channel++) {
-    const waveformGET = waveform2[channel];
+    const channelData = waveform2[channel];
+    if (!channelData) continue;
 
-    if (!waveformGET) continue;
-    const center = channel * channelHeight + channelHeight / 2;
-    const amp = channelHeight / 2;
-
-    for (let x = 0; x < waveformGET.length; x++) {
-      const point = waveformGET[x];
+    for (const [x, point] of channelData.entries()) {
       if (!point) continue;
       const { min, max } = point;
-      ctx2.fillRect(x, center + min * amp, 1, Math.max(1, (max - min) * amp));
+
+      ctx2.fillStyle = intensityColor(point);
+      ctx2.fillRect(x, center + min * amp2, 1, Math.max(1, (max - min) * amp2));
     }
   }
+
+  // =========================
+  // Progress, BPM and key
+  // =========================
 
   document.getElementById(`${canvasprocess}_progress`).dataset.mode = "hidden";
   document.getElementById(`${canvasprocess2}_progress`).dataset.mode = "hidden";
@@ -401,6 +418,49 @@ function createWaveform(event) {
   document.getElementById(`scale-${id}`).textContent = event.data.key.mode;
   document.getElementById(`bpm-${id}`).textContent = Number(bpm).toFixed(1);
 }
+
+waveformChannel.onmessage = (event) => {
+  if (event.data.type === "errorload") {
+    console.error("Waveform loading failed:", event.data.error);
+
+    if (
+      window.SFXSTUDIO_CODECFORMAT[id] == "ac3" ||
+      window.SFXSTUDIO_CODECFORMAT[id] == "eac3" ||
+      window.SFXSTUDIO_CODECFORMAT[id] == "truehd"
+    ) {
+      alert(
+        event.data.error +
+          " at " +
+          deckname[id] +
+          " Deck " +
+          id +
+          "\n\n" +
+          "The following formats, including AC3, E-AC3, and TrueHD are part of Dolby Audio. \n" +
+          "Chromium cannot support this type of audio codec due to Dolby licensing or lack of support. \n" +
+          "Please use the supported format such as TrueSurround codec: FLAC. or any common formats. \n\n" +
+          "The following media will now be ejected.",
+        "Waveform Error",
+      );
+
+      document.getElementById("ejectBtn" + id).click();
+    } else {
+      snackbar(
+        event.data.error + " at " + deckname[id] + " Deck " + id,
+        "Waveform Error",
+        5000,
+      );
+    }
+
+    document.getElementById(`${canvasId}_progress`).dataset.mode = "hidden";
+
+    document.getElementById(`${canvasId2}_progress`).dataset.mode = "hidden";
+
+    return;
+  }
+
+  if (event.data.type !== "waveform") return;
+  createWaveform(event);
+};
 
 async function StartWaveform(fileOrBlob, canvasId, canvasId2, id) {
   try {
@@ -426,50 +486,6 @@ async function StartWaveform(fileOrBlob, canvasId, canvasId2, id) {
       canvasprocess: canvasId,
       canvasprocess2: canvasId2,
     });
-
-    waveformChannel.onmessage = (event) => {
-      if (event.data.type === "errorload") {
-        console.error("Waveform loading failed:", event.data.error);
-
-        if (
-          window.SFXSTUDIO_CODECFORMAT[id] == "ac3" ||
-          window.SFXSTUDIO_CODECFORMAT[id] == "eac3" ||
-          window.SFXSTUDIO_CODECFORMAT[id] == "truehd"
-        ) {
-          alert(
-            event.data.error +
-              " at " +
-              deckname[id] +
-              " Deck " +
-              id +
-              "\n\n" +
-              "The following formats, including AC3, E-AC3, and TrueHD are part of Dolby Audio. \n" +
-              "Chromium cannot support this type of audio codec due to Dolby licensing or lack of support. \n" +
-              "Please use the supported format such as TrueSurround codec: FLAC. or any common formats. \n\n" +
-              "The following media will now be ejected.",
-            "Waveform Error",
-          );
-
-          document.getElementById("ejectBtn" + id).click();
-        } else {
-          snackbar(
-            event.data.error + " at " + deckname[id] + " Deck " + id,
-            "Waveform Error",
-            5000,
-          );
-        }
-
-        document.getElementById(`${canvasId}_progress`).dataset.mode = "hidden";
-
-        document.getElementById(`${canvasId2}_progress`).dataset.mode =
-          "hidden";
-
-        return;
-      }
-
-      if (event.data.type !== "waveform") return;
-      createWaveform(event);
-    };
   } catch (err) {
     console.error("Failed to load:", err);
     snackbar(
@@ -720,18 +736,19 @@ function updateCaption(track, captionElement, captionElement_next, deckID) {
 updateCaption(track1, captionText1, captionText1_next, "A");
 updateCaption(track2, captionText2, captionText2_next, "B");
 
-function setupZoomSlider(sliderId, targetDivId) {
-  const slider = document.getElementById(sliderId);
-  const targetDiv = document.getElementById(targetDivId);
-  slider.addEventListener("input", () => {
-    const scaleValue = slider.value;
-    targetDiv.style.cssText = `--zoom: ${scaleValue * 100}%;`;
+function setupZoomSlider() {
+  const slider = document.getElementById("zoomslider");
+  slider.addEventListener("input", (e) => {
+    const scaleValue = e.target.value;
+    ["1", "2", "A", "B", "C", "D"].forEach((targetDivId) => {
+      const targetDiv = document.getElementById("zoom_" + targetDivId);
+      const initialScaleValue = e.target.value;
+      targetDiv.style.cssText = `--zoom: ${initialScaleValue * 100}%;`;
+    });
   });
-
-  // Initial setup
-  const initialScaleValue = slider.value;
-  targetDiv.style.cssText = `--zoom: ${initialScaleValue * 100}%;`;
 }
+
+setupZoomSlider();
 
 function setupMediaExtDeck(deckId) {
   const { ipcRenderer } = require("electron");
@@ -1006,7 +1023,6 @@ function setupMediaExtDeck(deckId) {
 
         showStats(
           normalizePath(currentMediaEl.src),
-          ffprobe,
           document.getElementById("Deck" + deckId + "Info"),
           deckId,
         );
@@ -1029,7 +1045,6 @@ function setupMediaExtDeck(deckId) {
   const ejectBtn = document.getElementById(`ejectBtn${deckId}`);
   const ejectBtnCap = document.getElementById(`ejectBtnCap${deckId}`);
   const progress = document.getElementById(`progress${deckId}`);
-  const progress2 = document.getElementById(`progress${deckId}_spec`);
   const timeDisplay = document.getElementById(`timeDisplay${deckId}`);
   const fileDropDiv = document.getElementById(`filedropforDeck${deckId}`);
 
@@ -1066,7 +1081,6 @@ function setupMediaExtDeck(deckId) {
     "hidden";
 
   progress.disabled = true;
-  progress2.disabled = true;
 
   const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
@@ -1085,7 +1099,6 @@ function setupMediaExtDeck(deckId) {
           ).style.visibility = "hidden";
           removeTimestamps();
           progress.disabled = true;
-          progress2.disabled = true;
         } else {
           document.getElementById(
             `audioWaveTime_MediaExtDeck${deckId}`,
@@ -1094,7 +1107,6 @@ function setupMediaExtDeck(deckId) {
             `spec_MediaExtDeck${deckId}`,
           ).style.visibility = "visible";
           progress.disabled = false;
-          progress2.disabled = false;
         }
       }
     });
@@ -1122,7 +1134,6 @@ function setupMediaExtDeck(deckId) {
     document.getElementById(`playbackIcon${deckId}`).src =
       `icons/monosource/play_arrow.svg`;
     progress.value = 0;
-    progress2.value = 0;
     timeDisplay.textContent = "00:00 / 00:00";
     cancelAnimationFrame(rafId);
 
@@ -1168,7 +1179,6 @@ function setupMediaExtDeck(deckId) {
 
     if (hasDuration) {
       progress.disabled = false;
-      progress2.disabled = false;
       updateTimestamps();
       document.getElementById(
         `audioWaveTime_MediaExtDeck${deckId}`,
@@ -1177,7 +1187,6 @@ function setupMediaExtDeck(deckId) {
         "visible";
     } else {
       progress.disabled = true;
-      progress2.disabled = true;
       document.getElementById(
         `audioWaveTime_MediaExtDeck${deckId}`,
       ).style.visibility = "hidden";
@@ -1197,7 +1206,6 @@ function setupMediaExtDeck(deckId) {
   let progressDisable = false;
   let rafId;
   const zoomParent = document.getElementById(`zoomparent_${deckId}`);
-  setupZoomSlider(`zoomslider_${deckId}`, `zoom_${deckId}`);
 
   function syncSlider() {
     if (currentMediaEl.duration) {
@@ -1205,44 +1213,12 @@ function setupMediaExtDeck(deckId) {
         progress.value =
           (currentMediaEl.currentTime / currentMediaEl.duration) * 512;
 
-        if (window.DECKBARMAIN_EDITORID === "D") {
-          progress2.value =
-            (currentMediaEl.currentTime / currentMediaEl.duration) * 512;
-        }
-
-        if (zoomParent) {
-          const scrollWidth = zoomParent.scrollWidth;
-          const clientWidth = zoomParent.clientWidth;
-          if (scrollWidth > clientWidth) {
-            const scrollPosition =
-              (currentMediaEl.currentTime / currentMediaEl.duration) *
-              (scrollWidth - clientWidth);
-            zoomParent.scrollLeft = scrollPosition;
-            zoomParent.scroll({ left: scrollPosition, behavior: "smooth" });
-          }
-        }
+        const percent =
+          (currentMediaEl.currentTime / currentMediaEl.duration) * 100;
+        zoomParent.style.setProperty("--time", `${percent}%`);
       }
     }
     rafId = requestAnimationFrame(syncSlider);
-  }
-
-  function showSeekPosition(slider) {
-    const seekTime = (Number(slider.value) / 512) * currentMediaEl.duration;
-    timeDisplay.textContent = `${formatTime(seekTime)} / ${formatTime(currentMediaEl.duration)}`;
-  }
-
-  function finishSeeking(slider) {
-    if (!Number.isFinite(currentMediaEl.duration)) {
-      progressDisable = false;
-      return;
-    }
-
-    currentMediaEl.currentTime =
-      (Number(slider.value) / 512) * currentMediaEl.duration;
-    progress.value = slider.value;
-    progress2.value = slider.value;
-    progressDisable = false;
-    timeDisplay.textContent = updateCurrentTime();
   }
 
   // Update progress + time
@@ -1256,58 +1232,35 @@ function setupMediaExtDeck(deckId) {
     turnSubtitle();
   });
 
-  // Dragging updates UI only
-  progress.oninput = () => {
-    if (Number.isFinite(currentMediaEl.duration)) {
+  progress.oninput = (e) => {
+    if (currentMediaEl.duration) {
       progressDisable = true;
-      showSeekPosition(progress);
-      if (zoomParent) {
-        const scrollWidth = zoomParent.scrollWidth;
-        const clientWidth = zoomParent.clientWidth;
-        if (scrollWidth > clientWidth) {
-          const scrollPosition =
-            (progress.value / 512) * (scrollWidth - clientWidth);
-          zoomParent.scrollLeft = scrollPosition;
-          zoomParent.scroll({ left: scrollPosition, behavior: "smooth" });
-        }
-      }
-      progress2.value = progress.value;
+      timeDisplay.textContent = updateCurrentTime();
+      const percent =
+        (Number(progress.value) / Number(progress.max || 512)) * 100;
+      zoomParent.style.setProperty("--time", `${percent}%`);
     }
   };
+
+  function finishSeeking(slider) {
+    if (!Number.isFinite(currentMediaEl.duration)) {
+      progressDisable = false;
+      return;
+    }
+
+    currentMediaEl.currentTime =
+      (Number(slider.value) / 512) * currentMediaEl.duration;
+    progress.value = slider.value;
+    progressDisable = false;
+    timeDisplay.textContent = updateCurrentTime();
+  }
 
   // Update media when drag ends
   progress.onchange = () => {
     finishSeeking(progress);
   };
-  ["pointerup", "pointercancel", "keyup", "blur"].forEach((eventName) => {
+  ["pointerup", "pointercancel", "keyup"].forEach((eventName) => {
     progress.addEventListener(eventName, () => finishSeeking(progress));
-  });
-
-  // Dragging updates UI only
-  progress2.oninput = () => {
-    if (Number.isFinite(currentMediaEl.duration)) {
-      progressDisable = true;
-      showSeekPosition(progress2);
-      if (zoomParent) {
-        const scrollWidth = zoomParent.scrollWidth;
-        const clientWidth = zoomParent.clientWidth;
-        if (scrollWidth > clientWidth) {
-          const scrollPosition =
-            (progress2.value / 512) * (scrollWidth - clientWidth);
-          zoomParent.scrollLeft = scrollPosition;
-          zoomParent.scroll({ left: scrollPosition, behavior: "smooth" });
-        }
-      }
-      progress.value = progress2.value;
-    }
-  };
-
-  // Update media when drag ends
-  progress2.onchange = () => {
-    finishSeeking(progress2);
-  };
-  ["pointerup", "pointercancel", "keyup", "blur"].forEach((eventName) => {
-    progress2.addEventListener(eventName, () => finishSeeking(progress2));
   });
 
   document.getElementById(
@@ -1317,7 +1270,6 @@ function setupMediaExtDeck(deckId) {
     "hidden";
 
   progress.disabled = true;
-  progress2.disabled = true;
 
   const mediaobserver = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
@@ -1338,7 +1290,6 @@ function setupMediaExtDeck(deckId) {
           ).style.visibility = "hidden";
           removeTimestamps();
           progress.disabled = true;
-          progress2.disabled = true;
         } else {
           document.getElementById(
             `audioWaveTime_MediaExtDeck${deckId}`,
@@ -1347,7 +1298,6 @@ function setupMediaExtDeck(deckId) {
             `spec_MediaExtDeck${deckId}`,
           ).style.visibility = "visible";
           progress.disabled = false;
-          progress2.disabled = false;
         }
       }
     });
@@ -1400,7 +1350,6 @@ function setupMediaDeck(deckId) {
   const ejectBtn = document.getElementById(`ejectBtn${deckId}`);
   const lyricsBtn = document.querySelector(`[data-name="Lyrics ${deckId}"]`);
   const progress = document.getElementById(`progress${deckId}`);
-  const progress2 = document.getElementById(`progress${deckId}_spec`);
   const timeDisplay = document.getElementById(`timeDisplay${deckId}`);
   const fileDropDiv = document.getElementById(`filedropforDeck${deckId}`);
   const loopIcon = document.getElementById(`loopIcon${deckId}`);
@@ -1597,7 +1546,6 @@ function setupMediaDeck(deckId) {
 
     if (hasDuration) {
       progress.disabled = false;
-      progress2.disabled = false;
       updateTimestamps();
       document.getElementById(`audioWaveTime_media${deckId}`).style.visibility =
         "visible";
@@ -1605,7 +1553,6 @@ function setupMediaDeck(deckId) {
         "visible";
     } else {
       progress.disabled = true;
-      progress2.disabled = true;
       document.getElementById(`audioWaveTime_media${deckId}`).style.visibility =
         "hidden";
       document.getElementById(`spec_media${deckId}`).style.visibility =
@@ -1654,7 +1601,6 @@ function setupMediaDeck(deckId) {
 
         showStats(
           normalizePath(currentMediaEl.src),
-          ffprobe,
           document.getElementById("Deck" + deckId + "Info"),
           deckId,
         );
@@ -1712,7 +1658,6 @@ function setupMediaDeck(deckId) {
     speed.value = 1;
     isAudio = false;
     progress.value = 0;
-    progress2.value = 0;
     timeDisplay.textContent = "00:00 / 00:00";
     cancelAnimationFrame(rafId);
 
@@ -1899,25 +1844,11 @@ function setupMediaDeck(deckId) {
         progress.value =
           (currentMediaEl.currentTime / currentMediaEl.duration) * 512;
 
-        if (window.DECKBARMAIN_EDITORID === "D") {
-          progress2.value =
-            (currentMediaEl.currentTime / currentMediaEl.duration) * 512;
-        }
-
-        if (zoomParent) {
-          const scrollWidth = zoomParent.scrollWidth;
-          const clientWidth = zoomParent.clientWidth;
-          if (scrollWidth > clientWidth) {
-            const scrollPosition =
-              (currentMediaEl.currentTime / currentMediaEl.duration) *
-              (scrollWidth - clientWidth);
-            zoomParent.scrollLeft = scrollPosition;
-            zoomParent.scroll({ left: scrollPosition, behavior: "smooth" });
-          }
-        }
+        const percent =
+          (currentMediaEl.currentTime / currentMediaEl.duration) * 100;
+        zoomParent.style.setProperty("--time", `${percent}%`);
       }
     }
-
     rafId = requestAnimationFrame(syncSlider);
   }
 
@@ -1955,67 +1886,42 @@ function setupMediaDeck(deckId) {
   });
 
   // Dragging updates UI only
-  progress.oninput = () => {
+  progress.oninput = (e) => {
     if (currentMediaEl.duration) {
       progressDisable = true;
       timeDisplay.textContent = updateCurrentTime();
-      if (zoomParent) {
-        const scrollWidth = zoomParent.scrollWidth;
-        const clientWidth = zoomParent.clientWidth;
-        if (scrollWidth > clientWidth) {
-          const scrollPosition =
-            (progress.value / 512) * (scrollWidth - clientWidth);
-          zoomParent.scrollLeft = scrollPosition;
-          zoomParent.scroll({ left: scrollPosition, behavior: "smooth" });
-        }
-      }
-      progress2.value = progress.value;
+      const percent =
+        (Number(progress.value) / Number(progress.max || 512)) * 100;
+      zoomParent.style.setProperty("--time", `${percent}%`);
     }
   };
+
+  function finishSeeking(slider) {
+    if (!Number.isFinite(currentMediaEl.duration)) {
+      progressDisable = false;
+      return;
+    }
+
+    currentMediaEl.currentTime =
+      (Number(slider.value) / 512) * currentMediaEl.duration;
+    progress.value = slider.value;
+    progressDisable = false;
+    timeDisplay.textContent = updateCurrentTime();
+  }
 
   // Update media when drag ends
   progress.onchange = () => {
-    if (currentMediaEl.duration) {
-      progressDisable = false;
-      currentMediaEl.currentTime =
-        (progress.value / 512) * currentMediaEl.duration;
-    }
+    finishSeeking(progress);
   };
-
-  // Dragging updates UI only
-  progress2.oninput = () => {
-    if (currentMediaEl.duration) {
-      progressDisable = true;
-      timeDisplay.textContent = updateCurrentTime();
-      if (zoomParent) {
-        const scrollWidth = zoomParent.scrollWidth;
-        const clientWidth = zoomParent.clientWidth;
-        if (scrollWidth > clientWidth) {
-          const scrollPosition =
-            (progress2.value / 512) * (scrollWidth - clientWidth);
-          zoomParent.scrollLeft = scrollPosition;
-          zoomParent.scroll({ left: scrollPosition, behavior: "smooth" });
-        }
-      }
-      progress.value = progress2.value;
-    }
-  };
-
-  // Update media when drag ends
-  progress2.onchange = () => {
-    if (currentMediaEl.duration) {
-      progressDisable = false;
-      currentMediaEl.currentTime =
-        (progress2.value / 512) * currentMediaEl.duration;
-    }
-  };
+  ["pointerup", "pointercancel", "keyup"].forEach((eventName) => {
+    progress.addEventListener(eventName, () => finishSeeking(progress));
+  });
 
   document.getElementById(`audioWaveTime_media${deckId}`).style.visibility =
     "hidden";
   document.getElementById(`spec_media${deckId}`).style.visibility = "hidden";
 
   progress.disabled = true;
-  progress2.disabled = true;
 
   const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
@@ -2045,7 +1951,6 @@ function setupMediaDeck(deckId) {
             "hidden";
           removeTimestamps();
           progress.disabled = true;
-          progress2.disabled = true;
         } else {
           document.getElementById(
             `audioWaveTime_media${deckId}`,
@@ -2053,7 +1958,6 @@ function setupMediaDeck(deckId) {
           document.getElementById(`spec_media${deckId}`).style.visibility =
             "visible";
           progress.disabled = false;
-          progress2.disabled = false;
         }
       }
     });

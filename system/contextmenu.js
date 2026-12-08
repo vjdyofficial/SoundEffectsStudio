@@ -432,12 +432,32 @@ function titlebarContextMenu() {
                 },
                 {
                     type: "radio",
+                    icon: "icons/monosource/spectrogram.svg",
+                    icontint: true,
+                    label: "Spectrogram",
+                    checked: (VISUALIZER_TYPE == 1),
+                    onchange: (v) => {
+                        clearBeforeSetVisualizer(1);
+                    }
+                },
+                {
+                    type: "radio",
                     icon: "icons/monosource/osc.svg",
                     icontint: true,
                     label: "Oscillioscope",
                     checked: (VISUALIZER_TYPE == 2),
                     onchange: (v) => {
                         clearBeforeSetVisualizer(2);
+                    }
+                },
+                {
+                    type: "radio",
+                    icon: "icons/monosource/sampler.svg",
+                    icontint: true,
+                    label: "Waveform",
+                    checked: (VISUALIZER_TYPE == 3),
+                    onchange: (v) => {
+                        clearBeforeSetVisualizer(3);
                     }
                 },
             ]);
