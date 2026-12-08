@@ -2383,6 +2383,30 @@ input[type="radio"] {
     background: var(--backgroundborder) !important;
     border-radius: 4px !important;
   }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-12px);
+    width: 24px;
+    height: 100%;
+    cursor: grab;
+  
+    background-image:
+      url("./images/system/marker.svg"), linear-gradient(white, white);
+  
+    background-size:
+      24px 24px,
+      2px 100%;
+  
+    background-position:
+      top center,
+      center center;
+  
+    background-repeat: no-repeat;
+  }
 }
 
 .monosource_spectrogram_range_zoom {
