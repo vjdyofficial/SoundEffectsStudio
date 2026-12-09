@@ -875,7 +875,7 @@ input[type="number"],
 input[type="text"],
 input[type="time"],
 input[type="date"],
-input[type="name"]{
+input[type="name"] {
   background: transparent;
   border: 1.5px solid var(--backgroundborder);
   padding: 8px 12px;
@@ -2368,7 +2368,7 @@ input[type="radio"] {
   border-left: 1.5px solid var(--backgroundborder);
   overflow: hidden;
   overflow-y: auto;
-  background: var(--background);
+  background: black;
   scroll-behavior: auto;
   scrollbar-color: var(--text) var(--backgroundborder) !important;
   scrollbar-width: thin !important;
@@ -2393,18 +2393,18 @@ input[type="radio"] {
     width: 24px;
     height: 100%;
     cursor: grab;
-  
+
     background-image:
       url("./images/system/marker.svg"), linear-gradient(white, white);
-  
+
     background-size:
       24px 24px,
       2px 100%;
-  
+
     background-position:
       top center,
       center center;
-  
+
     background-repeat: no-repeat;
   }
 }
@@ -2416,6 +2416,7 @@ input[type="radio"] {
   --zoomval: calc(var(--root) * -1 / var(--root));
 
   position: relative;
+  background: black;
   width: var(--root);
   flex: 2;
   height: var(--zoom-y, 100%);
@@ -2474,7 +2475,8 @@ input[type="radio"] {
   pointer-events: none;
 }
 
-.monosource_spectrogram_range_child_timestamps {
+.monosource_spectrogram_range_child_timestamps,
+.monosource_spectrogram_range_child_lyrics {
   position: absolute;
   top: 0;
   left: 0;
@@ -2489,18 +2491,37 @@ input[type="radio"] {
   color: white;
   font-variation-settings: "wdth" 250;
   pointer-events: none;
-}
 
-.monosource_spectrogram_range_child_timestamps span {
-  width: 100%;
-  height: 50%;
-  border-left: 1px solid var(--backgroundborder);
-  display: flex;
-  font-family: "Inconsolata", monospace;
-  font-size: 18px;
-  color: var(--text);
-  letter-spacing: -0.06em;
-  pointer-events: none;
+  span {
+    width: 100%;
+    height: 50%;
+    border-left: 1px solid var(--backgroundborder);
+    display: flex;
+    font-family: "Inconsolata", monospace;
+    font-size: 18px;
+    color: white;
+    letter-spacing: -0.06em;
+    pointer-events: none;
+  }
+
+  span[data-lyrics=true] {
+    position: absolute;
+    top: 24px;
+    left: var(--timepercent, 0);
+    width: 100px !important;
+    height: auto;
+    border-left: 1px solid var(--backgroundborder);
+    display: flex;
+    font-family: "Inconsolata", monospace;
+    font-size: 18px;
+    color: white !important;
+    letter-spacing: 0em;
+    pointer-events: none;
+    font-weight: 800;
+    background: #00000080;
+    font-variation-settings: "wdth" 100;
+    z-index: 5;
+  }
 }
 
 .monosource_spectrogram_range {
@@ -3645,7 +3666,12 @@ dialog[data-windowtype="properties"] {
   border-radius: 8px;
   box-sizing: border-box;
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     width: 100%;
   }
 
@@ -3756,7 +3782,8 @@ dialog[open] {
     box-sizing: border-box;
   }
 
-  h1, button {
+  h1,
+  button {
     box-sizing: border-box;
   }
 
@@ -3846,17 +3873,18 @@ dialog[open] {
         align-items: center;
         justify-content: flex-start;
         gap: 12px;
-    
-        p, label {
+
+        p,
+        label {
           width: 100%;
           text-align: left;
           flex: 1;
         }
-    
+
         div {
           flex: 100px;
           width: 100%;
-    
+
           input[type="number"] {
             width: 100%;
             max-width: 100%;
@@ -4692,7 +4720,7 @@ body.appregiondrag {
   letter-spacing: -0.05em;
 
   .text_shrink_pad {
-    line-height: 1.0em;
+    line-height: 1em;
     display: flex;
     align-items: center;
     height: 24px;
@@ -4709,14 +4737,19 @@ body.appregiondrag {
     font-weight: 850;
     box-sizing: border-box;
   }
-  
+
   code {
     min-width: 80px;
     text-align: right;
     border: 1.5px solid var(--backgroundborder);
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     letter-spacing: 0em;
   }
 }
@@ -4726,11 +4759,11 @@ body.appregiondrag {
   letter-spacing: -0.02em !important;
   font-weight: 700 !important;
 
-  &[data-end=true] {
+  &[data-end="true"] {
     border-bottom: 1.5px solid var(--backgroundborder);
   }
 }
-  
+
 .deckhead {
   font-size: 20px;
   letter-spacing: -0.05em;
@@ -4740,7 +4773,7 @@ body.appregiondrag {
   &::before {
     content: "";
     position: absolute;
-   bottom: 0;
+    bottom: 0;
     width: calc(100% - 16px);
     height: 2px;
     background-color: var(--backgroundborder);
@@ -4889,7 +4922,7 @@ body.appregiondrag {
     border-radius: 4px !important;
   }
   border: 1.5px solid var(--backgroundborder);
-  
+
   [data-layout="decks_row"] {
     position: relative;
     box-sizing: border-box;
@@ -4904,7 +4937,7 @@ body.appregiondrag {
     @media only screen and (min-width: 1620px) {
       overflow: hidden;
     }
-    
+
     @media only screen and (max-width: 1620px) {
       grid-template-columns: 100%;
       grid-template-rows: 1fr;
@@ -5086,7 +5119,7 @@ body.appregiondrag {
         [data-text="decks_text_head"] {
           line-height: 1em;
           font-size: 16px;
-          font-weight: 500;       
+          font-weight: 500;
           width: 100%;
           height: 130%;
           display: flex;
@@ -5098,9 +5131,9 @@ body.appregiondrag {
           text-overflow: ellipsis;
           text-box-trim: trim-both;
           text-box-edge: cap;
-          
+
           span {
-            font-family: "Roboto", 'Arial', sans-serif !important;
+            font-family: "Roboto", "Arial", sans-serif !important;
             width: max-content;
             overflow: visible;
           }
@@ -5113,7 +5146,7 @@ body.appregiondrag {
           text-overflow: ellipsis;
           text-box-trim: trim-both;
           text-box-edge: cap;
-          
+
           height: 100%;
 
           display: flex;
@@ -5126,7 +5159,7 @@ body.appregiondrag {
             width: max-content;
             overflow: visible;
             height: 100%;
-            font-family: 'Roboto', sans-serif !important;
+            font-family: "Roboto", sans-serif !important;
           }
           /* add this */
           text-overflow: ellipsis;
@@ -5168,7 +5201,7 @@ body.appregiondrag {
           justify-content: center;
           gap: 4px;
           height: 50%;
-          
+
           button {
             border-radius: 4px;
           }
@@ -5276,7 +5309,7 @@ body.appregiondrag {
   height: 100%;
   box-sizing: border-box;
   background-color: color-mix(in srgb, var(--button-bg) 30%, transparent);
-  
+
   span {
     display: block;
   }
@@ -5284,7 +5317,7 @@ body.appregiondrag {
 
 .deckbarbutton:hover {
   background-color: color-mix(in srgb, var(--button-bg) 15%, transparent);
-  
+
   span {
     display: block;
   }
@@ -9503,7 +9536,8 @@ canvas#h {
   background: rgba(255, 255, 255, 0.09);
 }
 
-#inputText, #lyricsText {
+#inputText,
+#lyricsText {
   width: calc(100%);
   height: 100%;
   padding: 8px;
@@ -10775,7 +10809,9 @@ canvas#h {
     width: 32px;
     height: 32px;
     padding: 8px;
-    transition: rotate 0.1s ease, opacity 0.2s ease;
+    transition:
+      rotate 0.1s ease,
+      opacity 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -10980,9 +11016,9 @@ canvas#h {
       background: color-mix(in srgb, var(--background) 93%, var(--text));
       border-bottom: 1.5px solid var(--backgroundborder);
       width: 50%;
-      box-sizing:border-box;
+      box-sizing: border-box;
     }
-    
+
     &::after {
       position: absolute;
       content: attr(data-value);
@@ -11004,7 +11040,6 @@ canvas#h {
       text-align: right;
     }
 
-
     .gainmeter_db_canvas {
       position: absolute;
       width: 100%;
@@ -11025,14 +11060,14 @@ canvas#h {
       width: 100%;
       height: calc(100% - 36px);
       margin-top: 36px;
-    
+
       filter: var(--colorfilteronbutton);
       pointer-events: none;
-    
+
       z-index: 8;
       opacity: 0.5;
     }
-    
+
     .oneway_label {
       position: absolute;
       background-image: url("images/meter/straight_2way.svg");

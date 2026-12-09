@@ -50,6 +50,36 @@ function clampPercent(value) {
   return Math.min(100, Math.max(0, Math.round(value)));
 }
 
+function getDatatypeGraphType(value) {
+  const type = String(value || "l").toLowerCase();
+  if (type === "p" || type === "pie") return "p";
+  if (type === "b" || type === "bar") return "b";
+  return "l";
+}
+
+const datatypeGraphicSelect = document.getElementById("datatype_font_graphic");
+const savedDatatypeGraphic = localStorage.getItem("datatype_font_graphic");
+if (datatypeGraphicSelect && savedDatatypeGraphic !== null) {
+  datatypeGraphicSelect.value = savedDatatypeGraphic;
+}
+window.DATATYPEFONT_ = getDatatypeGraphType(
+  datatypeGraphicSelect?.value || savedDatatypeGraphic || window.DATATYPEFONT_ || "l"
+);
+
+if (datatypeGraphicSelect) {
+  datatypeGraphicSelect.addEventListener("change", () => {
+    localStorage.setItem("datatype_font_graphic", datatypeGraphicSelect.value);
+    window.DATATYPEFONT_ = getDatatypeGraphType(datatypeGraphicSelect.value);
+    updatePerformanceText();
+  });
+}
+
+function formatDatatypeGraph(history) {
+  const type = getDatatypeGraphType(window.DATATYPEFONT_);
+  if (type === "p") return `{p:${history[history.length - 1] || 0}}`;
+  return `{${type}:${history.join(",")}}`;
+}
+
 function updateHistory(history, value) {
   history.push(clampPercent(value));
 
@@ -57,7 +87,7 @@ function updateHistory(history, value) {
     history.shift();
   }
 
-  return `{l:${history.join(",")}}`;
+  return formatDatatypeGraph(history);
 }
 
 // --- Datatype display ---
@@ -66,7 +96,7 @@ function updateSparkline(id, history) {
 
   if (!element) return;
 
-  element.textContent = `{l:${history.join(",")}}`;
+  element.textContent = formatDatatypeGraph(history);
 }
 
 // --- CPU tracking ---

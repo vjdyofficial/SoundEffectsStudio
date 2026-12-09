@@ -2692,8 +2692,25 @@ CHORUS_SWITCH.dispatchEvent(new Event("change"));
 final.connect(masterVolume);
 final.connect(ONAIR_GAIN);
 
+const stereoReverse = new ReverseStereo(audioCtx, 8);
 const sg = new SurroundSoundGain(audioCtx, preamp, toPitchProcess);
-const dm = new SurroundSoundDownmix(audioCtx, faderNode, semi);
+const dm = new SurroundSoundDownmix(audioCtx, faderNode, stereoReverse.input);
+
+stereoReverse.connect(semi);
+const REVERSECONNECTION = document.getElementById("REVERSECONNECTION");
+
+REVERSECONNECTION.addEventListener("change", (e) => {
+  const checked = e.target.checked;
+  stereoReverse.reverse(checked);
+  localStorage.setItem("SFXSTUDIO_REVERSECONNECTION", checked ? 1 : 0);
+});
+
+const savedREVERSECONNECTION = localStorage.getItem("SFXSTUDIO_REVERSECONNECTION") || 0;
+REVERSECONNECTION.checked = savedREVERSECONNECTION == 1;
+REVERSECONNECTION.dispatchEvent(new Event("change"));
+
+// Disable reversal
+stereoReverse.reverse(false);
 
 const compsliders = [
   document.getElementById("compthresholdSlider"),
@@ -2815,7 +2832,19 @@ const audioCanvas = document.getElementById("audioForm");
 const visualizer = new Visualizer(audioCanvas);
 visualizer.resize(1024, 256);
 visualizer.setSpeed(12);                     // pixels per call (alias: viz.speed(2))
-visualizer.changeSpectroColor('colorize'); 
+
+const VISUALIZER_SPEC_COLOR = document.getElementById("VISUALIZER_SPEC_COLOR");
+
+VISUALIZER_SPEC_COLOR.addEventListener("change", (e) => {
+  const checked = e.target.checked;
+  visualizer.changeSpectroColor(checked ? "colorize" : "default"); 
+  localStorage.setItem("SFXSTUDIO_VISUALIZER_SPEC_COLOR", checked ? 1 : 0);
+});
+
+const savedVISUALIZER_SPEC_COLOR = localStorage.getItem("SFXSTUDIO_VISUALIZER_SPEC_COLOR") || 0;
+VISUALIZER_SPEC_COLOR.checked = savedVISUALIZER_SPEC_COLOR == 1;
+VISUALIZER_SPEC_COLOR.dispatchEvent(new Event("change"));
+
 
 window.UPDATECOLORS = () => {
   visualizer.setColors({

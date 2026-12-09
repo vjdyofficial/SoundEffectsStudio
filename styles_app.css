@@ -955,7 +955,7 @@
   font-size: 14px;
   line-height: 1.2;
   font-variation-settings: 'wdth' 60;
-  font-weight: 900;
+  font-weight: var(--datatype-weight, 900);
 }
 
 .datatype#fpsSparkline {

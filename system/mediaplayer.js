@@ -245,12 +245,68 @@ function getAudioSource(deckId) {
 
 const sendtoConsole = new BroadcastChannel("main-to-renderer");
 
-async function startLyricsData(file, id) {
-  const result = await getEmbeddedLyrics(file);
-  const text = lyricsMgr.loadDeckLyrics(id, result.lyricsText);
-  ipcRenderer.send("sendlyrics", id, result.lyricsText);
-  return text;
+function removeLyricsData(id) {
+  const container = document.getElementById(`lyricsShow_${id}`);
+  container.querySelectorAll('[data-lyrics="true"]').forEach(span => span.remove());
 }
+
+async function startLyricsData(file, id) {
+    const result = await getEmbeddedLyrics(file);
+    const text = lyricsMgr.loadDeckLyrics(id, result.lyricsText);
+
+    ipcRenderer.send("sendlyrics", id, result.lyricsText);
+
+    const container = document.getElementById(`lyricsShow_${id}`);
+    const media = document.getElementById(`media${id}`);
+
+    if (!container || !media) return text;
+
+    // Wait for media metadata
+    if (media.readyState < 1) {
+        await new Promise(resolve => {
+            media.addEventListener("loadedmetadata", resolve, {
+                once: true
+            });
+        });
+    }
+
+    const duration = media.duration;
+    const entries = lyricsMgr.decks?.[id]?.entries || [];
+
+    if (!Number.isFinite(duration) || duration <= 0) {
+        console.warn("Invalid media duration:", duration);
+        return text;
+    }
+
+    container.querySelectorAll('[data-lyrics="true"]')
+        .forEach(span => span.remove());
+
+    entries.forEach(entry => {
+        // Convert milliseconds to seconds
+        const time = Number(entry.time) / 1000;
+
+        if (!Number.isFinite(time)) return;
+
+        const timePercent = Math.min(
+            Math.max((time / duration) * 100, 0),
+            100
+        );
+
+        const span = document.createElement("span");
+        span.dataset.lyrics = "true";
+        span.textContent = entry.text
+
+        span.style.setProperty(
+            "--timepercent",
+            `${timePercent}%`
+        );
+
+        container.appendChild(span);
+    });
+
+    return text;
+}
+
 
 function showMediaInfo(deckAssignment) {
   const el = document.getElementById(`media${deckAssignment}`);
@@ -477,7 +533,7 @@ async function StartWaveform(fileOrBlob, canvasId, canvasId2, id) {
 
     waveformChannel.postMessage({
       type: "generate",
-      src: fileOrBlob,
+      src: new URL(fileOrBlob.replace(/#/g, "%23")).href,
       width: canvas.width,
       height: canvas.height,
       width2: canvas2.width,
@@ -984,7 +1040,7 @@ function setupMediaExtDeck(deckId) {
       currentMediaEl.currentTime = 0;
       currentMediaEl.removeAttribute("src");
       currentMediaEl.load();
-      currentMediaEl.src = file;
+      currentMediaEl.src = new URL(file.replace(/#/g, "%23")).href;;
       setSpeed();
       currentMediaEl.addEventListener(
         "loadeddata",
@@ -1259,8 +1315,9 @@ function setupMediaExtDeck(deckId) {
   progress.onchange = () => {
     finishSeeking(progress);
   };
-  ["pointerup", "pointercancel", "keyup"].forEach((eventName) => {
-    progress.addEventListener(eventName, () => finishSeeking(progress));
+
+  ["pointerup", "pointercancel", "keyup", "blur"].forEach((eventName) => {
+    progress.addEventListener(eventName, () => progressDisable = false);
   });
 
   document.getElementById(
@@ -1496,7 +1553,7 @@ function setupMediaDeck(deckId) {
       currentMediaEl.removeAttribute("src");
       currentMediaEl.load();
 
-      currentMediaEl.src = file;
+      currentMediaEl.src = new URL(file.replace(/#/g, "%23")).href;
       setSpeed();
       currentMediaEl.addEventListener(
         "loadeddata",
@@ -1570,9 +1627,6 @@ function setupMediaDeck(deckId) {
 
   async function importAudioFile(file) {
     RemoveTagtoTitle(deckId);
-
-    const path = require("path");
-
     if (file) {
       setTimeout(() => {
         getTagtoTitle(file, deckId);
@@ -1913,8 +1967,9 @@ function setupMediaDeck(deckId) {
   progress.onchange = () => {
     finishSeeking(progress);
   };
-  ["pointerup", "pointercancel", "keyup"].forEach((eventName) => {
-    progress.addEventListener(eventName, () => finishSeeking(progress));
+  
+  ["pointerup", "pointercancel", "keyup", "blur"].forEach((eventName) => {
+    progress.addEventListener(eventName, () => progressDisable = false);
   });
 
   document.getElementById(`audioWaveTime_media${deckId}`).style.visibility =
@@ -1950,6 +2005,7 @@ function setupMediaDeck(deckId) {
           document.getElementById(`spec_media${deckId}`).style.visibility =
             "hidden";
           removeTimestamps();
+          removeLyricsData(deckId);
           progress.disabled = true;
         } else {
           document.getElementById(

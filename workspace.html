@@ -64,6 +64,7 @@ If you found this:
     <script id="class_system" src="modules/class/surroundsound/truesound.js" defer></script>
     <script id="class_system" src="modules/class/surroundsound/gain.js" defer></script>
     <script id="class_system" src="modules/class/surroundsound/downmix.js" defer></script>
+    <script id="class_system" src="modules/class/surroundsound/reverse.js" defer></script>
     <script id="class_system" src="modules/class/surroundsound/virtualizer.js" defer></script>
     <script id="class_system" src="modules/class/surroundsound/mic_panner.js" defer></script>
 
@@ -1281,7 +1282,7 @@ If you found this:
                     </div>
 
                     <div class="monosource_waveform_range_parentchild ANDROMEDA_MARGIN">
-                        <canvas id="audioWaveTime_MediaExtDeck1" class="monosource_waveform_range_child" width="4096"
+                        <canvas id="audioWaveTime_MediaExtDeck1" class="monosource_waveform_range_child" width="10000"
                             height="100" style="--degree: -50deg;"></canvas>
                         <input type="range" id="progress1" class="monosource_waveform_range" value="0" min="0" max="512">
                         <progress id="audioWaveTime_MediaExtDeck1_progress" min="0" max="1" value="0"
@@ -1336,7 +1337,7 @@ If you found this:
                     </div>
 
                     <div class="monosource_waveform_range_parentchild ANDROMEDA_MARGIN">
-                        <canvas id="audioWaveTime_MediaExtDeck2" class="monosource_waveform_range_child" width="4096"
+                        <canvas id="audioWaveTime_MediaExtDeck2" class="monosource_waveform_range_child" width="10000"
                             height="100" style="--degree: -50deg;"></canvas>
                         <input type="range" id="progress2" class="monosource_waveform_range" value="0" min="0" max="512">
                         <progress id="audioWaveTime_MediaExtDeck2_progress" min="0" max="1" value="0"
@@ -1938,12 +1939,6 @@ If you found this:
                     <img src="icons/monosource/spatial_speaker.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
                     <span>Virtualizer</span>
                     <hr class="spacer">
-                    <span class="mns-text-small monospace_font monosource_span">
-                        <p class="text_shrink_pad textcuebox" id="captionText2">Safe<br>Output</p>
-                        <hr class="spacerelement2">
-                        <input type="checkbox" id="virtualizer_ENCODED" class="monosource_switch_small"
-                            title="Safe Output &#10;&#10;This will output the encoded side input with 25% raw input gain,&#10;which can reduce the hearing fatigue on long listening sessions&#10;while using headphones or small speakers.">
-                    </span>
                     <hr class="spacerelement">
                     <span class="mns-text-small monospace_font monosource_span">
                         <p class="text_shrink_pad textcuebox" id="captionText2">Echo<br>Effect</p>
@@ -2796,7 +2791,7 @@ If you found this:
                     <div data-layout="decks_waveform">
                         <span class="monosource_span">
                             <div class="monosource_waveform_range_parentchild">
-                                <canvas id="audioWaveTime_mediaA" class="monosource_waveform_range_child" width="4096"
+                                <canvas id="audioWaveTime_mediaA" class="monosource_waveform_range_child" width="10000"
                                     height="100"></canvas>
                                 <input type="range" id="progressA" class="monosource_waveform_range" value="0" min="0"
                                     max="512">
@@ -2843,7 +2838,7 @@ If you found this:
                     <div data-layout="decks_waveform">
                         <span class="monosource_span">
                             <div class="monosource_waveform_range_parentchild">
-                                <canvas id="audioWaveTime_mediaB" class="monosource_waveform_range_child" width="4096"
+                                <canvas id="audioWaveTime_mediaB" class="monosource_waveform_range_child" width="10000"
                                     height="100"></canvas>
                                 <input type="range" id="progressB" class="monosource_waveform_range" value="0" min="0"
                                     max="512">
@@ -2996,7 +2991,7 @@ If you found this:
                     <div data-layout="decks_waveform">
                         <span class="monosource_span">
                             <div class="monosource_waveform_range_parentchild">
-                                <canvas id="audioWaveTime_mediaC" class="monosource_waveform_range_child" width="4096"
+                                <canvas id="audioWaveTime_mediaC" class="monosource_waveform_range_child" width="10000"
                                     height="100"></canvas>
                                 <input type="range" id="progressC" class="monosource_waveform_range" value="0" min="0"
                                     max="512">
@@ -3043,7 +3038,7 @@ If you found this:
                     <div data-layout="decks_waveform">
                         <span class="monosource_span">
                             <div class="monosource_waveform_range_parentchild">
-                                <canvas id="audioWaveTime_mediaD" class="monosource_waveform_range_child" width="4096"
+                                <canvas id="audioWaveTime_mediaD" class="monosource_waveform_range_child" width="10000"
                                     height="100"></canvas>
                                 <input type="range" id="progressD" class="monosource_waveform_range" value="0" min="0"
                                     max="512">
@@ -3768,7 +3763,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_1">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_1">
-                                        <canvas id="spec_MediaExtDeck1" class="monosource_spectrogram_range_child" width="4096"
+                                        <canvas id="spec_MediaExtDeck1" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048" style="--degree: -50deg;"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_1">
@@ -3777,6 +3772,8 @@ If you found this:
                                             <span data-time="4"></span>
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
+                                        </div>
+                                        <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_1">
                                         </div>
                                         <progress id="spec_MediaExtDeck1_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
@@ -3793,7 +3790,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_2">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_2">
-                                        <canvas id="spec_MediaExtDeck2" class="monosource_spectrogram_range_child" width="4096"
+                                        <canvas id="spec_MediaExtDeck2" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048" style="--degree: -50deg;"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_2">
@@ -3802,6 +3799,8 @@ If you found this:
                                             <span data-time="4"></span>
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
+                                        </div>
+                                        <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_2">
                                         </div>
                                         <progress id="spec_MediaExtDeck2_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
@@ -3818,7 +3817,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_A">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_A">
-                                        <canvas id="spec_mediaA" class="monosource_spectrogram_range_child" width="4096"
+                                        <canvas id="spec_mediaA" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_A">
@@ -3827,6 +3826,8 @@ If you found this:
                                             <span data-time="4"></span>
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
+                                        </div>
+                                        <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_A">
                                         </div>
                                         <progress id="spec_mediaA_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
@@ -3843,7 +3844,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_B">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_B">
-                                        <canvas id="spec_mediaB" class="monosource_spectrogram_range_child" width="4096"
+                                        <canvas id="spec_mediaB" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_B">
@@ -3852,6 +3853,8 @@ If you found this:
                                             <span data-time="4"></span>
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
+                                        </div>
+                                        <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_B">
                                         </div>
                                         <progress id="spec_mediaB_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
@@ -3868,7 +3871,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_C">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_C">
-                                        <canvas id="spec_mediaC" class="monosource_spectrogram_range_child" width="4096"
+                                        <canvas id="spec_mediaC" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048" style="--degree: 83deg;"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_C">
@@ -3877,6 +3880,8 @@ If you found this:
                                             <span data-time="4"></span>
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
+                                        </div>
+                                        <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_C">
                                         </div>
                                         <progress id="spec_mediaC_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
@@ -3893,7 +3898,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_D">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_D">
-                                        <canvas id="spec_mediaD" class="monosource_spectrogram_range_child" width="4096"
+                                        <canvas id="spec_mediaD" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048" style="--degree: 83deg;"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_D">
@@ -3902,6 +3907,8 @@ If you found this:
                                             <span data-time="4"></span>
                                             <span data-time="6"></span>
                                             <span data-time="8"></span>
+                                        </div>
+                                        <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_D">
                                         </div>
                                         <progress id="spec_mediaD_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
@@ -3981,7 +3988,7 @@ If you found this:
                         <div id="settings_pageA">
                             <div class="grid_cardviews_2">
                                 <div class="cardview_outlined margin16 settings_card">
-                                    <p class="text_shrink_pad">Spectrum</p>
+                                    <p class="text_shrink_pad">Spectrum Colors</p>
                                     <span class="monosource_span">
                                         <p>Default Color</p>
                                         <input type="color" class="monosource_colorbutton" id="micLight" value="#3b422c">
@@ -3998,7 +4005,7 @@ If you found this:
                                 </div>
 
                                 <div class="cardview_outlined margin16 settings_card">
-                                    <p class="text_shrink_pad">Oscilloscope</p>
+                                    <p class="text_shrink_pad">Scope Colors</p>
                                     <span class="monosource_span">
                                         <p>Default Color</p>
                                         <input type="color" class="monosource_colorbutton" id="SFXSTUDIO_SCOPE_COLOR0" value="#ffffff">
@@ -4012,7 +4019,7 @@ If you found this:
                             </div>
 
                             <div class="cardview_outlined margin16 settings_card last">
-                                <p class="text_shrink_pad">Performance</p>
+                                <p class="text_shrink_pad">Properties</p>
                                 <span class="monosource_span">
                                     <img src="icons/monosource/animation.svg" alt="Legend Icon" width="24px" height="24px"
                                         class="logo-onprimary">
@@ -4039,6 +4046,18 @@ If you found this:
                                         <option value="24">24 FPS Film</option>
                                         <option value="12">12 FPS Flipbook (83.3ms)</option>
                                     </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/spectrogram.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Colorize Spectrogram</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Use your color settings to colorize the spectrogram while its transparent based on the intensity.
+                                        </p>
+                                    </div>
+                                    <input type="checkbox" id="VISUALIZER_SPEC_COLOR" class="monosource_switch">
                                 </span>
 
                                 <span class="monosource_span">
@@ -4072,7 +4091,7 @@ If you found this:
                                 </span>
 
                                 <span class="monosource_span">
-                                    <img src="icons/monosource/image.svg" alt="Legend Icon" width="24px" height="24px"
+                                    <img src="icons/monosource/interlaced.svg" alt="Legend Icon" width="24px" height="24px"
                                         class="logo-onprimary">
                                     <div>
                                         <p>Image Rendering</p>
@@ -4129,6 +4148,18 @@ If you found this:
                                     <input type="checkbox" id="timestretch" class="monosource_switch">
                                 </span>
                                 <span class="monosource_span">
+                                    <img src="icons/monosource/spatial_speaker.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="virtualizer_ENCODED">
+                                        <p>Virtualizer Safe Output Separation</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Side-input of the audio will be separated to the main output with 25% raw input gain, 
+                                            which can reduce the hearing fatigue on long listening sessions while using headphones or small speakers.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="virtualizer_ENCODED" class="monosource_switch">
+                                </span>
+                                <span class="monosource_span">
                                     <img src="icons/monosource/pitchshift.svg" alt="Legend Icon" width="24px" height="24px"
                                         class="logo-onprimary">
                                     <label for="PITCHSHIFT_SWITCH">
@@ -4144,6 +4175,13 @@ If you found this:
                             </div>
                             <div class="cardview_outlined margin16 settings_card">
                                 <p class="text_shrink_pad">AudioContext Properties</p>
+                                <blockquote>
+                                    <span>
+                                        <img src="icons/monosource/warning.svg" alt="warning" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                        You need to restart the application after you applied some settings here.
+                                    </span>
+                                </blockquote>
                                 <span class="monosource_span">
                                     <img src="icons/monosource/samplerate.svg" alt="Legend Icon" width="24px" height="24px"
                                         class="logo-onprimary">
@@ -4242,6 +4280,19 @@ If you found this:
                                             Force Downmix
                                         </option>
                                     </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/splitter.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="REVERSECONNECTION">
+                                        <p>Reverse Audio Channels</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            This inverts audio channel configuration for users with reversed stereo 
+                                            speakers, headphones, headsets or adapter with wrong connections.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="REVERSECONNECTION" class="monosource_switch">
                                 </span>
                                 
                                 <span class="monosource_span">
@@ -4865,6 +4916,25 @@ If you found this:
                                         <option value="dark">Dark</option>
                                     </select>
                                 </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/bubble_chart.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="datatype_font_graphic">
+                                        <p>Graph <code>powered by Datatype Font</code></p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Choose what graph can render in the performance graph at the topbar.
+                                        </p>
+                                    </label>
+                                    
+                                    <select id="datatype_font_graphic" class="monosource_select">
+                                        <option value="l">Linear</option>
+                                        <option value="b">Bar</option>
+                                        <option value="p">Pie</option>
+                                    </select>
+                                </span>
+                                
                                 <span class="monosource_span">
                                     <img src="icons/monosource/aspect_ratio.svg" alt="Legend Icon" width="24px" height="24px"
                                         class="logo-onprimary">
