@@ -4934,10 +4934,6 @@ body.appregiondrag {
     scrollbar-color: var(--text) transparent !important;
     scrollbar-width: thin !important;
 
-    @media only screen and (min-width: 1620px) {
-      overflow: hidden;
-    }
-
     @media only screen and (max-width: 1620px) {
       grid-template-columns: 100%;
       grid-template-rows: 1fr;
@@ -9377,6 +9373,10 @@ canvas#h {
   background-position: center;
   box-sizing: border-box;
   position: relative;
+
+  &[data-type="video"] {
+    background-image: var(--source32, url("images/albumart-default_video.svg"));
+  }
 }
 
 .grid-2col {

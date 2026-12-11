@@ -233,7 +233,7 @@ class Recorder {
     this.bitDepth = 16;
     this.watermark = false;
     this.watermarkDir = this._path.join(__dirname, 'audio'); // init.wav + closerecord.wav
-    this.outputDir = this._path.join(this._os.homedir(), 'Music', 'VJDY FM Sound Effects Studio');
+    this.outputDir = this._path.join(this._os.homedir(), 'Music', 'Sound Effects Studio');
     this.cacheRoot = null;          // appData (userData) path, see setAppDataPath()
     this.chunkSize = 4096;          // frames per message, multiple of 128
     // surround -> stereo fold-down gains (used when channels is 1 or 2)
@@ -618,7 +618,7 @@ class Recorder {
     if (!root) {
       // last resort guess (Windows %APPDATA%); better to call setAppDataPath()
       root = this._path.join(process.env.APPDATA || this._path.join(this._os.homedir(), '.config'),
-                             'VJDY FM Sound Effects Studio');
+                             'Sound Effects Studio');
     }
     return this._path.join(root, 'recording_cache');
   }

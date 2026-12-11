@@ -45,7 +45,7 @@ function resizeImageFromBytes(data, format, size = 128) {
 
 let rpm = 33;
 
-function getAudioMetadata(fileUrl) {
+function getAudioMetadata(fileUrl, type) {
   return new Promise((resolve, reject) => {
     if (!fileUrl) {
       reject(new Error("No file URL provided"));
@@ -70,14 +70,16 @@ function getAudioMetadata(fileUrl) {
             coverFull = URL.createObjectURL(blob); // ⚡ faster than base64
           }
 
+          const def = (type === "VIDEO") ? "images/albumart-default_video.svg" : "images/albumart-default.svg";
+
           const meta = {
             TITLE:
               tag.tags.title || fileUrl.split(/[\\/]/).pop() || "Unknown Title",
             ARTIST: tag.tags.artist || "Unknown Artist",
             ALBUMARTIST: tag.tags.albumartist || "Unknown Artist",
             ALBUM: tag.tags.album || "Unknown Album",
-            COVER: cover || "images/albumart-default.svg",
-            COVER_FULL: coverFull || "images/albumart-default.svg",
+            COVER: cover || def,
+            COVER_FULL: coverFull || def,
             TRACK: tag.tags.track || "Unknown",
             YEAR: tag.tags.year || "Unknown",
             DATE: tag.tags.date || "Unknown",
@@ -325,7 +327,7 @@ function showMediaInfo(deckAssignment) {
       `Track: ${data.track || "N/A"}\n` +
       `Year: ${data.year || "N/A"}\n` +
       `Genre: ${data.genre || "N/A"}`,
-    `Audio Metadata Info for Deck ${deckAssignment}`,
+    `Metadata Info for Media ${deckAssignment}`,
   );
 }
 
@@ -591,34 +593,13 @@ toggleLyricCheckbox.addEventListener("change", () => {
 const toggleExtBtn = document.getElementById(`toggleExtButton`);
 let toggleExternal = false;
 
-const toggleDeckBtn = document.getElementById(`toggleDeckButton`);
 let toggleMedia = false;
 
 let intervalId1 = null;
 
-let video = document.getElementById(`MediaExtDeck1`);
+let video = document.getElementById(`media1`);
 let subtitleIndex = 1;
 let subtitleIndexdeck = 1;
-
-toggleDeckBtn.addEventListener("click", () => {
-  if (!toggleMedia) {
-    toggleMedia = true;
-    video = document.getElementById(`MediaExtDeck2`);
-    subtitleIndex = 2;
-    ipcRenderer.send("changingDeck", 2);
-    subtitleIndexdeck = 2;
-    document.getElementById(`deckIcon`).src = `icons/monosource/deckswap_b.svg`;
-    snackbar(`Changed to <strong>Deck B</strong> as the Cast output`);
-  } else if (toggleMedia) {
-    toggleMedia = false;
-    video = document.getElementById(`MediaExtDeck1`);
-    subtitleIndex = 1;
-    subtitleIndexdeck = 1;
-    ipcRenderer.send("changingDeck", 1);
-    document.getElementById(`deckIcon`).src = `icons/monosource/deckswap_a.svg`;
-    snackbar(`Changed to <strong>Deck A</strong> as the Cast output`);
-  }
-});
 
 // Start sending video state to visualizer
 function startSending() {
@@ -654,7 +635,6 @@ function startCast(textdata) {
   toggleExternal = true;
   snackbar(textdata);
   startSending();
-  toggleExtBtn.title = "Disconnect Cast";
   document.getElementById(`castIcon`).src =
     `icons/monosource/cast_connected.svg`;
 }
@@ -663,12 +643,30 @@ function stopCast(textdata) {
   toggleExternal = false;
   stopSending();
   snackbar(textdata);
-  toggleExtBtn.title = "Connect Cast to External";
   document.getElementById(`castIcon`).src = `icons/monosource/cast.svg`;
 }
 
-// Toggle function (now uses global toggleExtBtn)
-toggleExtBtn.addEventListener("click", () => {
+this.__casting = false;
+
+window.SFXSTUDIO_CHANGE_OUTPUT = () => {
+  if (!toggleMedia) {
+    toggleMedia = true;
+    video = document.getElementById(`media2`);
+    subtitleIndex = 2;
+    ipcRenderer.send("changingDeck", 2);
+    subtitleIndexdeck = 2;
+    snackbar(`Changed to <strong>Deck B</strong> as the Cast output`);
+  } else if (toggleMedia) {
+    toggleMedia = false;
+    video = document.getElementById(`media1`);
+    subtitleIndex = 1;
+    subtitleIndexdeck = 1;
+    ipcRenderer.send("changingDeck", 1);
+    snackbar(`Changed to <strong>Deck A</strong> as the Cast output`);
+  }
+}
+
+window.SFXSTUDIO_CAST = () => {
   if (toggleVisualiserCheckbox.checked) {
     if (!toggleExternal) {
       const text = `External Casting started`;
@@ -681,7 +679,7 @@ toggleExtBtn.addEventListener("click", () => {
     const text = `To use Direct Video Cast, turn on External TV in<br><code>View > External TV > Enable</code>`;
     snackbar(text);
   }
-});
+}
 
 const captionText1 = document.getElementById("captionText1");
 const captionText2 = document.getElementById("captionText2");
@@ -697,17 +695,17 @@ function disableAllTrackSub() {
   captionText2.textContent = "No active cue";
   captionText1_next.textContent = "No next cue";
   captionText2_next.textContent = "No next cue";
-  for (const t of document.getElementById("MediaExtDeck1").textTracks)
+  for (const t of document.getElementById("media1").textTracks)
     t.mode = "disabled";
-  for (const t of document.getElementById("MediaExtDeck2").textTracks)
+  for (const t of document.getElementById("media2").textTracks)
     t.mode = "disabled";
   document.getElementById(`previewCaption_A`).textContent = "";
   document.getElementById(`previewCaption_B`).textContent = "";
 }
 
 function turnSubtitle() {
-  document.getElementById("MediaExtDeck1").textTracks[0].mode = "showing";
-  document.getElementById("MediaExtDeck2").textTracks[0].mode = "showing";
+  document.getElementById("media1").textTracks[0].mode = "showing";
+  document.getElementById("media2").textTracks[0].mode = "showing";
 }
 
 function setupSubtitle(src, value) {
@@ -806,589 +804,39 @@ function setupZoomSlider() {
 
 setupZoomSlider();
 
-function setupMediaExtDeck(deckId) {
-  const { ipcRenderer } = require("electron");
-
-  let currentMediaEl = document.getElementById(`MediaExtDeck${deckId}`);
-  const video = currentMediaEl;
-  let currentUrl = null;
-  const playbackIcon = document.getElementById(`playbackIcon${deckId}`);
-  let scanner = null;
-
-  // Format seconds to mm:ss
-  function formatTime(seconds) {
-    if (isNaN(seconds)) return "00:00";
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60);
-    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  }
-
-  const toggleLoopBtn = document.getElementById(`toggleLoopButton${deckId}`);
-
-  let isAudio = true;
-
-  toggleLoopBtn.addEventListener("click", () => {
-    video.loop = !video.loop;
-
-    if (video.loop) {
-      const text = `Media Loop enabled`;
-      snackbar(text);
-      toggleLoopBtn.title = "Disable Loop";
-      toggleLoopBtn.setAttribute("aria-details", "onActive");
-      document.getElementById(`loopIcon${deckId}`).src =
-        `icons/monosource/repeat_one.svg`;
-    } else {
-      const text = `Media Loop disabled`;
-      snackbar(text);
-      toggleLoopBtn.title = "Enable Loop";
-      toggleLoopBtn.setAttribute("aria-details", "onInactive");
-      document.getElementById(`loopIcon${deckId}`).src =
-        `icons/monosource/repeat.svg`;
-    }
-  });
-
-  const speed = document.getElementById(`speed${deckId}`);
-  const speedValue = document.getElementById(`speedValueText${deckId}`);
-
-  const spans = document.querySelectorAll(`#timestamps_${deckId} span`);
-  const divisions = 5;
-
-  function updateTimestamps() {
-    const duration = currentMediaEl.duration;
-    if (!duration || isNaN(duration)) return;
-
-    const step = duration / divisions;
-
-    spans.forEach((span, index) => {
-      const time = step * index;
-      span.textContent = formatTime(time).replace("Infinity:NaN", "--");
-      span.dataset.time = time;
-    });
-  }
-
-  function removeTimestamps() {
-    spans.forEach((span, index) => {
-      span.textContent = "";
-      span.dataset.time = "";
-    });
-  }
-
-  let animationInterval;
-
-  function animateGain(lastvalue, newvalue) {
-    clearInterval(animationInterval);
-
-    const step = 0.01;
-    const intervalTime = 10;
-    const target = newvalue;
-
-    animationInterval = setInterval(() => {
-      if (lastvalue <= newvalue) {
-        currentMediaEl.playbackRate += step;
-        if (currentMediaEl.playbackRate >= target) {
-          currentMediaEl.playbackRate = target;
-          clearInterval(animationInterval);
-        }
-      } else {
-        currentMediaEl.playbackRate -= step;
-        if (currentMediaEl.playbackRate <= target) {
-          currentMediaEl.playbackRate = target;
-          clearInterval(animationInterval);
-        }
-      }
-      currentMediaEl.preservesPitch = preservesPitchGlobal;
-    }, intervalTime);
-  }
-
-  async function setSpeed() {
-    currentMediaEl.preservesPitch = preservesPitchGlobal;
-    await setPlaybackRateTarget(
-      currentMediaEl,
-      parseFloat(speed.value),
-      window.SPEED_TIME,
-      window.SPEED_INTERPOLATION,
-    );
-  }
-
-  const inputsubBTN = document.getElementById(`subtitleFile${deckId}_btn`);
-
-  speed.oninput = () => {
-    speedValue.textContent = `${Number(speed.value).toFixed(2)}x`;
-  };
-
-  speed.onchange = () => {
-    setSpeed();
-  };
-
-  speed.ondblclick = () => {
-    speed.value = 1;
-    speedValue.textContent = `${Number(speed.value).toFixed(2)}x`;
-    setSpeed();
-  };
-
-  let blob;
-
-  inputsubBTN.addEventListener("click", async () => {
-    const result = await ipcRenderer.invoke("pick-subtitle-file");
-
-    if (!result) {
-      console.log("User cancelled");
-      return;
-    }
-
-    console.log("File:", result.name);
-    console.log("Path:", result.path);
-
-    importSubtitle(result.path);
-  });
-
-  async function importSubtitle(filePath) {
-    const fs = require("fs").promises;
-    if (!filePath) return;
-    const allowedExtensions = [".srt", ".vtt"];
-    const ext = path.extname(filePath).toLowerCase();
-
-    if (!allowedExtensions.includes(ext)) {
-      console.warn("Unsupported subtitle file:", filePath);
-      alert(
-        "Please select an .srt or .vtt subtitle file.",
-        "Invalid subtitle file type!",
-      );
-      return;
-    }
-
-    // ✅ Read file content using fs
-    let text;
-    try {
-      text = await fs.readFile(filePath, "utf-8");
-    } catch (err) {
-      console.error("Failed to read subtitle file:", err);
-      return;
-    }
-
-    let vttText = text;
-
-    if (ext === ".srt") {
-      vttText =
-        "WEBVTT\n\n" +
-        text
-          .replace(/\r+/g, "")
-          .replace(/^\d+\s*$/gm, "")
-          .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2")
-          .replace(/\{\\an\d+\}/g, (match) => {
-            const pos = match.match(/\d+/)?.[0];
-            switch (pos) {
-              case "1":
-                return " align:start line:90%";
-              case "2":
-                return " align:center line:90%";
-              case "3":
-                return " align:end line:90%";
-              case "4":
-                return " align:start line:50%";
-              case "5":
-                return " align:center line:50%";
-              case "6":
-                return " align:end line:50%";
-              case "7":
-                return " align:start line:10%";
-              case "8":
-                return " align:center line:10%";
-              case "9":
-                return " align:end line:10%";
-              default:
-                return "";
-            }
-          })
-          .replace(/\{\\[^}]+\}/g, "");
-    }
-
-    // ✅ Create Blob URL and use it
-    const blob = new Blob([vttText], { type: "text/vtt" });
-    const blobURL = URL.createObjectURL(blob);
-
-    setupSubtitle(blobURL, deckId);
-    ipcRenderer.send("set-subtitle", blobURL, deckId);
-  }
-
-  const importSubtitlediv = document.getElementById(`subtitleImport${deckId}`);
-
-  ["dragenter", "dragover", "dragleave", "drop"].forEach((evt) => {
-    importSubtitlediv.addEventListener(evt, (e) => e.preventDefault());
-  });
-
-  importSubtitlediv.addEventListener("dragover", () => {
-    importSubtitlediv.style.backgroundColor = "#ffffff27";
-  });
-  importSubtitlediv.addEventListener("dragleave", () => {
-    importSubtitlediv.style.backgroundColor = "";
-  });
-
-  importSubtitlediv.addEventListener("drop", (e) => {
-    const file = e.dataTransfer.files[0];
-    importSubtitle(file, deckId);
-    importSubtitlediv.style.backgroundColor = "";
-  });
-
-  // Load file but do NOT autoplay
-  function openAndLoadFile(file) {
-    return new Promise((resolve, reject) => {
-      if (!file) return reject("No file selected");
-
-      // Stop previous playback
-      currentMediaEl.pause();
-      currentMediaEl.currentTime = 0;
-      currentMediaEl.removeAttribute("src");
-      currentMediaEl.load();
-      currentMediaEl.src = new URL(file.replace(/#/g, "%23")).href;;
-      setSpeed();
-      currentMediaEl.addEventListener(
-        "loadeddata",
-        () => {
-          timeDisplay.textContent = `00:00 / ${formatTime(currentMediaEl.duration)}`;
-          updateTimestamps();
-          resolve(currentMediaEl);
-        },
-        { once: true },
-      );
-    });
-  }
-
-  window.MEDIAIMPORT_FUNCTION[deckId] = openAndLoadFile;
-
-  function importMedia(file, deckId) {
-    if (file) {
-      openAndLoadFile(file).finally(() => {
-        if (currentMediaEl.duration <= 7200) {
-          StartWaveform(
-            file,
-            `audioWaveTime_MediaExtDeck${deckId}`,
-            `spec_MediaExtDeck${deckId}`,
-            deckId,
-          )
-            .then(() => {})
-            .catch((err) => {
-              console.error(err);
-              RemoveWaveform(`audioWaveTime_MediaExtDeck${deckId}`, deckId);
-            });
-        } else {
-          snackbar(
-            "Audio duration exceeds 2 hours, skipping waveform generation.",
-          );
-        }
-
-        showStats(
-          normalizePath(currentMediaEl.src),
-          document.getElementById("Deck" + deckId + "Info"),
-          deckId,
-        );
-      });
-    }
-  }
-
-  document.getElementById(`clickImportMedia${deckId}`).onclick = () => {
-    importMedia(file, deckId);
-    closeImportDialog(true);
-  };
-
-  document.getElementById(`clickImportSubtitle${deckId}`).onclick = () => {
-    importSubtitle(file, deckId);
-    closeImportDialog(true);
-  };
-
-  const playPauseBtn = document.getElementById(`playPauseBtn${deckId}`);
-  const stopBtn = document.getElementById(`stopBtn${deckId}`);
-  const ejectBtn = document.getElementById(`ejectBtn${deckId}`);
-  const ejectBtnCap = document.getElementById(`ejectBtnCap${deckId}`);
-  const progress = document.getElementById(`progress${deckId}`);
-  const timeDisplay = document.getElementById(`timeDisplay${deckId}`);
-  const fileDropDiv = document.getElementById(`filedropforDeck${deckId}`);
-
-  // Play/Pause button
-  playPauseBtn.onclick = () => {
-    if (!currentMediaEl.src) return;
-
-    if (currentMediaEl.currentTime >= currentMediaEl.duration) {
-      currentMediaEl.currentTime = 0;
-    }
-
-    if (currentMediaEl.paused) {
-      currentMediaEl.play();
-    } else {
-      currentMediaEl.pause();
-    }
-  };
-
-  function StopMedia() {
-    if (!currentMediaEl.src) return;
-    currentMediaEl.pause();
-    currentMediaEl.currentTime = 0;
-  }
-
-  // Stop button
-  stopBtn.onclick = () => {
-    StopMedia();
-  };
-
-  document.getElementById(
-    `audioWaveTime_MediaExtDeck${deckId}`,
-  ).style.visibility = "hidden";
-  document.getElementById(`spec_MediaExtDeck${deckId}`).style.visibility =
-    "hidden";
-
-  progress.disabled = true;
-
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.type === "attributes" && mutation.attributeName === "src") {
-        document.getElementById(`playbackIcon${deckId}`).src =
-          `icons/monosource/play_arrow.svg`;
-        RemoveWaveform(`audioWaveTime_MediaExtDeck${deckId}`, deckId);
-        RemoveWaveform(`spec_MediaExtDeck${deckId}`, deckId);
-
-        if (!currentMediaEl.src) {
-          document.getElementById(
-            `audioWaveTime_MediaExtDeck${deckId}`,
-          ).style.visibility = "hidden";
-          document.getElementById(
-            `spec_MediaExtDeck${deckId}`,
-          ).style.visibility = "hidden";
-          removeTimestamps();
-          progress.disabled = true;
-        } else {
-          document.getElementById(
-            `audioWaveTime_MediaExtDeck${deckId}`,
-          ).style.visibility = "visible";
-          document.getElementById(
-            `spec_MediaExtDeck${deckId}`,
-          ).style.visibility = "visible";
-          progress.disabled = false;
-        }
-      }
-    });
-  });
-
-  observer.observe(currentMediaEl, { attributes: true });
-
-  // Eject button
-  ejectBtn.onclick = () => {
-    if (!currentMediaEl.src) return;
-
-    currentMediaEl.pause();
-    currentMediaEl.currentTime = 0;
-
-    if (currentUrl) {
-      URL.revokeObjectURL(currentUrl);
-      currentUrl = null;
-    }
-
-    currentMediaEl.removeAttribute("src");
-    currentMediaEl.load();
-
-    isAudio = false;
-    disableAllTrackSub();
-    document.getElementById(`playbackIcon${deckId}`).src =
-      `icons/monosource/play_arrow.svg`;
-    progress.value = 0;
-    timeDisplay.textContent = "00:00 / 00:00";
-    cancelAnimationFrame(rafId);
-
-    document.getElementById("Deck" + deckId + "Info").textContent =
-      `No active streams found.`;
-  };
-
-  ejectBtnCap.onclick = () => {
-    blob = URL.revokeObjectURL(blob);
-    setupSubtitle("", deckId);
-    ipcRenderer.send("set-subtitle", "", deckId);
-    disableAllTrackSub();
-    const text = `Caption for <strong>Media Deck ${deckId}</strong> ejected.`;
-    snackbar(text);
-  };
-
-  currentMediaEl.addEventListener("pause", () => {
-    disableAllTrackSub();
-    document.getElementById(`playbackIcon${deckId}`).src =
-      `icons/monosource/play_arrow.svg`;
-    cancelAnimationFrame(rafId);
-  });
-
-  currentMediaEl.addEventListener("play", () => {
-    turnSubtitle();
-    document.getElementById(`playbackIcon${deckId}`).src =
-      `icons/monosource/pause.svg`;
-    rafId = requestAnimationFrame(syncSlider);
-  });
-
-  currentMediaEl.addEventListener("error", () => {
-    ejectBtn.click();
-    alert(
-      "An error occured while importing and decoding the video due to" +
-        " unsupported codec, file has been moved or deleted, corrupted binary data or " +
-        " buffering issues. Please try a different media or try to import again.",
-      "Video Error!",
-    );
-  });
-
-  function updateCurrentTime() {
-    const hasDuration = Number.isFinite(currentMediaEl.duration);
-
-    if (hasDuration) {
-      progress.disabled = false;
-      updateTimestamps();
-      document.getElementById(
-        `audioWaveTime_MediaExtDeck${deckId}`,
-      ).style.visibility = "visible";
-      document.getElementById(`spec_MediaExtDeck${deckId}`).style.visibility =
-        "visible";
-    } else {
-      progress.disabled = true;
-      document.getElementById(
-        `audioWaveTime_MediaExtDeck${deckId}`,
-      ).style.visibility = "hidden";
-      document.getElementById(`spec_MediaExtDeck${deckId}`).style.visibility =
-        "hidden";
-    }
-
-    const current = formatTime(currentMediaEl.currentTime);
-
-    const total = hasDuration
-      ? ` / ${formatTime(currentMediaEl.duration)}`
-      : "";
-
-    return `${current}${total}`;
-  }
-
-  let progressDisable = false;
-  let rafId;
-  const zoomParent = document.getElementById(`zoomparent_${deckId}`);
-
-  function syncSlider() {
-    if (currentMediaEl.duration) {
-      if (!progressDisable) {
-        progress.value =
-          (currentMediaEl.currentTime / currentMediaEl.duration) * 512;
-
-        const percent =
-          (currentMediaEl.currentTime / currentMediaEl.duration) * 100;
-        zoomParent.style.setProperty("--time", `${percent}%`);
-      }
-    }
-    rafId = requestAnimationFrame(syncSlider);
-  }
-
-  // Update progress + time
-  currentMediaEl.addEventListener("timeupdate", () => {
-    if (currentMediaEl.duration) {
-      if (!progressDisable) {
-        timeDisplay.textContent = updateCurrentTime();
-      }
-    }
-
-    turnSubtitle();
-  });
-
-  progress.oninput = (e) => {
-    if (currentMediaEl.duration) {
-      progressDisable = true;
-      timeDisplay.textContent = updateCurrentTime();
-      const percent =
-        (Number(progress.value) / Number(progress.max || 512)) * 100;
-      zoomParent.style.setProperty("--time", `${percent}%`);
-    }
-  };
-
-  function finishSeeking(slider) {
-    if (!Number.isFinite(currentMediaEl.duration)) {
-      progressDisable = false;
-      return;
-    }
-
-    currentMediaEl.currentTime =
-      (Number(slider.value) / 512) * currentMediaEl.duration;
-    progress.value = slider.value;
-    progressDisable = false;
-    timeDisplay.textContent = updateCurrentTime();
-  }
-
-  // Update media when drag ends
-  progress.onchange = () => {
-    finishSeeking(progress);
-  };
-
-  ["pointerup", "pointercancel", "keyup", "blur"].forEach((eventName) => {
-    progress.addEventListener(eventName, () => progressDisable = false);
-  });
-
-  document.getElementById(
-    `audioWaveTime_MediaExtDeck${deckId}`,
-  ).style.visibility = "hidden";
-  document.getElementById(`spec_MediaExtDeck${deckId}`).style.visibility =
-    "hidden";
-
-  progress.disabled = true;
-
-  const mediaobserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      ipcRenderer.send(`show-lyrics-media${deckId}`, "");
-      previousLine = "";
-
-      if (mutation.type === "attributes" && mutation.attributeName === "src") {
-        playbackIcon.src = `icons/monosource/play_arrow.svg`;
-        RemoveWaveform(`audioWaveTime_MediaExtDeck${deckId}`, deckId);
-        RemoveWaveform(`spec_MediaExtDeck${deckId}`, deckId);
-
-        if (!currentMediaEl.src) {
-          document.getElementById(
-            `audioWaveTime_MediaExtDeck${deckId}`,
-          ).style.visibility = "hidden";
-          document.getElementById(
-            `spec_MediaExtDeck${deckId}`,
-          ).style.visibility = "hidden";
-          removeTimestamps();
-          progress.disabled = true;
-        } else {
-          document.getElementById(
-            `audioWaveTime_MediaExtDeck${deckId}`,
-          ).style.visibility = "visible";
-          document.getElementById(
-            `spec_MediaExtDeck${deckId}`,
-          ).style.visibility = "visible";
-          progress.disabled = false;
-        }
-      }
-    });
-  });
-
-  mediaobserver.observe(currentMediaEl, { attributes: true });
-
-  currentMediaEl.addEventListener("ended", () => {
-    document.getElementById(`playbackIcon${deckId}`).src =
-      `icons/monosource/replay.svg`;
-    timeDisplay.textContent = `00:00 / ${formatTime(currentMediaEl.duration)}`;
-    cancelAnimationFrame(rafId);
-  });
-}
-
-setupMediaExtDeck("1");
-setupMediaExtDeck("2");
-
 function setupMediaDeck(deckId) {
   function loopAToBInterval(audio, pointA, pointB, intervalMs = 20) {
-    if (!(audio instanceof HTMLAudioElement)) {
-      throw new Error("Not an audio element!");
+    if (!Number.isFinite(pointA) || !Number.isFinite(pointB)) {
+      snackbar("Loop markers must be valid", "Loop Marker");
+      throw new Error("Loop markers must be valid");
     }
-    if (pointA >= pointB) {
+
+    if (pointA < 0 || pointB <= pointA) {
       snackbar("Point A must be less than Point B", "Loop Marker");
       throw new Error("Point A must be less than Point B");
     }
 
-    audio.currentTime = pointA;
+    if (Number.isFinite(audio.duration) && pointB > audio.duration) {
+      snackbar("Loop Point B exceeds the media duration", "Loop Marker");
+      throw new Error("Loop Point B exceeds the media duration");
+    }
 
     snackbar("Loop enabled and will set to loop markers", "Loop Marker");
 
+    audio.currentTime = pointA;
+
+    // Starting the marker loop must also continue playback from Point A.
+    const playPromise = audio.play();
+    if (playPromise?.catch) {
+      playPromise.catch((error) => {
+        console.error("Unable to start A-B loop playback:", error);
+      });
+    }
+
     const intervalId = setInterval(() => {
-      if (audio.currentTime >= pointB || audio.currentTime <= pointA) {
+      // Reset only after reaching Point B. The <= Point A check caused
+      // the loop to continuously reset and appear stuck at the beginning.
+      if (audio.currentTime >= pointB) {
         audio.currentTime = pointA;
       }
     }, intervalMs);
@@ -1487,7 +935,7 @@ function setupMediaDeck(deckId) {
       `Getting metadata...`;
     document.getElementById(`album_${deckAssignment}`).textContent = ``;
 
-    getAudioMetadata(currentURI)
+    getAudioMetadata(currentURI, (currentMediaEl.tagName))
       .then((meta) => {
         document.getElementById(`title_${deckAssignment}`).textContent =
           meta.TITLE;
@@ -1518,9 +966,13 @@ function setupMediaDeck(deckId) {
   }
 
   function formatTime(seconds) {
-    if (isNaN(seconds)) return "00:00";
-    const m = Math.floor(seconds / 60);
+    if (isNaN(seconds)) return "00:00:00";
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
     const s = Math.floor(seconds % 60);
+    if (h > 0) {
+      return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    }
     return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
   }
 
@@ -1625,7 +1077,7 @@ function setupMediaDeck(deckId) {
     return `${current}${total}`;
   }
 
-  async function importAudioFile(file) {
+  async function importMediaFile(file) {
     RemoveTagtoTitle(deckId);
     if (file) {
       setTimeout(() => {
@@ -1662,8 +1114,8 @@ function setupMediaDeck(deckId) {
     }
   }
 
-  document.getElementById(`clickImportAudio${deckId}`).onclick = () => {
-    importAudioFile(file, deckId);
+  document.getElementById(`clickImportMedia${deckId}`).onclick = () => {
+    importMediaFile(file, deckId);
     targetID = `filedropforDeck${deckId}`;
     closeImportDialog(true);
   };
@@ -1828,6 +1280,7 @@ function setupMediaDeck(deckId) {
         (document.getElementById(`progress_selectloopB_${deckId}`).value /
           512) *
           currentMediaEl.duration,
+          100
       );
       isLooping = true;
     } else {
@@ -1859,7 +1312,7 @@ function setupMediaDeck(deckId) {
     );
     setTimeout(() => {
       RemoveTagtoTitle(deckId);
-    }, 500);
+    }, 1500);
   });
 
   currentMediaEl.addEventListener("play", () => {
@@ -1876,12 +1329,6 @@ function setupMediaDeck(deckId) {
       return text;
     }
 
-    const text =
-      `Now playing: ${document.getElementById(`title_${deckId}`).textContent}` +
-      `${getMetadata("artist", "by")}` +
-      `${getMetadata("album", "from the album of")}` +
-      ` at Audio Deck ${deckId}`;
-    ipcRenderer.send("show-text", text);
     rafId = requestAnimationFrame(syncSlider);
   });
 
@@ -2037,12 +1484,16 @@ setupMediaDeck("A");
 setupMediaDeck("B");
 setupMediaDeck("C");
 setupMediaDeck("D");
+setupMediaDeck("1");
+setupMediaDeck("2");
 
 [
   "mediaArtAlbum_A",
   "mediaArtAlbum_B",
   "mediaArtAlbum_C",
   "mediaArtAlbum_D",
+  "mediaArtAlbum_1",
+  "mediaArtAlbum_2",
 ].forEach((id) => {
   const el = document.getElementById(id);
   if (!el) return;

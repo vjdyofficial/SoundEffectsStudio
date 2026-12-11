@@ -1,10 +1,10 @@
 {
   "name": "vjdyfm-sfxstudio",
-  "version": "26.12.09.5",
+  "version": "26.12.09.23",
   "appId": "app.vjdyofficial.andromeda",
-  "productName": "VJDY FM Sound Effects Studio",
-  "description": "VJDY FM Sound Effects Studio Virtual Soundboard and Media Amplifier",
-  "displayName": "VJDY FM Sound Effects Studio",
+  "productName": "Sound Effects Studio",
+  "description": "Sound Effects Studio - Realtime Digital Media Workstation",
+  "displayName": "Sound Effects Studio",
   "author": "VJDY Official Pictures",
   "license": "Apache-2.0",
   "main": "main.js",
@@ -14,7 +14,7 @@
   },
   "build": {
     "appId": "app.vjdyofficial.andromeda",
-    "productName": "VJDY FM Sound Effects Studio",
+    "productName": "Sound Effects Studio",
     "icon": "icons/icon.ico",
     "asar": false,
     "files": [
@@ -66,7 +66,7 @@
       "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "VJDY FM Sound Effects Studio",
+      "shortcutName": "Sound Effects Studio",
       "artifactName": "sfxstudio-setup.exe",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false

@@ -131,8 +131,8 @@ function preservesPitch(boolean) {
   document.getElementById("mediaB").preservesPitch = boolean;
   document.getElementById("mediaC").preservesPitch = boolean;
   document.getElementById("mediaD").preservesPitch = boolean;
-  document.getElementById("MediaExtDeck1").preservesPitch = boolean;
-  document.getElementById("MediaExtDeck2").preservesPitch = boolean;
+  document.getElementById("media1").preservesPitch = boolean;
+  document.getElementById("media2").preservesPitch = boolean;
 }
 
 function loadSettings() {
@@ -455,11 +455,11 @@ for (let key in adjustmentsettings) {
 
 // Apply initially
 applyVideoSettings(
-  document.getElementById("MediaExtDeck1"),
+  document.getElementById("media1"),
   adjustmentsettings,
 );
 applyVideoSettings(
-  document.getElementById("MediaExtDeck2"),
+  document.getElementById("media2"),
   adjustmentsettings,
 );
 applyVideoSettings(document.getElementById("imageAdjust1"), adjustmentsettings);
@@ -473,11 +473,11 @@ document.getElementById("video-filters").addEventListener("input", (e) => {
   if (adjustmentsettings[name] !== undefined) {
     adjustmentsettings[name] = value;
     applyVideoSettings(
-      document.getElementById("MediaExtDeck1"),
+      document.getElementById("media1"),
       adjustmentsettings,
     );
     applyVideoSettings(
-      document.getElementById("MediaExtDeck2"),
+      document.getElementById("media2"),
       adjustmentsettings,
     );
     applyVideoSettings(

@@ -105,12 +105,12 @@ const volumeControls = [
   {
     slider: "mediavolumeControl",
     text: "mediavolumeTextMain",
-    media: "MediaExtDeck1",
+    media: "media1",
   },
   {
     slider: "mediavolumeControlExt2",
     text: "mediavolumeTextMain2",
-    media: "MediaExtDeck2",
+    media: "media2",
   },
   {
     slider: "mediavolumeControlA",
@@ -1074,12 +1074,12 @@ async function initDeckPreload(params) {
   // Example usage:
   const decksConfig = [
     {
-      id: "MediaExtDeck1",
-      gain: parseFloat(localStorage.getItem("gainValue_MediaExtDeck1")) || 1,
+      id: "media1",
+      gain: parseFloat(localStorage.getItem("gainValue_media1")) || 1,
     },
     {
-      id: "MediaExtDeck2",
-      gain: parseFloat(localStorage.getItem("gainValue_MediaExtDeck2")) || 1,
+      id: "media2",
+      gain: parseFloat(localStorage.getItem("gainValue_media2")) || 1,
     },
     {
       id: "mediaA",
@@ -1129,8 +1129,8 @@ async function initDeckPreload(params) {
   }
 
   // --- Example usage ---
-  setupGainSlider("gainSlider1", "gainValue1", "MediaExtDeck1");
-  setupGainSlider("gainSlider2", "gainValue2", "MediaExtDeck2");
+  setupGainSlider("gainSlider1", "gainValue1", "media1");
+  setupGainSlider("gainSlider2", "gainValue2", "media2");
   setupGainSlider("gainSliderA", "gainValueA", "mediaA");
   setupGainSlider("gainSliderB", "gainValueB", "mediaB");
   setupGainSlider("gainSliderC", "gainValueC", "mediaC");
@@ -3412,8 +3412,8 @@ function updateNeedleSmooth(query, rms) {
 }
 
 const videoElements = [
-  document.getElementById("MediaExtDeck1"),
-  document.getElementById("MediaExtDeck2"),
+  document.getElementById("media1"),
+  document.getElementById("media2"),
 ];
 
 function updateFPSLimit() {
@@ -4292,7 +4292,8 @@ const SFXSTUDIO_LOOPER_STOP = document.getElementById("SFXSTUDIO_LOOPER_STOP");
 const loopsRoot = pathModule.join(
   os.homedir(),
   "Documents",
-  "VJDY FM Sound Effects Studio",
+  "VJDY Official",
+  "Sound Effects Studio",
   "Loops",
 );
 

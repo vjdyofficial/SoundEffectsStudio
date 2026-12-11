@@ -158,8 +158,6 @@ If you found this:
                 <source srcset="images/icon-light.svg" media="(prefers-colr-scheme: light)" />
                 <img src="images/icon-light.svg" alt="App logo" width="16px" height="16px" />
             </picture>
-            <img src="images/titlebar.svg" alt="App logo" height="10px" class="logo-onprimary"/>
-            <hr class=" spacerelement">
             <nav id="altMenuBar" class="monosource_span disable-drag">
                 <button
                     class="alt-menu-item monosource_windowbutton disable-drag monosource_windowbutton_text mns-text-small columnrow_init row"
@@ -441,13 +439,13 @@ If you found this:
                     <hr class="spacerelement">
                     <div>
                         <span class="monosource_span">
-                            <div class="deckIndicator" id="MediaExtDeck1_pulse">
+                            <div class="deckIndicator" id="media1_pulse">
                             </div>
                             <hr class="spacerelement2">
                             <strong class="monospace_font_sub">1</strong>
                         </span>
                         <span class="monosource_span">
-                            <div class="deckIndicator" id="MediaExtDeck2_pulse">
+                            <div class="deckIndicator" id="media2_pulse">
                             </div>
                             <hr class="spacerelement2">
                             <strong class="monospace_font_sub">2</strong>
@@ -1228,138 +1226,6 @@ If you found this:
                     </div>
                 </div>
                 
-                
-                <span class="margin8 decktitle monosource_span">
-                    <img src="icons/monosource/movie.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
-                    <span>Video Cassette</span>
-                    <hr class="spacer">
-                </span>
-
-                <div class="cardview_outlined_start" style="gap: 4px;">
-                    <div id="playerControls_nogap" style="gap: 0px; padding: 8px;">
-                        <p>
-                            <span id="timeDisplay1" class="monospace_font_sub mns-text-small mns-font-800">00:00 /
-                            00:00</span>
-                            <span class="mns-text-small mns-text-opacity50 truncate-single mns-font-800" id="channels_1"></span>
-                        </p>
-                        <hr class="spacer">
-                        <p id="key-1" class="decks_info_chip">
-                            --
-                        </p>
-                        <p id="scale-1" class="decks_info_chip">
-                            --
-                        </p>
-                        <p id="bpm-1" class="decks_info_chip">
-                            --
-                        </p>
-                    </div>
-                    <div id="playerControls_nogap" style="gap: 12px; padding: 8px;">
-                        <strong id="speedValueText1" class="monospace_font">1.00x</strong>
-                        <input type="range" id="speed1" class="volume_mixer_slider_mini" style="max-width: 150px;" value="1"
-                            min="0.25" max="2.50" step="0.01">
-                        <hr class="spacer">
-                        <div class="ANDROMEDA_CONTROLS_4BUTTON" style="max-width: 125px !important;">
-                            <button id="playPauseBtn1" class="widthfill buttonpadding btn-deck_2 mns_button_box btn-deck2"
-                                title="Play">
-                                <img width="20px" alt="icon" class="logo-onprimaryfill" src="icons/monosource/play_arrow.svg"
-                                    id="playbackIcon1">
-                            </button>
-                            <button id="stopBtn1" class="monosource_secbutton widthfill buttonpadding mns_button_box"
-                                title="Stop">
-                                <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/stop.svg">
-                            </button>
-                            <button id="ejectBtn1" class="monosource_secbutton widthfill buttonpadding mns_button_box"
-                                title="Eject">
-                                <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/eject.svg">
-                            </button>
-                            <button id="toggleLoopButton1"
-                                class="monosource_secbutton widthfill buttonpadding mns_button_box btn-deck2switch"
-                                aria-details="onInactive" title="Enable Loop">
-                                <img id="loopIcon1" width="20px" alt="icon" class="logo-onprimary"
-                                    src="icons/monosource/repeat.svg">
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="monosource_waveform_range_parentchild ANDROMEDA_MARGIN">
-                        <canvas id="audioWaveTime_MediaExtDeck1" class="monosource_waveform_range_child" width="10000"
-                            height="100" style="--degree: -50deg;"></canvas>
-                        <input type="range" id="progress1" class="monosource_waveform_range" value="0" min="0" max="512">
-                        <progress id="audioWaveTime_MediaExtDeck1_progress" min="0" max="1" value="0"
-                            class="mns-progress monosource_waveform_range_parentchild2" data-mode="hidden"
-                            style="--increment: 1.5; --width: 100px;"></progress>
-                    </div>
-
-                    <div id="playerControls_nogap" style="gap: 0px; padding: 8px;">
-                        <p>
-                            <span id="timeDisplay2" class="monospace_font_sub mns-text-small mns-font-800">00:00 /
-                            00:00</span>
-                            <span class="mns-text-small mns-text-opacity50 truncate-single mns-font-800" id="channels_2"></span>
-                        </p>
-                        <hr class="spacer">
-                        <p id="key-2" class="decks_info_chip">
-                            --
-                        </p>
-                        <p id="scale-2" class="decks_info_chip">
-                            --
-                        </p>
-                        <p id="bpm-2" class="decks_info_chip">
-                            --
-                        </p>
-                    </div>
-
-                    <div id="playerControls_nogap" style="gap: 12px; padding: 8px;">
-                        <strong id="speedValueText2" class="monospace_font">1.00x</strong>
-                        <input type="range" id="speed2" class="volume_mixer_slider_mini" style="max-width: 150px;" value="1"
-                            min="0.25" max="2.50" step="0.01">
-                        <hr class="spacer">
-                        <div class="ANDROMEDA_CONTROLS_4BUTTON" style="max-width: 125px !important;">
-                            <button id="playPauseBtn2" class="widthfill buttonpadding btn-deck_2 mns_button_box btn-deck2"
-                                title="Play">
-                                <img width="20px" alt="icon" class="logo-onprimaryfill" src="icons/monosource/play_arrow.svg"
-                                    id="playbackIcon2">
-                            </button>
-                            <button id="stopBtn2" class="monosource_secbutton widthfill buttonpadding mns_button_box"
-                                title="Stop">
-                                <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/stop.svg">
-                            </button>
-                            <button id="ejectBtn2" class="monosource_secbutton widthfill buttonpadding mns_button_box"
-                                title="Eject">
-                                <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/eject.svg">
-                            </button>
-                            <button id="toggleLoopButton2"
-                                class="monosource_secbutton widthfill buttonpadding mns_button_box btn-deck2switch"
-                                aria-details="onInactive" title="Enable Loop">
-                                <img id="loopIcon2" width="20px" alt="icon" class="logo-onprimary"
-                                    src="icons/monosource/repeat.svg">
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="monosource_waveform_range_parentchild ANDROMEDA_MARGIN">
-                        <canvas id="audioWaveTime_MediaExtDeck2" class="monosource_waveform_range_child" width="10000"
-                            height="100" style="--degree: -50deg;"></canvas>
-                        <input type="range" id="progress2" class="monosource_waveform_range" value="0" min="0" max="512">
-                        <progress id="audioWaveTime_MediaExtDeck2_progress" min="0" max="1" value="0"
-                            class="mns-progress monosource_waveform_range_parentchild2" data-mode="hidden"
-                            style="--increment: 1.5; --width: 100px;"></progress>
-                    </div>
-
-                    <div class="ANDROMEDA_CONTROLS">
-                        <button id="toggleExtButton" class="monosource_primarybutton widthfill buttonpadding mns_button_box"
-                            title="Open Image file">
-                            <img width="20px" alt="icon" id="castIcon" class="logo-onprimaryfill" src="icons/monosource/cast.svg">
-                            <hr class="spacerelement2">
-                            <span class="mns-font-800 mns-text-small monospace_font">CAST</span>
-                        </button>
-                        <button id="toggleDeckButton" class="monosource_secbutton widthfill buttonpadding mns_button_box"
-                            title="Remove Image">
-                            <img height="20px" alt="icon" id="deckIcon" class="logo-colorized" src="icons/monosource/deckswap_a.svg">
-                            <hr class="spacerelement2">
-                            <span class="mns-font-800 mns-text-small monospace_font">OUTPUT</span>
-                        </button>
-                    </div>
-                </div>
                 <span class="margin8 decktitle monosource_span">
                     <img src="icons/monosource/subtitles.svg" height="24px" class="logo-onprimary" style="margin-right: 8px;">
                     <span>Captions</span>
@@ -3083,6 +2949,206 @@ If you found this:
                         </span>
                     </div>
                 </div>
+                <div data-layout="decks_row">
+                    <div class="AlbumDeckA" id="filedropforDeckA" data-layout="decks_layout">
+                        <div id="mediaArtAlbum_1" class="albumArtImage" data-type="video" title="Album Art - Click to View"></div>
+                        <div class="columnNoGap" data-layout="decks_title_shrink">
+                            <p data-text="decks_text_head">
+                                <span class="truncate-single" id="title_1">
+                                </span>
+                            </p>
+                            <p data-text="decks_text_body">
+                                <span class="mns-text-small mns-text-opacity50 truncate-single" id="artist_1"></span>
+                            </p>
+                            <p data-text="decks_text_body">
+                                <span class="mns-text-small mns-text-opacity50 truncate-single" id="album_1"></span>
+                            </p>
+                            <p class="monospace_font_sub mns-text-small" data-text="decks_text_timecode">
+                                <span id="timeDisplay1" class="mns-font-800">00:00 / 00:00</span>
+                                <span class="mns-text-small mns-text-opacity50 truncate-single mns-font-800"
+                                    id="channels_1"></span>
+                            </p>
+                        </div>
+                        <div data-layout="decks_tools">
+                            <div>
+                                <span class="monosource_span">
+                                    <input type="range" id="speed1" class="volume_mixer_slider_mini" value="1" min="0.25"
+                                        max="2.50" step="0.01">
+                                    <hr class="spacerelement">
+                                    <h6 id="speedValueText_A" class="monospace_font">1.00x</h6>
+                                </span>
+                            </div>
+                            <div id="playerControls_nogap">
+                                <button id="playPauseBtn1" class="widthfill buttonpadding btn-deck1 mns_button_box"
+                                    title="Play">
+                                    <img width="20px" alt="icon" class="logo-onprimaryfill"
+                                        src="icons/monosource/play_arrow.svg" id="playbackIcon1">
+                                </button>
+                                <button id="stopBtn1" class="monosource_secbutton widthfill buttonpadding mns_button_box"
+                                    title="Stop">
+                                    <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/stop.svg">
+                                </button>
+                                <button id="ejectBtn1" class="monosource_secbutton widthfill buttonpadding mns_button_box"
+                                    title="Eject">
+                                    <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/eject.svg">
+                                </button>
+                                <button id="toggleLoopButton1"
+                                    class="monosource_secbutton widthfill buttonpadding mns_button_box btn-deckAswitch"
+                                    aria-details="onInactive" title="Enable Loop">
+                                    <img id="loopIcon1" width="20px" alt="icon" class="logo-onprimary"
+                                        src="icons/monosource/repeat.svg">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="AlbumDeck2" id="filedropforDeck2" data-layout="decks_layout">
+                        <div id="mediaArtAlbum_2" class="albumArtImage" data-type="video" title="Album Art - Click to View"></div>
+                        <div class="columnNoGap" data-layout="decks_title_shrink">
+                            <p data-text="decks_text_head">
+                                <span class="truncate-single" id="title_2">
+                                </span>
+                            </p>
+                            <p data-text="decks_text_body">
+                                <span class="mns-text-small mns-text-opacity50 truncate-single" id="artist_2"></span>
+                            </p>
+                            <p data-text="decks_text_body">
+                                <span class="mns-text-small mns-text-opacity50 truncate-single" id="album_2"></span>
+                            </p>
+                            <p class="monospace_font_sub mns-text-small" data-text="decks_text_timecode">
+                                <span id="timeDisplay2" class="mns-font-800">00:00 / 00:00</span>
+                                <span class="mns-text-small mns-text-opacity50 truncate-single mns-font-800"
+                                    id="channels_2"></span>
+                            </p>
+                        </div>
+                        <div data-layout="decks_tools">
+                            <div>
+                                <span class="monosource_span">
+                                    <input type="range" id="speed2" class="volume_mixer_slider_mini" value="1" min="0.25"
+                                        max="2.50" step="0.01">
+                                    <hr class="spacerelement">
+                                    <h6 id="speedValueText_2" class="monospace_font">1.00x</h6>
+                                </span>
+                            </div>
+                            <div id="playerControls_nogap">
+                                <button id="playPauseBtn2" class="widthfill buttonpadding btn-deck2 mns_button_box"
+                                    title="Play">
+                                    <img width="20px" alt="icon" class="logo-onprimaryfill"
+                                        src="icons/monosource/play_arrow.svg" id="playbackIcon2">
+                                </button>
+                                <button id="stopBtn2" class="monosource_secbutton widthfill buttonpadding mns_button_box"
+                                    title="Stop">
+                                    <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/stop.svg">
+                                </button>
+                                <button id="ejectBtn2" class="monosource_secbutton widthfill buttonpadding mns_button_box"
+                                    title="Eject">
+                                    <img width="20px" alt="icon" class="logo-onprimary" src="icons/monosource/eject.svg">
+                                </button>
+                                <button id="toggleLoopButton2"
+                                    class="monosource_secbutton widthfill buttonpadding mns_button_box btn-deckBswitch"
+                                    aria-details="onInactive" title="Enable Loop">
+                                    <img id="loopIcon2" width="20px" alt="icon" class="logo-onprimary"
+                                        src="icons/monosource/repeat.svg">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div data-layout="decks_row">
+                    <div data-layout="decks_waveform">
+                        <span class="monosource_span">
+                            <div class="monosource_waveform_range_parentchild">
+                                <canvas id="audioWaveTime_media1" class="monosource_waveform_range_child" width="10000"
+                                    height="100"></canvas>
+                                <input type="range" id="progress1" class="monosource_waveform_range" value="0" min="0"
+                                    max="512">
+                                <div id="loopselection1" class="monosource_waveform_range_selection" hidden></div>
+                                <input type="range" id="progress_selectloopA_1" class="monosource_waveform_range_selector"
+                                    value="0" min="0" max="512" hidden>
+                                <input type="range" id="progress_selectloopB_1" class="monosource_waveform_range_selector"
+                                    value="512" min="0" max="512" hidden>
+                                <progress id="audioWaveTime_media1_progress" min="0" max="1" value="0"
+                                    class="mns-progress monosource_waveform_range_parentchild2" data-mode="hidden"
+                                    style="--increment: 1.5; --width: 100px;"></progress>
+                            </div>
+                            <p id="key-1" class="decks_info_chip">
+                                --
+                            </p>
+                            <p id="scale-1" class="decks_info_chip">
+                                --
+                            </p>
+                            <p id="bpm-1" class="decks_info_chip">
+                                --
+                            </p>
+                            <button id="loopmark-a_1"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_a.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="loopmark-b_1"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_b.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="loopmark-select_1"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_select.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="loopmark-start_1"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                        </span>
+                    </div>
+                    <div data-layout="decks_waveform">
+                        <span class="monosource_span">
+                            <div class="monosource_waveform_range_parentchild">
+                                <canvas id="audioWaveTime_media2" class="monosource_waveform_range_child" width="10000"
+                                    height="100"></canvas>
+                                <input type="range" id="progress2" class="monosource_waveform_range" value="0" min="0"
+                                    max="512">
+                                <div id="loopselection2" class="monosource_waveform_range_selection" hidden></div>
+                                <input type="range" id="progress_selectloopA_2" class="monosource_waveform_range_selector"
+                                    value="0" min="0" max="512" hidden>
+                                <input type="range" id="progress_selectloopB_2" class="monosource_waveform_range_selector"
+                                    value="512" min="0" max="512" hidden>
+                                <progress id="audioWaveTime_media2_progress" min="0" max="1" value="0"
+                                    class="mns-progress monosource_waveform_range_parentchild2" data-mode="hidden"
+                                    style="--increment: 1.5; --width: 100px;"></progress>
+                            </div>
+                            <p id="key-2" class="decks_info_chip">
+                                --
+                            </p>
+                            <p id="scale-2" class="decks_info_chip">
+                                --
+                            </p>
+                            <p id="bpm-2" class="decks_info_chip">
+                                --
+                            </p>
+                            <button id="loopmark-a_2"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_a.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="loopmark-b_2"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_b.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="loopmark-select_2"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_select.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="loopmark-start_2"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                        </span>
+                    </div>
+                </div>
             </div>
 
             <div class="andromeda_screen_workbench">
@@ -3732,19 +3798,21 @@ If you found this:
                         </div>
                         <div class="container_video">
                             <div class="videodeck" data-name="Deck A">
-                                <video id="MediaExtDeck1" class="videocardview widthfill" preload="auto"
+                                <video id="media1" class="videocardview widthfill" preload="auto"
                                     title="Video of Media Deck A" controlsList="noplaybackrate nodownload noremoteplayback noaudio">
                                     <track id="subtitleTrack1" kind="subtitles" srclang="en" label="subtitle1">
                                 </video>
                             </div>
                             <div class="videodeck" data-name="Deck B">
-                                <video id="MediaExtDeck2" class="videocardview widthfill" preload="auto"
+                                <video id="media2" class="videocardview widthfill" preload="auto"
                                     title="Video of Media Deck B" controlsList="noplaybackrate nodownload noremoteplayback noaudio">
                                     <track id="subtitleTrack2" kind="subtitles" srclang="en" label="subtitle2">
                                 </video>
                             </div>
                         </div>
                         <div class="container_program_lyrics">
+                            <span id="previewLyrics_1" data-name="Lyrics 1" title="Embedded Lyrics on Audio Deck A"></span>
+                            <span id="previewLyrics_2" data-name="Lyrics 2" title="Embedded Lyrics on Audio Deck B"></span>
                             <span id="previewLyrics_A" data-name="Lyrics A" title="Embedded Lyrics on Audio Deck A"></span>
                             <span id="previewLyrics_B" data-name="Lyrics B" title="Embedded Lyrics on Audio Deck B"></span>
                             <span id="previewLyrics_C" data-name="Lyrics C" title="Embedded Lyrics on Audio Deck C"></span>
@@ -3763,7 +3831,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_1">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_1">
-                                        <canvas id="spec_MediaExtDeck1" class="monosource_spectrogram_range_child" width="10000"
+                                        <canvas id="spec_media1" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048" style="--degree: -50deg;"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_1">
@@ -3775,7 +3843,7 @@ If you found this:
                                         </div>
                                         <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_1">
                                         </div>
-                                        <progress id="spec_MediaExtDeck1_progress" min="0" max="1" value="0"
+                                        <progress id="spec_media1_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>
                                     </div>
@@ -3790,7 +3858,7 @@ If you found this:
                                 </p>
                                 <div class="monosource_spectrogram_range_parentchild" id="zoomparent_2">
                                     <div class="monosource_spectrogram_range_zoom" id="zoom_2">
-                                        <canvas id="spec_MediaExtDeck2" class="monosource_spectrogram_range_child" width="10000"
+                                        <canvas id="spec_media2" class="monosource_spectrogram_range_child" width="10000"
                                             height="2048" style="--degree: -50deg;"></canvas>
                                         <div class="monosource_spectrogram_range_childbg"></div>
                                         <div class="monosource_spectrogram_range_child_timestamps" id="timestamps_2">
@@ -3802,7 +3870,7 @@ If you found this:
                                         </div>
                                         <div class="monosource_spectrogram_range_child_lyrics" id="lyricsShow_2">
                                         </div>
-                                        <progress id="spec_MediaExtDeck2_progress" min="0" max="1" value="0"
+                                        <progress id="spec_media2_progress" min="0" max="1" value="0"
                                             class="mns-progress monosource_spectrogram_range_parentchild2" data-mode="hidden"
                                             style="--increment: 1.5; --width: 100px;"></progress>
                                     </div>
@@ -5611,14 +5679,14 @@ If you found this:
                         <img src="icons/monosource/camera_roll.svg" alt="Legend Icon" width="24px" height="24px"
                             class="logo-onprimary">
                         <hr class="spacerelement2">
-                        <p>Media Deck A</p>
+                        <p>Video Deck A</p>
                         <hr class="spacer">
                     </button>
                     <button id="clickImportMedia2" class="monosource_iconbutton disable-drag widthfill">
                         <img src="icons/monosource/camera_roll.svg" alt="Legend Icon" width="24px" height="24px"
                             class="logo-onprimary">
                         <hr class="spacerelement2">
-                        <p>Media Deck B</p>
+                        <p>Video Deck B</p>
                         <hr class="spacer">
                     </button>
                     <button id="clickImportSubtitle1" class="monosource_iconbutton disable-drag widthfill">
@@ -5636,7 +5704,7 @@ If you found this:
                         <hr class="spacer">
                     </button>
 
-                    <button id="clickImportAudioA" class="monosource_iconbutton disable-drag widthfill">
+                    <button id="clickImportMediaA" class="monosource_iconbutton disable-drag widthfill">
                         <img src="icons/monosource/deck-icon.svg" alt="Legend Icon" width="24px" height="24px"
                             class="logo-onprimary">
                         <hr class="spacerelement2">
@@ -5644,7 +5712,7 @@ If you found this:
                         <hr class="spacer">
                     </button>
 
-                    <button id="clickImportAudioB" class="monosource_iconbutton disable-drag widthfill">
+                    <button id="clickImportMediaB" class="monosource_iconbutton disable-drag widthfill">
                         <img src="icons/monosource/deck-icon.svg" alt="Legend Icon" width="24px" height="24px"
                             class="logo-onprimary">
                         <hr class="spacerelement2">
@@ -5652,7 +5720,7 @@ If you found this:
                         <hr class="spacer">
                     </button>
 
-                    <button id="clickImportAudioC" class="monosource_iconbutton disable-drag widthfill">
+                    <button id="clickImportMediaC" class="monosource_iconbutton disable-drag widthfill">
                         <img src="icons/monosource/deck-icon.svg" alt="Legend Icon" width="24px" height="24px"
                             class="logo-onprimary">
                         <hr class="spacerelement2">
@@ -5660,7 +5728,7 @@ If you found this:
                         <hr class="spacer">
                     </button>
 
-                    <button id="clickImportAudioD" class="monosource_iconbutton disable-drag widthfill">
+                    <button id="clickImportMediaD" class="monosource_iconbutton disable-drag widthfill">
                         <img src="icons/monosource/deck-icon.svg" alt="Legend Icon" width="24px" height="24px"
                             class="logo-onprimary">
                         <hr class="spacerelement2">

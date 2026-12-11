@@ -28,14 +28,16 @@ const Formats = require("./modules/common/formats");
 const sfxRoot = path.join(
   os.homedir(),
   "Documents",
-  "VJDY FM Sound Effects Studio",
+  "VJDY Official",
+  "Sound Effects Studio",
   "Sound Effects",
 );
 
 const looperRoot = path.join(
   os.homedir(),
   "Documents",
-  "VJDY FM Sound Effects Studio",
+  "VJDY Official",
+  "Sound Effects Studio",
   "Loops",
 );
 
@@ -395,7 +397,7 @@ ipcMain.handle("SFXSTUDIO_LOAD_DATA", async () => {
 ipcMain.handle("get-sfx-list", () => {
   const jsonPath = path.join(
     app.getPath("appData"),
-    "VJDY FM Sound Effects Studio",
+    "Sound Effects Studio",
     "assets",
     "sfx",
     "list.json",
@@ -411,7 +413,7 @@ ipcMain.handle("get-sfx-list", () => {
 ipcMain.handle("get-credits-text", () => {
   const creditsPath = path.join(
     app.getPath("appData"),
-    "VJDY FM Sound Effects Studio",
+    "Sound Effects Studio",
     "assets",
     "sfx",
     "credits.txt",
@@ -750,14 +752,14 @@ ipcMain.handle("download-update-pack", async (event, content) => {
   const sfxFolder = contentdownload[content].directory;
   const sfxBackup = path.join(
     appData,
-    "VJDY FM Sound Effects Studio",
+    "Sound Effects Studio",
     "assets",
     "sfx_bak",
   );
 
   const downloadCache = path.join(
     appData,
-    "VJDY FM Sound Effects Studio",
+    "Sound Effects Studio",
     "downloadcache",
   );
   const downloaddest = path.join(downloadCache, contentdownload[0].item);
@@ -1421,7 +1423,7 @@ if (!gotTheLock) {
 
   const settingsPath = path.join(
     app.getPath("appData"),
-    "VJDY FM Sound Effects Studio",
+    "Sound Effects Studio",
     "settings.json",
   );
   let forceAcrylicWindow = false;
@@ -1932,7 +1934,7 @@ if (!gotTheLock) {
     let icon_option3;
     let iconPath = path.join(__dirname, "icon.png");
     tray = new Tray(iconPath);
-    tray.setToolTip("VJDY FM Sound Effect Studio");
+    tray.setToolTip("Sound Effect Studio");
 
     function updateWindowColor() {
       isDarkMode = nativeTheme.shouldUseDarkColors;
@@ -2699,7 +2701,7 @@ if (!gotTheLock) {
 
     function createTray() {
       const contextMenu = Menu.buildFromTemplate([
-        { label: "VJDY FM Sound Effects Studio", enabled: false },
+        { label: "Sound Effects Studio", enabled: false },
         {
           label: "Options",
           submenu: [
@@ -2792,7 +2794,7 @@ if (!gotTheLock) {
 
     const sfxPath = path.join(
       app.getPath("appData"),
-      "VJDY FM Sound Effects Studio",
+      "Sound Effects Studio",
       "assets",
       "sfx",
     );
@@ -3632,7 +3634,7 @@ if (!gotTheLock) {
         dialog
           .showMessageBox(mainWindow || null, {
             type: "warning",
-            title: "VJDY FM Sound Effects Studio",
+            title: "Sound Effects Studio",
             message: title,
             detail: String(msg),
             buttons,
@@ -3653,7 +3655,7 @@ if (!gotTheLock) {
         buttons: ["Cancel", "Yes"],
         defaultId: 1,
         cancelId: 0,
-        title: "VJDY FM Sound Effects Studio",
+        title: "Sound Effects Studio",
         message: options.title,
         detail: options.message,
       });

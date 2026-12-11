@@ -1,6 +1,6 @@
 let isonContextMenu = false;
 
-["mediaArtAlbum_A", "mediaArtAlbum_B", "mediaArtAlbum_C", "mediaArtAlbum_D"].forEach(id => {
+["mediaArtAlbum_A", "mediaArtAlbum_B", "mediaArtAlbum_C", "mediaArtAlbum_D", "mediaArtAlbum_1", "mediaArtAlbum_2"].forEach(id => {
     const el = document.getElementById(id);
 
     el.addEventListener("contextmenu", (ev) => {
@@ -14,14 +14,14 @@ let isonContextMenu = false;
             {
                 icon: "icons/monosource/info.svg",
                 icontint: true,
-                label: "Audio Metadata Info",
+                label: "Metadata Info",
                 action: () => { showMediaInfo(String(id).replace('mediaArtAlbum_', '')); } // pass element, not ID
             },
         ]);
     });
 });
 
-["MediaExtDeck1", "MediaExtDeck2"].forEach(id => {
+["media1", "media2"].forEach(id => {
     const el = document.getElementById(id);
 
     el.addEventListener("contextmenu", (ev) => {
@@ -277,7 +277,23 @@ function titlebarContextMenu() {
                                 document.getElementById('toggleLyricCheckbox').checked = v
                                 document.getElementById('toggleLyricCheckbox').dispatchEvent(new Event("change", { bubbles: true }));
                             }
-                        }
+                        },
+                        {
+                            icon: (toggleExternal ? "icons/monosource/cast_conneccted.svg" : "icons/monosource/cast.svg"),
+                            icontint: true,
+                            label: (toggleExternal ? "Disconnect" : "Cast to External TV"),
+                            action: () => {
+                                window.SFXSTUDIO_CAST();
+                            }
+                        },
+                        {
+                            icon: "icons/monosource/movie.svg",
+                            icontint: true,
+                            label: `Change to ${(toggleMedia ? "Video Source 1" : "Video Source 2")}`,
+                            action: () => {
+                                window.SFXSTUDIO_CHANGE_OUTPUT();
+                            }
+                        },
                     ]);
                 }
             });

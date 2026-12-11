@@ -4,16 +4,16 @@
 let audioDeckCount = "0/6"; // total 6 decks (4 main + 2 external)
 let metanamedata = document.documentElement.dataset.name;
 const ua = navigator.userAgent;
-const match = ua.match(/VJDYFMSoundEffectsStudio\/([^\s]+)/i);
+const match = ua.match(/SoundEffectsStudio\/([^\s]+)/i);
 const appVersion = match ? match[1] : "unknown";
 const isBetaOrDev = /\b(beta|dev)\b/i.test(appVersion) || /\b(beta|dev)\b/i.test(ua);
 
-metanamedata = isBetaOrDev ? 'VJDY FM Sound Effects Studio Beta' : 'VJDY FM Sound Effects Studio';
+metanamedata = isBetaOrDev ? 'Sound Effects Studio Beta' : 'Sound Effects Studio';
 document.title = `${metanamedata}`
 
 // Unified function for all audio decks
 function updateAudioDeckCount() {
-    const audioDecks = ["mediaA", "mediaB", "mediaC", "mediaD", "MediaExtDeck1", "MediaExtDeck2"];
+    const audioDecks = ["mediaA", "mediaB", "mediaC", "mediaD", "media1", "media2"];
 
     const active = audioDecks.filter(id => {
         const el = document.getElementById(id);
