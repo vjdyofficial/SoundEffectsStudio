@@ -1,7 +1,7 @@
 {
-  "name": "vjdyfm-sfxstudio",
+  "name": "vjdyofficial-sfxstudio",
   "version": "26.12.09.23",
-  "appId": "app.vjdyofficial.andromeda",
+  "appId": "io.github.vjdyofficial.media.sfxstudio",
   "productName": "Sound Effects Studio",
   "description": "Sound Effects Studio - Realtime Digital Media Workstation",
   "displayName": "Sound Effects Studio",
@@ -13,7 +13,7 @@
     "build": "electron-builder --win"
   },
   "build": {
-    "appId": "app.vjdyofficial.andromeda",
+    "appId": "io.github.vjdyofficial.media.sfxstudio",
     "productName": "Sound Effects Studio",
     "icon": "icons/icon.ico",
     "asar": false,

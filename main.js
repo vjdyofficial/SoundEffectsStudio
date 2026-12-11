@@ -12,7 +12,7 @@ const {
   screen,
 } = require("electron");
 
-app.setAppUserModelId("app.vjdyofficial.andromeda");
+app.setAppUserModelId("io.github.vjdyofficial.media.sfxstudio");
 
 let isCrashed = false;
 
