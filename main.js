@@ -2569,9 +2569,9 @@ if (!gotTheLock) {
         });
 
         colorWindow.on("close", (e) => {
+          e.preventDefault();
           colorWindow.destroy(); // Destroy the main window to prevent further issues
           colorWindow = null;
-          e.preventDefault();
         });
 
         colorWindow.loadFile("colorpicker.html");
