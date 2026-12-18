@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="mediabrowser.css" />
   </head>
 
-  <body class="transparent">
+  <body>
     <div class="titlebar">
       <picture class="monosource-iconwindow">
         <source
@@ -61,7 +61,7 @@
         <div class="media-browser-filter">
           <label for="mediaFilter"> Filter </label>
 
-          <select id="mediaFilter">
+          <select id="mediaFilter" class="monosource_select">
             <option value="all">All</option>
 
             <option value="mp3/flac/wav/m4a/ogg/opus">Audio</option>
@@ -149,9 +149,6 @@
       id="app-system"
       src="core/monosource_console_logs_override.js"></script>
     <script id="app-system" src="core/monosource_contextmenu.js"></script>
-    <script
-      id="app-system"
-      src="core/monosource_select_ui_override.js"></script>
     <script src="mediabrowser.js"></script>
   </body>
 </html>

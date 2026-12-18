@@ -1135,7 +1135,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   ["1", "2"].forEach((id) => {
-    const audio = document.getElementById(`MediaExtDeck${id}`);
+    const audio = document.getElementById(`media${id}`);
     const slider = document.getElementById(`progress${id}`);
 
     if (!audio) return console.warn(`Missing audio element: media${id}`);

@@ -1,6 +1,5 @@
 <!--
-    VJDY FM Sound Effects Studio
-    Virtual Soundboard and Media Amplifier
+    Sound Effects Studio
     Created by Vinscent Joshua (@vjdyofficial)
     GitHub: vjdyofficial/SoundEffectsStudio
     Copyright VJDY Official Pictures. All rights reserved.
@@ -19,7 +18,7 @@ If you found this:
 ---------------------------------------------------------------
 -->
 <!DOCTYPE html>
-<html lang="en" data-name="VJDY FM Sound Effects Studio">
+<html lang="en" data-name="Sound Effects Studio">
 
 <head>
     <!-- 
@@ -32,7 +31,7 @@ If you found this:
     -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VJDY FM Sound Effects Studio</title>
+    <title>Sound Effects Studio</title>
     <link rel="icon" href="icon.ico" type="image/x-icon">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="styles_app.css">
@@ -158,33 +157,15 @@ If you found this:
                 <source srcset="images/icon-light.svg" media="(prefers-colr-scheme: light)" />
                 <img src="images/icon-light.svg" alt="App logo" width="16px" height="16px" />
             </picture>
-            <nav id="altMenuBar" class="monosource_span disable-drag">
-                <button
-                    class="alt-menu-item monosource_windowbutton disable-drag monosource_windowbutton_text mns-text-small columnrow_init row"
-                    id="altmenu_1" accesskey="o">
-                    Options
-                </button>
-                <button
-                    class="alt-menu-item monosource_windowbutton disable-drag monosource_windowbutton_text mns-text-small columnrow_init row"
-                    id="altmenu_2" accesskey="a">
-                    Audio</button>
-                <button
-                    class="alt-menu-item monosource_windowbutton disable-drag monosource_windowbutton_text mns-text-small columnrow_init row"
-                    id="altmenu_3" accesskey="c">
-                    Content</button>
-                <button
-                    class="alt-menu-item monosource_windowbutton disable-drag monosource_windowbutton_text mns-text-small columnrow_init row"
-                    id="altmenu_6" accesskey="v">
-                    View</button>
-                <button
-                    class="alt-menu-item monosource_windowbutton disable-drag monosource_windowbutton_text mns-text-small columnrow_init row"
-                    id="altmenu_4" accesskey="h">
-                    Help</button>
-                <button
-                    class="alt-menu-item monosource_windowbutton disable-drag monosource_windowbutton_text mns-text-small columnrow_init row"
-                    id="opensettings" accesskey="s">
-                    Settings</button>
-            </nav>
+            
+            <p class="mns-text-medium monospace_font_sub mns-font-800">Session Time
+                <span class="mns-text-medium monospace_font_sub mns-font-400" id="audioCtx_currenttime">--:--</span>
+            </p>
+            <hr data-type="statusbar-divider">
+            <p class="mns-text-medium monospace_font_sub mns-font-800">Under Runtime
+                <span class="mns-text-medium monospace_font_sub mns-font-400" id="audioCtx_underruntime">--:--</span>
+            </p>
+
             <hr class="spacer">
 
             <span class="monosource_span">
@@ -281,17 +262,11 @@ If you found this:
             </span>
 
             <span class="monosource_span">
-                <button id="fullscrtoggle-btn" class="monosource_windowbutton monosource_windowbuttonsquare disable-drag"
-                    title="Toggle Fullscreen">
-                    <img id="fullscreenIcon" src="icons/codicons/screen-full.svg" alt="About Icon" class="logo-onprimary">
-                </button>
                 <button id="pinbtn" class="monosource_windowbutton monosource_windowbuttonsquare disable-drag"
                     title="Toggle Always on Top">
                     <img id="pinIcon" src="icons/codicons/pin.svg" alt="About Icon" class="logo-onprimary">
                 </button>
             </span>
-
-            <hr id="fullscreenspacer" class="monosource_windowbuttonspacer" style="--multiply: 3;">
         </div>
 
         <div class="statusbar" id="statusbar">
@@ -334,14 +309,6 @@ If you found this:
                     USB DAC Active
                 </p>
             </span>
-            <hr data-type="statusbar-divider">
-            <p class="mns-text-medium monospace_font_sub mns-font-800">Session Time
-                <span class="mns-text-medium monospace_font_sub mns-font-400" id="audioCtx_currenttime">--:--</span>
-            </p>
-            <hr data-type="statusbar-divider">
-            <p class="mns-text-medium monospace_font_sub mns-font-800">Under Runtime
-                <span class="mns-text-medium monospace_font_sub mns-font-400" id="audioCtx_underruntime">--:--</span>
-            </p>
             <hr data-type="statusbar-divider">
             <span class="monosource_span" title="Current Audio Meter Format">
                 <img src="icons/monosource/vumeter.svg" alt="icon" width="18px" height="18px"
@@ -2699,6 +2666,22 @@ If you found this:
                                 <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
                                     class="logo-onprimary">
                             </button>
+
+                            <button id="jumpback1m_A"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/skip_previous.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpback10s_A"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_rewind.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpforward10s_A"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_forward.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
                         </span>
                     </div>
                     <div data-layout="decks_waveform">
@@ -2744,6 +2727,22 @@ If you found this:
                             <button id="loopmark-start_B"
                                 class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
                                 <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+
+                            <button id="jumpback1m_B"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/skip_previous.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpback10s_B"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_rewind.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpforward10s_B"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_forward.svg" alt="Loop Mark Icon" width="16px" height="16px"
                                     class="logo-onprimary">
                             </button>
                         </span>
@@ -2899,6 +2898,22 @@ If you found this:
                                 <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
                                     class="logo-onprimary">
                             </button>
+
+                            <button id="jumpback1m_C"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/skip_previous.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpback10s_C"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_rewind.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpforward10s_C"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_forward.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
                         </span>
                     </div>
                     <div data-layout="decks_waveform">
@@ -2944,6 +2959,22 @@ If you found this:
                             <button id="loopmark-start_D"
                                 class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
                                 <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+
+                            <button id="jumpback1m_D"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/skip_previous.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpback10s_D"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_rewind.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpforward10s_D"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_forward.svg" alt="Loop Mark Icon" width="16px" height="16px"
                                     class="logo-onprimary">
                             </button>
                         </span>
@@ -3099,6 +3130,22 @@ If you found this:
                                 <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
                                     class="logo-onprimary">
                             </button>
+
+                            <button id="jumpback1m_1"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/skip_previous.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpback10s_1"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_rewind.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpforward10s_1"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_forward.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
                         </span>
                     </div>
                     <div data-layout="decks_waveform">
@@ -3144,6 +3191,22 @@ If you found this:
                             <button id="loopmark-start_2"
                                 class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
                                 <img src="icons/monosource/loopmark_start.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+
+                            <button id="jumpback1m_2"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/skip_previous.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpback10s_2"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_rewind.svg" alt="Loop Mark Icon" width="16px" height="16px"
+                                    class="logo-onprimary">
+                            </button>
+                            <button id="jumpforward10s_2"
+                                class="monosource_windowbutton monosource_windowbuttonsquare monosource_waveform_range_button disable-drag">
+                                <img src="icons/monosource/fast_forward.svg" alt="Loop Mark Icon" width="16px" height="16px"
                                     class="logo-onprimary">
                             </button>
                         </span>
@@ -3793,26 +3856,24 @@ If you found this:
                 <div class="editorscreen" data-editor="C" hidden>
                     <div class="container_program">
                         <div class="container_program_other">
-                            <span id="previewCaption_A" data-name="Caption A" title="Caption on Media Deck A"></span>
-                            <span id="previewCaption_B" data-name="Caption B" title="Caption on Media Deck B"></span>
+                            <span id="previewCaption_A" data-name="Caption A" title="Caption on Video Deck A"></span>
+                            <span id="previewCaption_B" data-name="Caption B" title="Caption on Video Deck B"></span>
                         </div>
                         <div class="container_video">
                             <div class="videodeck" data-name="Deck A">
-                                <video id="media1" class="videocardview widthfill" preload="auto"
-                                    title="Video of Media Deck A" controlsList="noplaybackrate nodownload noremoteplayback noaudio">
+                                <video id="media1" class="videocardview widthfill" preload="auto" controlsList="noplaybackrate nodownload noremoteplayback noaudio">
                                     <track id="subtitleTrack1" kind="subtitles" srclang="en" label="subtitle1">
                                 </video>
                             </div>
                             <div class="videodeck" data-name="Deck B">
-                                <video id="media2" class="videocardview widthfill" preload="auto"
-                                    title="Video of Media Deck B" controlsList="noplaybackrate nodownload noremoteplayback noaudio">
+                                <video id="media2" class="videocardview widthfill" preload="auto" controlsList="noplaybackrate nodownload noremoteplayback noaudio">
                                     <track id="subtitleTrack2" kind="subtitles" srclang="en" label="subtitle2">
                                 </video>
                             </div>
                         </div>
                         <div class="container_program_lyrics">
-                            <span id="previewLyrics_1" data-name="Lyrics 1" title="Embedded Lyrics on Audio Deck A"></span>
-                            <span id="previewLyrics_2" data-name="Lyrics 2" title="Embedded Lyrics on Audio Deck B"></span>
+                            <span id="previewLyrics_1" data-name="Lyrics 1" title="Embedded Lyrics on Video Deck A"></span>
+                            <span id="previewLyrics_2" data-name="Lyrics 2" title="Embedded Lyrics on Video Deck B"></span>
                             <span id="previewLyrics_A" data-name="Lyrics A" title="Embedded Lyrics on Audio Deck A"></span>
                             <span id="previewLyrics_B" data-name="Lyrics B" title="Embedded Lyrics on Audio Deck B"></span>
                             <span id="previewLyrics_C" data-name="Lyrics C" title="Embedded Lyrics on Audio Deck C"></span>
@@ -5802,7 +5863,6 @@ If you found this:
     <script id="app-system" src="renderer.js"></script>
     <script id="app-system" src="core/monosource_console_logs_override.js"></script>
     <script id="app-system" src="core/monosource_contextmenu.js"></script>
-    <script id="app-system" src="core/monosource_select_ui_override.js"></script>
     <script src="core/badwords.js"></script>
     <script id="app-system" src="workspace.js"></script>
     </div>

@@ -1,6 +1,6 @@
 {
   "name": "vjdyofficial-sfxstudio",
-  "version": "26.12.09.23",
+  "version": "26.12.23.1",
   "appId": "app.vjdyofficial.media.sfxstudio",
   "productName": "Sound Effects Studio",
   "description": "Sound Effects Studio - Realtime Digital Media Workstation",
@@ -73,7 +73,7 @@
     }
   },
   "devDependencies": {
-    "electron": "^45.4.1",
+    "electron": "^45.8.1",
     "electron-builder": "^26.18.0"
   },
   "dependencies": {
@@ -87,15 +87,10 @@
     "electron-color-picker": "^0.2.0",
     "ffmpeg-static": "^5.3.0",
     "follow-redirects": "^1.16.3",
-    "font-list": "^2.1.0",
-    "isexe": "^4.0.0",
     "jsmediatags": "^3.9.7",
     "leaflet": "^1.9.4",
-    "mp4box": "^2.6.0",
-    "music-metadata": "^12.7.0",
-    "native-datepicker": "^1.1.1",
-    "ps-list": "^9.0.0",
-    "ws": "^8.23.0"
+    "music-metadata": "13.6.1",
+    "ws": "^8.23.3"
   },
   "allowScripts": {
     "ffmpeg-static": true,

@@ -1,7 +1,6 @@
 const message = document.getElementById("message");
 const settings = document.querySelector(`.ANDROMEDA_APP_CONTAINER[data-screen="ANDROMEDA_SETTINGS"]`);
 const workbench = document.querySelector(`.ANDROMEDA_APP_CONTAINER[data-screen="ANDROMEDA_WORKBENCH"]`);
-const opensettings = document.getElementById('opensettings');
 const closesettings = document.getElementById('closesettings');
 const resetdialog = document.getElementById('resetDialog');
 
@@ -55,11 +54,7 @@ function closeAllDialogsExceptOne(id) {
 }
 
 function CloseAnimationInit(dialogOnInit) {
-  dialogOnInit.classList.add('onCloseDialog');
-  setTimeout(() => {
-    dialogOnInit.close();
-    dialogOnInit.classList.remove("onCloseDialog"); // Reset for next time
-  }, 200);
+  dialogOnInit.close();
 }
 
 function isElectron() {
@@ -68,15 +63,10 @@ function isElectron() {
     navigator.userAgent.toLowerCase().includes('electron');
 }
 
-opensettings.addEventListener('click', () => {
-  settings.hidden = false;
-  workbench.hidden = true;
-  dropdownClose();
-});
-
 closesettings.addEventListener('click', () => {
   settings.hidden = true;
   workbench.hidden = false;
+  ipcRenderer.send('menuchecks', "SETTINGS", false);
   dropdownClose();
 });
 

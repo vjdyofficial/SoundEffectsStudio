@@ -254,58 +254,57 @@ function removeLyricsData(id) {
 
 async function startLyricsData(file, id) {
     const result = await getEmbeddedLyrics(file);
-    const text = lyricsMgr.loadDeckLyrics(id, result.lyricsText);
 
-    ipcRenderer.send("sendlyrics", id, result.lyricsText);
+    // pass synced too (SYLT / [hh:mm:ss] parsed in get.js)
+    lyricsMgr.loadDeckLyrics(id, result.lyricsText, result.synced);
+
+    const text = lyricsMgr.getLyricsText(id);   // clean text, no timestamps
+    const entries = lyricsMgr.getEntries(id);   // [] when unsynced
+
+    ipcRenderer.send("sendlyrics", id, text);
 
     const container = document.getElementById(`lyricsShow_${id}`);
     const media = document.getElementById(`media${id}`);
 
     if (!container || !media) return text;
 
+    // always clear old markers, even if the new track is unsynced
+    container.querySelectorAll('[data-lyrics="true"]')
+        .forEach(span => span.remove());
+
+    if (!lyricsMgr.isSynced(id)) return text; // nothing to place on the timeline
+
     // Wait for media metadata
     if (media.readyState < 1) {
         await new Promise(resolve => {
-            media.addEventListener("loadedmetadata", resolve, {
-                once: true
-            });
+            media.addEventListener("loadedmetadata", resolve, { once: true });
         });
     }
 
     const duration = media.duration;
-    const entries = lyricsMgr.decks?.[id]?.entries || [];
-
     if (!Number.isFinite(duration) || duration <= 0) {
         console.warn("Invalid media duration:", duration);
         return text;
     }
 
-    container.querySelectorAll('[data-lyrics="true"]')
-        .forEach(span => span.remove());
+    const frag = document.createDocumentFragment();
 
-    entries.forEach(entry => {
-        // Convert milliseconds to seconds
-        const time = Number(entry.time) / 1000;
+    for (const entry of entries) {
+        if (!entry.text) continue; // skip empty/instrumental stamps
 
-        if (!Number.isFinite(time)) return;
+        const time = Number(entry.time) / 1000; // ms -> s
+        if (!Number.isFinite(time)) continue;
 
-        const timePercent = Math.min(
-            Math.max((time / duration) * 100, 0),
-            100
-        );
+        const timePercent = Math.min(Math.max((time / duration) * 100, 0), 100);
 
         const span = document.createElement("span");
         span.dataset.lyrics = "true";
-        span.textContent = entry.text
+        span.textContent = entry.text;
+        span.style.setProperty("--timepercent", `${timePercent}%`);
+        frag.appendChild(span);
+    }
 
-        span.style.setProperty(
-            "--timepercent",
-            `${timePercent}%`
-        );
-
-        container.appendChild(span);
-    });
-
+    container.appendChild(frag);
     return text;
 }
 
@@ -583,6 +582,7 @@ function ToggleLyric() {
     ? "Embedded Lyrics Enabled."
     : "Embedded Lyrics disabled.";
   snackbar(text); // Show snackbar notification
+  ipcRenderer.send('menuchecks', "EXTTV_ENABLED_LYRICS", letLyric);
 }
 
 toggleLyricCheckbox.addEventListener("change", () => {
@@ -633,6 +633,7 @@ function stopSending() {
 
 function startCast(textdata) {
   toggleExternal = true;
+  ipcRenderer.send('menuchecks', "EXTTV_ENABLED_CAST", toggleExternal);
   snackbar(textdata);
   startSending();
   document.getElementById(`castIcon`).src =
@@ -641,6 +642,7 @@ function startCast(textdata) {
 
 function stopCast(textdata) {
   toggleExternal = false;
+  ipcRenderer.send('menuchecks', "EXTTV_ENABLED_CAST", toggleExternal);
   stopSending();
   snackbar(textdata);
   document.getElementById(`castIcon`).src = `icons/monosource/cast.svg`;
@@ -664,6 +666,8 @@ window.SFXSTUDIO_CHANGE_OUTPUT = () => {
     ipcRenderer.send("changingDeck", 1);
     snackbar(`Changed to <strong>Deck A</strong> as the Cast output`);
   }
+
+  ipcRenderer.send('menuchecks', "EXTTV_CAST_OUTPUT", toggleMedia);
 }
 
 window.SFXSTUDIO_CAST = () => {
@@ -803,6 +807,50 @@ function setupZoomSlider() {
 }
 
 setupZoomSlider();
+
+/**
+ * Click / drag on the zoom div to seek the media element.
+ * getRange() returns the visible time window in seconds.
+ * Without it, the div maps to the whole track (0 → duration).
+ */
+function setupSpectrogramSeek(zoomEl, getMedia, getRange) {
+  if (!zoomEl) return;
+
+  const seekFromEvent = (e) => {
+    const media = getMedia();
+    if (!media || !Number.isFinite(media.duration)) return;
+
+    const rect = zoomEl.getBoundingClientRect();
+    if (rect.width <= 0) return;
+
+    const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+
+    const { start, end } = getRange
+      ? getRange()
+      : { start: 0, end: media.duration };
+
+    const time = start + ratio * (end - start);
+    media.currentTime = Math.min(Math.max(time, 0), media.duration);
+  };
+
+  zoomEl.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    zoomEl.setPointerCapture(e.pointerId); // keep receiving moves outside the div
+    seekFromEvent(e);
+
+    const onMove = (ev) => seekFromEvent(ev);
+    const onUp = (ev) => {
+      zoomEl.releasePointerCapture?.(ev.pointerId);
+      zoomEl.removeEventListener("pointermove", onMove);
+      zoomEl.removeEventListener("pointerup", onUp);
+      zoomEl.removeEventListener("pointercancel", onUp);
+    };
+
+    zoomEl.addEventListener("pointermove", onMove);
+    zoomEl.addEventListener("pointerup", onUp);
+    zoomEl.addEventListener("pointercancel", onUp);
+  });
+}
 
 function setupMediaDeck(deckId) {
   function loopAToBInterval(audio, pointA, pointB, intervalMs = 20) {
@@ -1478,6 +1526,30 @@ function setupMediaDeck(deckId) {
     timeDisplay.textContent = `00:00${currentMediaEl.duration === Infinity ? "" : ` / ${formatTime(currentMediaEl.duration)}`}`;
     cancelAnimationFrame(rafId);
   });
+
+  function seekBy(seconds) {
+  const el = currentMediaEl;
+  if (!el) return;
+
+  const duration = Number.isFinite(el.duration) ? el.duration : Infinity;
+    el.currentTime = Math.min(Math.max(el.currentTime + seconds, 0), duration);
+  }
+
+  const jumpback1m      = document.getElementById("jumpback1m_" + deckId);
+  const jumpback10s     = document.getElementById("jumpback10s_" + deckId);
+  const jumpforward10s  = document.getElementById("jumpforward10s_" + deckId);
+
+  if (jumpback1m)     jumpback1m.onclick     = () => currentMediaEl.currentTime = 0;
+  if (jumpback10s)    jumpback10s.onclick    = () => seekBy(-10);
+  if (jumpforward10s) jumpforward10s.onclick = () => seekBy(10);
+
+  const zoomEl = document.getElementById("zoom_" + deckId);   // div#zoom_A.monosource_spectrogram_range_zoom
+
+  // whole track
+  setupSpectrogramSeek(zoomEl, () => currentMediaEl);
+
+  // or with a zoomed window (seconds)
+  setupSpectrogramSeek(zoomEl, () => currentMediaEl, () => ({}));
 }
 
 setupMediaDeck("A");
@@ -1514,4 +1586,6 @@ document
       const text = `External Casting stopped because the External TV has been disabled.`;
       stopCast(text);
     }
+
+    ipcRenderer.send('menuchecks', "EXTTV_ENABLED", e.target.checked);
   });

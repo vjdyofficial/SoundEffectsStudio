@@ -63,26 +63,6 @@ function radioBeep(active) {
 // It is designed to work with Electron applications
 // Removiung this will damage the application's functionality
 
-const fullscreenIcon = document.getElementById("fullscreenIcon");
-
-let isFullscreen = false;
-
-function fullscreen() {
-  isFullscreen = !isFullscreen;
-  ipcRenderer.send("set-fullscreen", isFullscreen);
-
-  document.getElementById("fullscreenspacer").style.display = isFullscreen
-    ? "none"
-    : "block";
-  document.getElementById("fullscreenIcon").src = isFullscreen
-    ? "icons/codicons/screen-normal.svg"
-    : "icons/codicons/screen-full.svg";
-}
-
-document.getElementById("fullscrtoggle-btn").addEventListener("click", () => {
-  fullscreen();
-});
-
 // Helper function to check if volume change is allowed
 function canChangeVolume() {
   return (

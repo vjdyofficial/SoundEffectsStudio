@@ -31,7 +31,7 @@ function updateAudioDeckCount() {
     const metaname = metanamedata;
 
     if (many.length >= 1) {
-        document.title = `${active.length} out of ${many.length} Active Decks - ${metaname}`
+        document.title = `${metaname} - ${active.length} out of ${many.length} Active Decks`
     } else {
         document.title = `${metaname}`
     }
@@ -40,7 +40,7 @@ function updateAudioDeckCount() {
 // =========================
 // Media Elements Logic
 // =========================
-const mediaElements = ["mediaA", "mediaB", "mediaC", "mediaD", "MediaExtDeck1", "MediaExtDeck2"];
+const mediaElements = ["mediaA", "mediaB", "mediaC", "mediaD", "media1", "media2"];
 
 mediaElements.forEach(id => {
     const media = document.getElementById(id);

@@ -291,21 +291,6 @@ FILTER
   font-size: 12px;
 }
 
-#mediaFilter {
-  height: 32px;
-
-  min-width: 125px;
-
-  padding: 0 8px;
-
-  border-radius: 4px;
-
-  outline: none;
-
-  font-size: 12px;
-
-  cursor: pointer;
-}
 
 /* ============================================================
 REFRESH BUTTON

@@ -75,7 +75,9 @@ const lyricsByDeck = {
     A: [],
     B: [],
     C: [],
-    D: []
+    D: [],
+    1: [],
+    2: [],
 }
 
 let DECKPAGE = 0; // 0=A, 1=B, 2=C, 3=D
@@ -87,7 +89,7 @@ function showDeck(id) {
             tbody.style.display = (tbody.dataset.deck !== id) ? "none" : "inherit";
         });
 
-    DECKPAGE = ['A', 'B', 'C', 'D'].indexOf(id);
+    DECKPAGE = ['A', 'B', 'C', 'D', '1', '2'].indexOf(id);
 }
 
 ipcRenderer.on('showlyrics-bydeck', (event, deckId) => {
@@ -114,7 +116,7 @@ ipcRenderer.on('sendlyrics-bydeck', (event, deckId, text) => {
     }
     createSlideTable(lyricsByDeck[deckId], deckId);
 
-    if (DECKPAGE === ['A', 'B', 'C', 'D'].indexOf(deckId)) {
+    if (DECKPAGE === ['A', 'B', 'C', 'D', '1', '2'].indexOf(deckId)) {
         if (lyricsByDeck[deckId].length <= 0) {
             document.getElementById('contentCheck')?.style.setProperty('visibility', 'visible');
         } else {

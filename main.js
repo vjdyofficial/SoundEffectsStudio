@@ -5,9 +5,11 @@ const {
   globalShortcut,
   Tray,
   Menu,
+  nativeImage,
   nativeTheme,
   Notification,
   dialog,
+  systemPreferences,
   shell,
   screen,
 } = require("electron");
@@ -436,146 +438,144 @@ let fontPickerPending = null;
 let fontPickerQueue = Promise.resolve();
 
 function startFontPicker(hwnd) {
-    if (fontPickerProcess && !fontPickerProcess.killed) {
-        return fontPickerProcess;
+  if (fontPickerProcess && !fontPickerProcess.killed) {
+    return fontPickerProcess;
+  }
+
+  const script = path.join(
+    __dirname,
+    "modules",
+    "powershell",
+    "font-picker.ps1",
+  );
+
+  fontPickerProcess = spawn(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-STA",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      script,
+      "-OwnerHandle",
+      hwnd,
+    ],
+    {
+      windowsHide: true,
+      stdio: ["pipe", "pipe", "pipe"],
+    },
+  );
+
+  let buffer = "";
+
+  fontPickerProcess.stdout.on("data", (data) => {
+    buffer += data.toString();
+
+    let newline;
+
+    while ((newline = buffer.indexOf("\n")) !== -1) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+
+      if (!line) continue;
+
+      try {
+        const result = JSON.parse(line);
+
+        if (fontPickerPending) {
+          fontPickerPending.resolve(result);
+          fontPickerPending = null;
+        }
+      } catch (error) {
+        console.error("[FONT PICKER] Invalid response:", line);
+      }
+    }
+  });
+
+  fontPickerProcess.stderr.on("data", (data) => {
+    console.error("[FONT PICKER PS]", data.toString());
+  });
+
+  fontPickerProcess.on("error", (error) => {
+    console.error("[FONT PICKER] Process error:", error);
+
+    if (fontPickerPending) {
+      fontPickerPending.reject(error);
+      fontPickerPending = null;
     }
 
-    const script = path.join(
-        __dirname,
-        "modules",
-        "powershell",
-        "font-picker.ps1"
-    );
+    fontPickerProcess = null;
+  });
 
-    fontPickerProcess = spawn("powershell.exe", [
-        "-NoProfile",
-        "-STA",
-        "-ExecutionPolicy", "Bypass",
-        "-File", script,
-        "-OwnerHandle", hwnd
-    ], {
-        windowsHide: true,
-        stdio: ["pipe", "pipe", "pipe"]
-    });
+  fontPickerProcess.on("close", (code) => {
+    console.log("[FONT PICKER] PowerShell exited:", code);
 
-    let buffer = "";
+    if (fontPickerPending) {
+      fontPickerPending.reject(new Error("Font picker process exited."));
+      fontPickerPending = null;
+    }
+    fontPickerProcess = null;
+  });
 
-    fontPickerProcess.stdout.on("data", data => {
-
-        buffer += data.toString();
-
-        let newline;
-
-        while ((newline = buffer.indexOf("\n")) !== -1) {
-
-            const line = buffer.slice(0, newline).trim();
-            buffer = buffer.slice(newline + 1);
-
-            if (!line) continue;
-
-            try {
-                const result = JSON.parse(line);
-
-                if (fontPickerPending) {
-                    fontPickerPending.resolve(result);
-                    fontPickerPending = null;
-                }
-
-            } catch (error) {
-                console.error("[FONT PICKER] Invalid response:", line);
-            }
-        }
-    });
-
-    fontPickerProcess.stderr.on("data", data => {
-        console.error("[FONT PICKER PS]", data.toString());
-    });
-
-    fontPickerProcess.on("error", error => {
-        console.error("[FONT PICKER] Process error:", error);
-
-        if (fontPickerPending) {
-            fontPickerPending.reject(error);
-            fontPickerPending = null;
-        }
-
-        fontPickerProcess = null;
-    });
-
-    fontPickerProcess.on("close", code => {
-        console.log("[FONT PICKER] PowerShell exited:", code);
-
-        if (fontPickerPending) {
-            fontPickerPending.reject(
-                new Error("Font picker process exited.")
-            );
-            fontPickerPending = null;
-        }
-        fontPickerProcess = null;
-    });
-
-    return fontPickerProcess;
+  return fontPickerProcess;
 }
 
 function sendFontPickerRequest(options) {
-    return new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
+    if (!fontPickerProcess || fontPickerProcess.killed) {
+      return reject(new Error("Font picker process is not running."));
+    }
 
-        if (!fontPickerProcess || fontPickerProcess.killed) {
-            return reject(new Error("Font picker process is not running."));
-        }
+    fontPickerPending = { resolve, reject };
 
-        fontPickerPending = { resolve, reject };
+    const request = JSON.stringify(options) + "\n";
 
-        const request = JSON.stringify(options) + "\n";
-
-        fontPickerProcess.stdin.write(request, error => {
-
-            if (error && fontPickerPending) {
-                fontPickerPending.reject(error);
-                fontPickerPending = null;
-            }
-        });
+    fontPickerProcess.stdin.write(request, (error) => {
+      if (error && fontPickerPending) {
+        fontPickerPending.reject(error);
+        fontPickerPending = null;
+      }
     });
+  });
 }
 
 ipcMain.handle("FONT_PICKER_OPEN", (event, options = {}) => {
+  // Serialize requests to avoid opening two dialogs at once
+  fontPickerQueue = fontPickerQueue.then(async () => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return [];
+    }
 
-    // Serialize requests to avoid opening two dialogs at once
-    fontPickerQueue = fontPickerQueue.then(async () => {
+    const minSize = Number(options.minSize ?? 8);
+    const maxSize = Number(options.maxSize ?? 24);
 
-        if (!mainWindow || mainWindow.isDestroyed()) {
-            return [];
-        }
+    if (
+      !Number.isInteger(minSize) ||
+      !Number.isInteger(maxSize) ||
+      minSize < 1 ||
+      maxSize < minSize ||
+      maxSize > 1000
+    ) {
+      throw new Error("Invalid font size range.");
+    }
 
-        const minSize = Number(options.minSize ?? 8);
-        const maxSize = Number(options.maxSize ?? 24);
+    const handleBuffer = mainWindow.getNativeWindowHandle();
 
-        if (
-            !Number.isInteger(minSize) ||
-            !Number.isInteger(maxSize) ||
-            minSize < 1 ||
-            maxSize < minSize ||
-            maxSize > 1000
-        ) {
-            throw new Error("Invalid font size range.");
-        }
+    const hwnd =
+      handleBuffer.length >= 8
+        ? handleBuffer.readBigUInt64LE(0).toString()
+        : handleBuffer.readUInt32LE(0).toString();
 
-        const handleBuffer = mainWindow.getNativeWindowHandle();
+    startFontPicker(hwnd);
 
-        const hwnd = handleBuffer.length >= 8
-            ? handleBuffer.readBigUInt64LE(0).toString()
-            : handleBuffer.readUInt32LE(0).toString();
-
-        startFontPicker(hwnd);
-
-        return await sendFontPickerRequest({
-            minSize,
-            maxSize
-        });
-
+    return await sendFontPickerRequest({
+      minSize,
+      maxSize,
     });
+  });
 
-    return fontPickerQueue;
+  return fontPickerQueue;
 });
 
 ipcMain.handle("save-pcm-chunks", async (event, chunks) => {
@@ -1217,6 +1217,8 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+console.log(systemPreferences.getAccentColor());
+
 const SUPPORTED_AUDIO = [
   ".mp3",
   ".m4a",
@@ -1505,6 +1507,234 @@ if (!gotTheLock) {
   const isWindows11 = process.platform === "win32" && buildNumber >= 22000;
   const materialSet = backgroundMaterial[forceAcrylicWindow];
 
+  const iconCache = new Map();
+  function getIcon(p) {
+    if (!p) return undefined;
+    let img = iconCache.get(p);
+    if (!img) {
+      img = nativeImage.createFromPath(p);
+      if (img.isEmpty()) return undefined;
+      img = img.resize({ width: 16, height: 16 });
+      iconCache.set(p, img);
+    }
+    return img;
+  }
+
+  let activeMenu = null;
+
+  ipcMain.handle("contextmenu:show", (event, { items, x, y }) => {
+    return new Promise((resolve) => {
+      activeMenu?.closePopup();
+
+      let settled = false;
+      const done = (v) => {
+        if (!settled) {
+          settled = true;
+          resolve(v);
+        }
+      };
+
+      const template = [];
+      for (const it of items) {
+        if (it.kind === "title") {
+          template.push({ label: it.label, enabled: false });
+        } else if (it.kind === "group") {
+          if (template.length) template.push({ type: "separator" });
+          template.push({ label: it.label, enabled: false });
+        } else {
+          template.push({
+            label: it.label,
+            type: it.kind, // normal | checkbox | radio
+            checked: it.checked,
+            enabled: it.enabled,
+            icon: getIcon(it.icon),
+            click: (menuItem) => done({ id: it.id, checked: menuItem.checked }),
+          });
+        }
+      }
+
+      const menu = Menu.buildFromTemplate(template);
+      activeMenu = menu;
+
+      menu.popup({
+        window: BrowserWindow.fromWebContents(event.sender),
+        x,
+        y,
+        callback: () => {
+          if (activeMenu === menu) activeMenu = null;
+          // click can fire after close on some platforms, so let it win first
+          setImmediate(() => done(null));
+        },
+      });
+    });
+  });
+
+  ipcMain.on("contextmenu:close", () => activeMenu?.closePopup());
+
+  const ABOUTAPP = (event) => {
+    if (aboutWindow[0]) {
+      return;
+    }
+    // Center the aboutWindow[0] based on mainWindow's position and size
+    const mainBounds = mainWindow.getBounds();
+    const aboutWidth = 800;
+    const aboutHeight = 700;
+    const x = mainBounds.x + Math.round((mainBounds.width - aboutWidth) / 2);
+    const y = mainBounds.y + Math.round((mainBounds.height - aboutHeight) / 2);
+
+    aboutWindow[0] = new BrowserWindow({
+      width: aboutWidth,
+      minWidth: aboutWidth,
+      maxWidth: aboutWidth,
+      height: aboutHeight,
+      minHeight: aboutHeight,
+      maxHeight: 700,
+      x,
+      y,
+      title: "About",
+      icon: path.join(__dirname, "icon.png"),
+      parent: mainWindow, // Make it a child of mainWindow
+      modal: true, // This blocks interaction with mainWindow
+      maximizable: false, // 🚫 no maximize button
+      minimizable: false,
+      skipTaskbar: false,
+      closable: true,
+      show: false,
+      autoHideMenuBar: true,
+      webPreferences: {
+        contextIsolation: false,
+        nodeIntegration: true,
+        // devTools: !app.isPackaged
+      },
+    });
+
+    // aboutWindow[0].webContents.openDevTools();
+
+    aboutWindow[0].loadFile("about.html");
+
+    // Cleanup reference when closed
+    aboutWindow[0].on("closed", () => {
+      aboutWindow[0] = null;
+    });
+
+    // aboutWindow[0].webContents.openDevTools({});
+
+    // 🧠 Intercept any attempt to open a new window (target="_blank", etc.)
+    aboutWindow[0].webContents.setWindowOpenHandler(({ url }) => {
+      shell.openExternal(url); // Open in default browser
+      return { action: "deny" }; // Prevent Electron from opening it internally
+    });
+
+    // 🚫 Prevent navigation to external sites inside the same window
+    aboutWindow[0].webContents.on("will-navigate", (event, url) => {
+      if (url !== mainWindow.webContents.getURL()) {
+        event.preventDefault();
+        shell.openExternal(url);
+      }
+    });
+
+    aboutWindow[0].webContents.on("before-input-event", (event, input) => {
+      if (input.key === "Escape") {
+        aboutWindow[0].close();
+      }
+    });
+
+    aboutWindow[0].webContents.on("did-finish-load", (e) => {
+      aboutWindow[0].webContents.send(
+        "sendInfo",
+        electronBuilderVersion,
+        appVersion,
+        chromiumVersion,
+        electronVersion,
+        nodeVersion,
+        buildID,
+      );
+      aboutWindow[0].show();
+    });
+  };
+
+  const ABOUTELECTRON = (event) => {
+    if (aboutWindow[1]) {
+      return;
+    }
+    // Center the aboutWindow[1] based on mainWindow's position and size
+    const mainBounds = mainWindow.getBounds();
+    const aboutWidth = 800;
+    const aboutHeight = 700;
+    const x = mainBounds.x + Math.round((mainBounds.width - aboutWidth) / 2);
+    const y = mainBounds.y + Math.round((mainBounds.height - aboutHeight) / 2);
+
+    aboutWindow[1] = new BrowserWindow({
+      width: aboutWidth,
+      minWidth: aboutWidth,
+      maxWidth: aboutWidth,
+      height: aboutHeight,
+      minHeight: aboutHeight,
+      maxHeight: 700,
+      x,
+      y,
+      title: "About",
+      icon: path.join(__dirname, "icon.png"),
+      parent: mainWindow, // Make it a child of mainWindow
+      modal: true, // This blocks interaction with mainWindow
+      maximizable: false, // 🚫 no maximize button
+      minimizable: false,
+      skipTaskbar: false,
+      closable: true,
+      show: false,
+      autoHideMenuBar: true,
+      webPreferences: {
+        contextIsolation: false,
+        nodeIntegration: true,
+        // devTools: !app.isPackaged
+      },
+    });
+
+    // aboutWindow[1].webContents.openDevTools();
+
+    aboutWindow[1].loadFile("aboutelectron.html");
+
+    // Cleanup reference when closed
+    aboutWindow[1].on("closed", () => {
+      aboutWindow[1] = null;
+    });
+
+    // aboutWindow[1].webContents.openDevTools({});
+
+    // 🧠 Intercept any attempt to open a new window (target="_blank", etc.)
+    aboutWindow[1].webContents.setWindowOpenHandler(({ url }) => {
+      shell.openExternal(url); // Open in default browser
+      return { action: "deny" }; // Prevent Electron from opening it internally
+    });
+
+    // 🚫 Prevent navigation to external sites inside the same window
+    aboutWindow[1].webContents.on("will-navigate", (event, url) => {
+      if (url !== mainWindow.webContents.getURL()) {
+        event.preventDefault();
+        shell.openExternal(url);
+      }
+    });
+
+    aboutWindow[1].webContents.on("before-input-event", (event, input) => {
+      if (input.key === "Escape") {
+        aboutWindow[1].close();
+      }
+    });
+
+    aboutWindow[1].webContents.on("did-finish-load", (e) => {
+      aboutWindow[1].webContents.send(
+        "sendInfo",
+        electronBuilderVersion,
+        appVersion,
+        chromiumVersion,
+        electronVersion,
+        nodeVersion,
+        buildID,
+      );
+      aboutWindow[1].show();
+    });
+  };
+
   app.whenReady().then(async () => {
     const ok = await checkSystemRequirements();
     if (!ok) {
@@ -1649,7 +1879,7 @@ if (!gotTheLock) {
         const template = [];
 
         const menu = Menu.buildFromTemplate(template);
-        Menu.setApplicationMenu(menu);
+        consoleWindow.setMenu(menu);
 
         consoleWindow.webContents.once("did-finish-load", () => {
           console.log("Console window created. loading workspace...");
@@ -1727,7 +1957,7 @@ if (!gotTheLock) {
         const template = [];
 
         const menu = Menu.buildFromTemplate(template);
-        Menu.setApplicationMenu(menu);
+        systemRenderer.setMenu(menu);
 
         systemRenderer.webContents.once("did-finish-load", () => {
           console.log("System Renderer window created. loading workspace...");
@@ -1812,7 +2042,7 @@ if (!gotTheLock) {
         const template = [];
 
         const menu = Menu.buildFromTemplate(template);
-        Menu.setApplicationMenu(menu);
+        MediaBrowserWindow.setMenu(menu);
 
         MediaBrowserWindow.webContents.once("did-finish-load", () => {
           console.log("Console window created. loading workspace...");
@@ -2161,14 +2391,7 @@ if (!gotTheLock) {
         show: false,
         alwaysOnTop: false,
         skipTaskbar: false,
-        resizable: true,
-        frame: true,
-        titleBarStyle: "hidden",
-        titleBarOverlay: {
-          color: "#00000000",
-          symbolColor: colorSymbol(),
-          height: 32,
-        },
+        autoHideMenuBar: false,
         hasShadow: true,
         webPreferences: {
           preload: path.join(__dirname, "preload.js"),
@@ -2365,12 +2588,201 @@ if (!gotTheLock) {
         }
       });
 
-      addListenerWindow(mainWindow);
+      /**/
 
-      const template = [];
+      const menuExec = (string) => {
+        mainWindow.webContents.send("menu", string);
+      };
 
-      const menu = Menu.buildFromTemplate(template);
-      Menu.setApplicationMenu(menu);
+      let checks = {
+        test: true,
+      };
+
+      const buildMenu = () => {
+        const template = [
+          {
+            label: "Options",
+            submenu: [
+              { label: "Performance Decks", enabled: false },
+              {
+                label: "Import Media...",
+                click: () => menuExec("OPTIONS_IMPORT"),
+              },
+              {
+                label: "Eject All Decks",
+                click: () => menuExec("OPTIONS_EJECTALL"),
+              },
+              {
+                label: "Eject All Audio Decks",
+                click: () => menuExec("OPTIONS_EJECTAUDIO"),
+              },
+              {
+                label: "Eject All Video Decks",
+                click: () => menuExec("OPTIONS_EJECTVIDEO"),
+              },
+              { type: "separator" },
+              { label: "System", enabled: false },
+              {
+                label: "Restart",
+                click: () => menuExec("OPTIONS_SYSTEM_RESTART"),
+              },
+              {
+                label: "Shutdown",
+                click: () => menuExec("OPTIONS_SYSTEM_SHUTDOWN"),
+              },
+              { type: "separator" },
+              { label: "This App", enabled: false },
+              {
+                label: "Restart",
+                click: () => menuExec("OPTIONS_APP_RESTART"),
+              },
+              {
+                label: "Exit",
+                click: () => menuExec("OPTIONS_APP_EXIT"),
+              },
+            ],
+          },
+          {
+            label: "Audio",
+            submenu: [
+              {
+                label: "Open Volume Mixer",
+                click: () => menuExec("AUDIO_OPENMIXER_MODERN"),
+              },
+              {
+                label: "Open Legacy Volume Mixer",
+                click: () => menuExec("AUDIO_OPENMIXER_LEGACY"),
+              },
+              {
+                label: "Open Sound Settings",
+                click: () => menuExec("AUDIO_SOUNDS_MODERN"),
+              },
+              {
+                label: "Open Legacy Sound Settings",
+                click: () => menuExec("AUDIO_SOUNDS_LEGACY"),
+              },
+            ],
+          },
+          {
+            label: "Content",
+            submenu: [
+              { label: "Download Contents", enabled: false },
+              {
+                label: "Sampler",
+                click: () => menuExec("CONTENT_SAMPLER"),
+              },
+              {
+                label: "Looper",
+                click: () => menuExec("CONTENT_LOOPER"),
+              },
+              { type: "separator" },
+              { label: "Dashboard", enabled: false },
+              {
+                label: "Refresh",
+                click: () => menuExec("CONTENT_DASHBOARD_REFRESH"),
+              },
+            ],
+          },
+          {
+            label: "View",
+            submenu: [
+              { label: "Operation", enabled: false },
+              {
+                label: "Media Browser",
+                click: () => menuExec("VIEW_MEDIABROWSER"),
+              },
+              { type: "separator" },
+              { label: "Debug", enabled: false },
+              {
+                label: "Console",
+                click: () => menuExec("VIEW_CONSOLE"),
+              },
+              {
+                label: "System Renderer",
+                click: () => menuExec("VIEW_SYSTEMRENDERER"),
+              },
+              { type: "separator" },
+              { label: "External TV", enabled: false },
+              {
+                label: "Enable",
+                type: "checkbox",
+                checked: checks["EXTTV_ENABLED"],
+                click: () => menuExec("VIEW_EXTERNALTV_ENABLE"),
+              },
+              {
+                label: "Show Embedded Lyrics",
+                type: "checkbox",
+                checked: checks["EXTTV_ENABLED_LYRICS"],
+                click: () => menuExec("VIEW_EXTERNALTV_ENABLE_LYRIC"),
+              },
+              {
+                label: checks["EXTTV_ENABLED_CAST"]
+                  ? "Disconnect"
+                  : "Cast to External TV",
+                click: () => menuExec("VIEW_EXTERNALTV_CAST"),
+              },
+              {
+                label: checks["EXTTV_CAST_OUTPUT"]
+                  ? "Change to Video Source 1"
+                  : "Change to Video Source 2",
+                click: () => menuExec("VIEW_EXTERNALTV_CAST_OUTPUT"),
+              },
+            ],
+          },
+          {
+            label: "Help",
+            submenu: [
+              { label: "Support", enabled: false },
+              {
+                label: "Linktree Profile",
+                click: () => menuExec("HELP_LINKTREE"),
+              },
+              {
+                label: "Official Page",
+                click: () => menuExec("HELP_OFFICIALPLAGE"),
+              },
+              { type: "separator" },
+              { label: "Feedback", enabled: false },
+              {
+                label: "User Guide",
+                click: () => menuExec("HELP_GUIDE"),
+              },
+              {
+                label: "Send Issue",
+                click: () => menuExec("HELP_SENDISSUE"),
+              },
+              { type: "separator" },
+              { label: "This App", enabled: false },
+              {
+                label: "Welcome",
+                click: () => createWelcome(),
+              },
+              {
+                label: "About App",
+                click: () => ABOUTAPP(),
+              },
+              {
+                label: "About Electron",
+                click: () => ABOUTELECTRON(),
+              },
+            ],
+          },
+          {
+            label: checks["SETTINGS"] ? "Workbench" : "Settings",
+            click: () =>
+              menuExec(checks["SETTINGS"] ? "WORKBENCH" : "SETTINGS"),
+          },
+        ];
+
+        return Menu.buildFromTemplate(template);
+      };
+
+      mainWindow.setMenu(buildMenu());
+
+      ipcMain.on("menuchecks", (event, settings, value) => {
+        checks[settings] = value;
+        mainWindow.setMenu(buildMenu());
+      });
     }
 
     function setVisualizerAspectRatio(aspectRatio) {
@@ -2994,7 +3406,7 @@ if (!gotTheLock) {
       ];
 
       const menu = Menu.buildFromTemplate(template);
-      Menu.setApplicationMenu(menu);
+      mapWindow.setMenu(menu);
     }
 
     ipcMain.on("map", (event) => {
@@ -3019,174 +3431,6 @@ if (!gotTheLock) {
             mapWindow.close();
           }
         });
-    });
-
-    ipcMain.on("AboutExecute", (event) => {
-      if (aboutWindow[0]) {
-        return;
-      }
-      // Center the aboutWindow[0] based on mainWindow's position and size
-      const mainBounds = mainWindow.getBounds();
-      const aboutWidth = 800;
-      const aboutHeight = 700;
-      const x = mainBounds.x + Math.round((mainBounds.width - aboutWidth) / 2);
-      const y =
-        mainBounds.y + Math.round((mainBounds.height - aboutHeight) / 2);
-
-      aboutWindow[0] = new BrowserWindow({
-        width: aboutWidth,
-        minWidth: aboutWidth,
-        maxWidth: aboutWidth,
-        height: aboutHeight,
-        minHeight: aboutHeight,
-        maxHeight: 700,
-        x,
-        y,
-        title: "About",
-        icon: path.join(__dirname, "icon.png"),
-        parent: mainWindow, // Make it a child of mainWindow
-        modal: true, // This blocks interaction with mainWindow
-        maximizable: false, // 🚫 no maximize button
-        minimizable: false,
-        skipTaskbar: false,
-        closable: true,
-        show: false,
-        autoHideMenuBar: true,
-        backgroundColor: colorsetonmodals(),
-        webPreferences: {
-          contextIsolation: false,
-          nodeIntegration: true,
-          // devTools: !app.isPackaged
-        },
-      });
-
-      // aboutWindow[0].webContents.openDevTools();
-
-      aboutWindow[0].loadFile("about.html");
-
-      // Cleanup reference when closed
-      aboutWindow[0].on("closed", () => {
-        aboutWindow[0] = null;
-      });
-
-      // aboutWindow[0].webContents.openDevTools({});
-
-      // 🧠 Intercept any attempt to open a new window (target="_blank", etc.)
-      aboutWindow[0].webContents.setWindowOpenHandler(({ url }) => {
-        shell.openExternal(url); // Open in default browser
-        return { action: "deny" }; // Prevent Electron from opening it internally
-      });
-
-      // 🚫 Prevent navigation to external sites inside the same window
-      aboutWindow[0].webContents.on("will-navigate", (event, url) => {
-        if (url !== mainWindow.webContents.getURL()) {
-          event.preventDefault();
-          shell.openExternal(url);
-        }
-      });
-
-      aboutWindow[0].webContents.on("before-input-event", (event, input) => {
-        if (input.key === "Escape") {
-          aboutWindow[0].close();
-        }
-      });
-
-      aboutWindow[0].webContents.on("did-finish-load", (e) => {
-        aboutWindow[0].webContents.send(
-          "sendInfo",
-          electronBuilderVersion,
-          appVersion,
-          chromiumVersion,
-          electronVersion,
-          nodeVersion,
-          buildID,
-        );
-        aboutWindow[0].show();
-      });
-    });
-
-    ipcMain.on("AboutElectron", (event) => {
-      if (aboutWindow[1]) {
-        return;
-      }
-      // Center the aboutWindow[1] based on mainWindow's position and size
-      const mainBounds = mainWindow.getBounds();
-      const aboutWidth = 800;
-      const aboutHeight = 700;
-      const x = mainBounds.x + Math.round((mainBounds.width - aboutWidth) / 2);
-      const y =
-        mainBounds.y + Math.round((mainBounds.height - aboutHeight) / 2);
-
-      aboutWindow[1] = new BrowserWindow({
-        width: aboutWidth,
-        minWidth: aboutWidth,
-        maxWidth: aboutWidth,
-        height: aboutHeight,
-        minHeight: aboutHeight,
-        maxHeight: 700,
-        x,
-        y,
-        title: "About",
-        icon: path.join(__dirname, "icon.png"),
-        parent: mainWindow, // Make it a child of mainWindow
-        modal: true, // This blocks interaction with mainWindow
-        maximizable: false, // 🚫 no maximize button
-        minimizable: false,
-        skipTaskbar: false,
-        closable: true,
-        show: false,
-        autoHideMenuBar: true,
-        backgroundColor: colorsetonmodals(),
-        webPreferences: {
-          contextIsolation: false,
-          nodeIntegration: true,
-          // devTools: !app.isPackaged
-        },
-      });
-
-      // aboutWindow[1].webContents.openDevTools();
-
-      aboutWindow[1].loadFile("aboutelectron.html");
-
-      // Cleanup reference when closed
-      aboutWindow[1].on("closed", () => {
-        aboutWindow[1] = null;
-      });
-
-      // aboutWindow[1].webContents.openDevTools({});
-
-      // 🧠 Intercept any attempt to open a new window (target="_blank", etc.)
-      aboutWindow[1].webContents.setWindowOpenHandler(({ url }) => {
-        shell.openExternal(url); // Open in default browser
-        return { action: "deny" }; // Prevent Electron from opening it internally
-      });
-
-      // 🚫 Prevent navigation to external sites inside the same window
-      aboutWindow[1].webContents.on("will-navigate", (event, url) => {
-        if (url !== mainWindow.webContents.getURL()) {
-          event.preventDefault();
-          shell.openExternal(url);
-        }
-      });
-
-      aboutWindow[1].webContents.on("before-input-event", (event, input) => {
-        if (input.key === "Escape") {
-          aboutWindow[1].close();
-        }
-      });
-
-      aboutWindow[1].webContents.on("did-finish-load", (e) => {
-        aboutWindow[1].webContents.send(
-          "sendInfo",
-          electronBuilderVersion,
-          appVersion,
-          chromiumVersion,
-          electronVersion,
-          nodeVersion,
-          buildID,
-        );
-        aboutWindow[1].show();
-      });
     });
 
     ipcMain.on("announce-batterylow", (event, text, title) => {

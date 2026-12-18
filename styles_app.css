@@ -742,7 +742,7 @@
         image-rendering: pixelated;
         width: auto;
         margin-top: 50px;
-        height: calc(100% - 50px);
+        height: calc(105% - 50px);
         rotate: 270deg;
       }
 

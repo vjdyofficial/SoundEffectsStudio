@@ -1,94 +1,54 @@
-// lyricsManager.js
-const mm = require("music-metadata");
+// manager.js
+const { parseLrc, stripTimestamps } = require("./get.js");
 
-function lrcTimeToMs(timeStr) {
-  const [min, rest] = timeStr.split(":");
-  const [sec, frac = "0"] = rest.split(".");
-  const minutes = parseInt(min, 10);
-  const seconds = parseInt(sec, 10);
-  let ms = frac.length === 3
-    ? parseInt(frac, 10)
-    : frac.length === 2
-      ? parseInt(frac, 10) * 10
-      : frac.length === 1
-        ? parseInt(frac, 10) * 100
-        : 0;
-  return minutes * 60000 + seconds * 1000 + ms;
-}
-
-function parseLrcFromText(lyricsText) {
-  if (!lyricsText) return [];
-
-  const lines = lyricsText.split("\n");
-  const entries = [];
-
-  // Match:
-  // [mm:ss(.xx)] OR mm:ss(.xx) at start of line
-  const timeRegex = /(?:^\s*(\d+:\d+(?:\.\d+)?)|\[(\d+:\d+(?:\.\d+)?)\])/g;
-
-  for (const line of lines) {
-    const times = [...line.matchAll(timeRegex)];
-
-    // remove only matched timestamps, not normal text
-    const text = line.replace(timeRegex, "").trim();
-
-    for (const match of times) {
-      const timeStr = match[1] || match[2];
-      entries.push({
-        time: lrcTimeToMs(timeStr),
-        text
-      });
-    }
-  }
-
-  return entries.sort((a, b) => a.time - b.time);
-}
-
-function lyricsArrayToText(lyrics = []) {
-  return lyrics
-    .map(entry => {
-      if (typeof entry === "string") return entry;
-      if (entry?.text) return entry.text;
-      return "";
-    })
-    .filter(Boolean)
-    .join("\n\n")
-    .replace(/\u0000/g, "")
-    .trim();
-}
-
-// -------------------------
-// Multi-deck manager
-// -------------------------
 class LyricsManager {
   constructor() {
-    this.decks = {}; // { deckId: { entries: [], text: '' } }
+    this.decks = {}; // { deckId: { entries, text, plain } }
   }
 
-  loadDeckLyrics(deckId, lyricsText) {
-    const entries = parseLrcFromText(lyricsText);
+  // synced = [{ time (ms), text }] from getEmbeddedLyrics (optional)
+  loadDeckLyrics(deckId, lyricsText = "", synced = []) {
+    const entries = Array.isArray(synced) && synced.length
+      ? synced.map(s => ({ time: s.time, text: s.text })).sort((a, b) => a.time - b.time)
+      : parseLrc(lyricsText);
+
     this.decks[deckId] = {
-      entries,
-      text: lyricsText
+      entries,                              // empty if unsynced
+      text: lyricsText || "",               // raw
+      plain: stripTimestamps(lyricsText)    // clean, no timestamps
     };
   }
 
-  getCurrentLine(deckId, currentTimeSeconds) {
-    const deck = this.decks[deckId];
-    if (!deck || !deck.entries.length) return null;
-
-    const currentMs = currentTimeSeconds * 1000;
-    // iterate from end for efficiency
-    for (let i = deck.entries.length - 1; i >= 0; i--) {
-      if (deck.entries[i].time <= currentMs) return deck.entries[i];
-    }
-    return null;
+  isSynced(deckId) {
+    return !!this.decks[deckId]?.entries.length;
   }
 
+  // index of the line playing now, -1 if before first line / unsynced
+  getCurrentIndex(deckId, currentTimeSeconds) {
+    const entries = this.decks[deckId]?.entries;
+    if (!entries?.length) return -1;
+    const ms = currentTimeSeconds * 1000;
+    let lo = 0, hi = entries.length - 1, found = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (entries[mid].time <= ms) { found = mid; lo = mid + 1; }
+      else hi = mid - 1;
+    }
+    return found;
+  }
+
+  getCurrentLine(deckId, currentTimeSeconds) {
+    const i = this.getCurrentIndex(deckId, currentTimeSeconds);
+    return i >= 0 ? this.decks[deckId].entries[i] : null;
+  }
+
+  getEntries(deckId) {
+    return this.decks[deckId]?.entries || [];
+  }
+
+  // clean text for unsynced display
   getLyricsText(deckId) {
-    const deck = this.decks[deckId];
-    if (!deck) return "";
-    return lyricsArrayToText(deck.text);
+    return this.decks[deckId]?.plain || "";
   }
 
   clearDeck(deckId) {
@@ -96,5 +56,4 @@ class LyricsManager {
   }
 }
 
-// Export as a singleton or class
 module.exports = LyricsManager;
