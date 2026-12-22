@@ -201,6 +201,8 @@ function createTimeWindow(options = {}) {
       timeResolve = null;
     }
   });
+
+  timeWindow.setMenu(null);
 }
 
 ipcMain.handle("open-time-picker", async (event, options = {}) => {
@@ -271,6 +273,8 @@ function createDateWindow(options = {}) {
       dateResolve = null;
     }
   });
+
+  dateWindow.setMenu(null);
 }
 
 ipcMain.handle("open-date-picker", async (event, options = {}) => {
