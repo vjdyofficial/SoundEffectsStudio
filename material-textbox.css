@@ -1,0 +1,42 @@
+/* Material outlined text fields (uses the colors from material-controls.css) */
+input:is([type="text"], [type="number"], [type="search"], [type="email"], [type="password"], :not([type])),
+textarea {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--md-outline, #79747e);
+  border-radius: 4px;
+  outline: none;
+  caret-color: var(--md-primary, #6750a4);
+  transition: border-color .15s, box-shadow .15s;
+}
+
+input:is([type="text"], [type="number"], [type="search"], [type="email"], [type="password"], :not([type])):hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: currentColor;
+}
+
+/* 2px focus outline without moving the layout */
+input:is([type="text"], [type="number"], [type="search"], [type="email"], [type="password"], :not([type])):focus,
+textarea:focus {
+  border-color: var(--md-primary, #6750a4);
+  box-shadow: 0 0 0 1px var(--md-primary, #6750a4);
+}
+
+input::placeholder,
+textarea::placeholder { color: var(--md-outline, #79747e); opacity: .7; }
+
+input:disabled,
+textarea:disabled { opacity: .38; }
+
+textarea { min-height: 72px; resize: vertical; }
+
+/* small number boxes beside sliders */
+input[type="number"].num {
+  min-height: 24px;
+  padding: 0 4px;
+  text-align: right;
+}

@@ -1,0 +1,150 @@
+/* Sound Effects Studio, written for truescene-component.css */
+:root{--background:var(--panel);--backgroundsecondary:var(--panel);--backgroundborder:var(--line);--backgroundhover:color-mix(in srgb,var(--accent) 14%,transparent);--textcolor:var(--text);--button-bg:var(--accent);--button-bg-text:#fff;--secondary:var(--muted);--tertiary:var(--accent);--colorfilter:var(--tint);--colorfilteronbutton:brightness(0) invert(1);--topbarheight:40px;--root:4px}
+[hidden]{display:none!important}
+body{grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) 28px;grid-template-areas:"top top top" "side1 stage side2" "status status status";height:100vh;overflow:hidden}
+body::after{display:none}
+p,h6{margin:0;font-size:inherit}
+hr{border:0;margin:0}
+.spacer,.spacer_deckbarbottom{flex:1}
+.spacerelement,.spacerelement2{width:6px}
+img.logo-onprimary,button img{width:18px;height:18px;filter:var(--tint)}
+
+/* top and status bars */
+#topbarArea{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+#topbarArea>.titlebar{width:100%}
+.monosource_span,.editortool,.titlebar,.topbar,.version_flex,.mns_button_box,.deckbarbottom{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.vumeter_container{display:flex;gap:4px;margin-left:auto}
+body>.statusbar{grid-area:status;display:flex;align-items:center;gap:14px;padding:0 10px;background:var(--panel);border-top:1px solid var(--line);overflow:hidden}
+
+/* side panels */
+#leftside,#side{min-height:0;min-width:0;padding:12px;overflow:hidden auto}
+details{border-bottom:1px solid var(--line)}
+details>summary{display:flex;align-items:center;list-style:none;padding:8px 0}
+summary>.decktitle{flex:1;margin:0;font-weight:700}
+summary::after{content:"⌃";flex:none;margin-left:8px;width:20px;height:20px;border-radius:50%;background:#555;color:#fff;display:grid;place-content:center}
+details:not([open])>summary::after{rotate:180deg}
+.decksub{margin:6px 0;color:var(--muted)}
+input.volume_mixer_slider_horizontal{flex:1;min-width:60px}
+.volume-mixer{display:block}
+.volume-mixer-child{min-width:0}
+.version_flex{flex-wrap:nowrap;margin:4px 0}
+.version_flex>h6:first-of-type{order:-1;width:80px;flex:none;color:var(--muted);font-weight:400}
+.version_flex>h6:last-of-type{width:56px;flex:none;text-align:right}
+.version_flex>hr{display:none}
+.monosource_knob_volumeparent{flex:1;min-width:0}
+[class*="knob_volumegraphic"]{display:none}
+input.monosource_knob{width:100%}
+
+/* stage */
+#stage{grid-area:stage;display:block;min-width:0;min-height:0;overflow:hidden}
+#stage>.ANDROMEDA_APP_CONTAINER:not([hidden]){display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
+.topbar_backdrop{display:none}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;max-height:40%;overflow:auto;flex:none}
+.decks>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.albumArtImage{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:center/cover}
+.deckbarbottom{flex:none;padding:6px 8px;background:var(--panel);border-block:1px solid var(--line)}
+.andromeda_screen_workbench{flex:1;min-height:0;overflow:auto;padding:8px}
+.editorscreen{height:100%}
+
+/* sampler and looper */
+.editorscreen>.container1{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;align-content:start}
+.sampler_container,.looper{min-width:0;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.sampler_container canvas,.looper canvas{width:100%;height:34px}
+.sampler_container button{padding:4px 8px}
+.looper_timebar{height:2px;background:var(--accent)}
+
+/* teleprompter */
+.editorscreen[data-editor="B"]>.container{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100%}
+#inputText,.gridarea{min-height:0;height:100%;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--text)}
+#inputText{resize:none;font:14px/1.6 monospace}
+.gridarea{display:flex;flex-direction:column}
+.fillheight{flex:1;overflow:auto}
+
+/* program */
+.container_program{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px;height:100%}
+.container_program>div{padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:0;overflow:auto}
+.container_video video{width:100%;max-height:100%;object-fit:contain;background:#000}
+.container_program_lyrics{grid-column:1/-1;text-align:center}
+
+/* waveform screen */
+.container_spectrogram{display:grid;gap:6px}
+.container_spectrogram canvas{width:100%}
+
+/* pop-ups */
+#overlays{display:contents}
+#overlays>.dialogbackdropShow,#overlays>[class*="blockArea"],#overlays>.ANDROMEDA_ALT_TIPS:not(.on),#overlays>#audioData{display:none}
+dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.context-menu{position:fixed;display:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;z-index:20}
+
+/* ---- top bar ---- */
+#topbarArea{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px}
+#topbarArea>.titlebar{grid-column:1/-1}
+#topbarArea>*{position:static!important;margin:0!important;inset:auto!important}
+#topbarArea>.monosource_canvas_visualiser{grid-column:1;grid-row:2/span 2;width:180px;height:72px;overflow:hidden;border-radius:6px;background:#000;color:#fff}
+#topbarArea>.topbar{grid-column:2;overflow-x:auto;flex-wrap:nowrap}
+#topbarArea>.vumeter_container{grid-column:3;grid-row:2/span 2;display:flex;align-self:center}
+
+/* ---- section chips ---- */
+.sfx-chips{position:sticky;top:-12px;z-index:5;display:flex;gap:6px;overflow-x:auto;margin:-12px -12px 4px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:none}
+.sfx-chips button{flex:none;border-radius:16px;padding:4px 12px}
+
+/* ---- rotary knobs ---- */
+.version_flex:has(.monosource_knob){display:inline-flex;flex-direction:column;width:33%;gap:2px;vertical-align:top;text-align:center}
+.version_flex:has(.monosource_knob)>h6{order:0;width:auto;text-align:center;font-size:11px}
+.monosource_knob_volumeparent{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:conic-gradient(from 225deg,var(--md-primary) calc(var(--k,0)*270deg),var(--line) 0 270deg,transparent 0)}
+.monosource_knob_volumeparent::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+.monosource_knob_volumeparent::after{content:"";position:absolute;left:23px;top:8px;width:2px;height:12px;background:var(--text);transform-origin:1px 16px;rotate:calc(var(--k,0)*270deg - 135deg)}
+.monosource_knob_volumeparent input.monosource_knob{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;cursor:ew-resize}
+.monosource_knob_volumeparent:focus-within{outline:2px solid var(--accent)}
+
+/* ---- decks ---- */
+.decks>div{border-top:3px solid var(--deck)}
+.decks>div:nth-child(1){--deck:#8a9d2c}.decks>div:nth-child(2){--deck:#5c7a10}
+.decks>div:nth-child(3){--deck:#1f9e94}.decks>div:nth-child(4){--deck:#176f69}
+.decks .albumArtImage{border:3px solid var(--deck)}
+
+/* ---- sampler ---- */
+.sampler_container{border-left:3px solid var(--accent)}
+.sampler_container:hover,.looper:hover{border-color:var(--accent)}
+.sampler_container canvas{background:var(--bg);border-radius:4px}
+
+/* ---- program ---- */
+.container_program>.container_video{background:#000;display:grid;place-items:center}
+.container_program_lyrics{font-size:20px;font-weight:600;min-height:64px}
+
+/* ---- waveform spectator ---- */
+.container_spectrogram>div{background:#06131d;color:#e6e4df;border:1px solid var(--line);border-radius:6px;padding:8px}
+.container_spectrogram img{filter:invert(1)}
+
+/* ---- DJ decks ---- */
+.decks{display:flex;flex-direction:column;gap:4px;max-height:55%;background:#141518;color:#e8e8ea}
+.decks>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;flex:none;padding:0;background:none;border:0}
+.decks [class^="AlbumDeck"]{--deck:#1fa8e0;display:grid;grid-template-columns:minmax(0,1fr) 120px;grid-template-areas:"info info" "speed jog" "play jog";align-items:center;gap:8px;min-width:0;padding:8px;background:#222429;border:1px solid #34373d;border-radius:4px;--md-primary:var(--deck);--line:#3a3d44;--text:#e8e8ea;--muted:#9a9da5}
+.decks .AlbumDeckB,.decks .AlbumDeckD{--deck:#e0303a;grid-template-columns:120px minmax(0,1fr);grid-template-areas:"info info" "jog speed" "jog play"}
+.decks .AlbumDeckC{--deck:#2bd1c3}.decks .AlbumDeckD{--deck:#f08a24}
+.decks .columnNoGap{grid-area:info;min-width:0;padding:4px 8px;background:#101114;border-bottom:2px solid var(--deck)}
+.decks [id^="title_"]{display:block;font-weight:700;font-size:15px}
+.decks [id^="timeDisplay"]{color:var(--deck);font-size:18px}
+.decks .AlbumDeckB .columnNoGap,.decks .AlbumDeckD .columnNoGap{text-align:right}
+.decks .albumArtImage{grid-area:jog;justify-self:center;width:112px;height:112px;border-radius:50%;border:4px solid var(--deck);background-color:#15161a;box-shadow:0 0 0 6px #101114,0 0 0 7px #44474e}
+.decks [class^="AlbumDeck"]>div:not(.columnNoGap):not(.albumArtImage){display:contents}
+.decks [class^="AlbumDeck"]>div>div:first-child{grid-area:speed}
+.decks #playerControls_nogap{grid-area:play;display:flex;gap:4px}
+.decks button{background:#2e3137;border:1px solid #44474e;color:#e8e8ea;min-height:34px}
+.decks button img{filter:brightness(0) invert(1)}
+.decks [id^="playPauseBtn"]{background:var(--deck);border-color:var(--deck)}
+.decks input[type="range"]{flex:1;min-width:0}
+
+/* ---- compact: less scrolling ---- */
+.decks{max-height:none;overflow:visible;padding:4px}
+.decks [class^="AlbumDeck"]{gap:4px;padding:4px;grid-template-columns:minmax(0,1fr) 76px}
+.decks .AlbumDeckB,.decks .AlbumDeckD{grid-template-columns:76px minmax(0,1fr)}
+.decks .albumArtImage{width:64px;height:64px;box-shadow:none}
+.decks [id^="artist_"],.decks [id^="album_"],.decks [id^="channels_"]{display:none}
+.decks [id^="title_"]{font-size:13px}
+.decks [id^="timeDisplay"]{font-size:14px}
+.decks button{min-height:26px;padding:2px 8px}
+.andromeda_screen_workbench{min-height:240px}
+.version_flex{margin:2px 0}
+.decksub{margin:3px 0}
+.sfx-chips{flex-wrap:wrap}

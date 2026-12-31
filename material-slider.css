@@ -1,0 +1,54 @@
+/* Material slider on native range inputs (uses the colors from material-controls.css) */
+input[type="range"] {
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  --p: 50%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    var(--md-primary, #6750a4) var(--p),
+    color-mix(in srgb, var(--md-primary, #6750a4) 24%, transparent) var(--p));
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--md-primary, #6750a4);
+  transition: box-shadow .15s;
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--md-primary, #6750a4) 8%, transparent);
+}
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb,
+input[type="range"]:active::-webkit-slider-thumb {
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-primary, #6750a4) 16%, transparent);
+}
+input[type="range"]:disabled { opacity: .38; cursor: default; }
+
+/* remove borders that other stylesheets put on every range input */
+input[type="range"] { border: none; box-sizing: border-box; }
+
+/* gradient sliders: keep their own colors, Material thumb only */
+input[type="range"]:is(.grad, [data-layout="Temperature"], [data-layout="Tint"], [data-layout="Vibrance"], [data-layout="Saturation"]) {
+  height: 8px;
+  border: 1px solid var(--line, #8886);
+  border-radius: 4px;
+}
+input[type="range"]:is(.grad, [data-layout="Temperature"], [data-layout="Tint"], [data-layout="Vibrance"], [data-layout="Saturation"])::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+input[type="range"]:is(.grad, [data-layout="Temperature"], [data-layout="Tint"], [data-layout="Vibrance"], [data-layout="Saturation"])::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border: 2px solid #fff; /* keeps the thumb visible on any color */
+  background: var(--md-primary, #6750a4);
+}

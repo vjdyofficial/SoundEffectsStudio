@@ -1,0 +1,35 @@
+/* Shell on top of truescene-component.css */
+body{grid-template-columns:320px minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr) 28px;grid-template-areas:"top top top" "side1 stage side2" "status status status";height:100vh;overflow:hidden}
+body::after{display:none}
+[hidden]{display:none!important}
+#topbarArea{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+#topbarArea>.titlebar{width:100%}
+#leftside,#side{min-height:0;padding:12px}
+#stage{grid-area:stage;display:block;overflow:auto;min-height:0}
+body>.statusbar{grid-area:status;display:flex;align-items:center;gap:12px;padding:0 8px;background:var(--panel);border-top:1px solid var(--line)}
+#overlays{display:contents}
+#overlays>:not(dialog):not(script):not(#globalContextMenu){position:fixed;pointer-events:none}
+.context-menu{position:fixed}
+.monosource_span,.editortool,.deckbarbottom,.titlebar,.topbar,.version_flex,.mns_button_box{display:flex;align-items:center;gap:6px;min-width:0}
+.version_flex,.deckbarbottom,.topbar{flex-wrap:wrap}
+.spacer,.spacer_deckbarbottom{flex:1;border:0;margin:0}
+.margin8{margin:6px 0}
+.widthfill{flex:1;min-width:0}
+.widthhalf{width:50%}
+p,h6{margin:0}
+img.logo-onprimary,.deckbarbutton img{filter:var(--tint)}
+.deckbarbottom{position:sticky;top:0;z-index:3;background:var(--panel);padding:6px 8px;border-block:1px solid var(--line)}
+details>summary{display:block;list-style:none;position:relative;padding-right:28px}
+summary::after{content:"⌃";position:absolute;right:0;top:50%;translate:0 -50%;width:20px;height:20px;border-radius:50%;background:#555;color:#fff;display:grid;place-content:center}
+details:not([open])>summary::after{rotate:180deg}
+#stage{overflow:hidden auto}
+#stage>.ANDROMEDA_APP_CONTAINER:not([hidden]){display:flex;flex-direction:column;width:100%;min-width:0;height:100%}
+#stage #decks,#stage #andromeda_screen_workbench{width:100%;max-width:100%;min-width:0}
+#stage #andromeda_screen_workbench{flex:1;min-height:0;overflow:auto}
+/* fixes: veil, deck overlap, sampler width, top bar */
+#overlays>.dialogbackdropShow,#overlays>.blockArea,#overlays>.blockArea3,#topbar_backdrop{display:none!important}
+#stage #decks{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;height:auto!important;max-height:45%;flex:none;overflow:auto}
+#stage .deckbarbottom{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;width:100%;flex:none}
+#stage .editorscreen{width:100%!important;max-width:none!important;margin:0!important}
+#stage :has(>.sampler_container){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;width:100%!important;margin:0!important}
+#topbarArea>.vumeter_container{position:static!important;margin-left:auto;inset:auto!important}

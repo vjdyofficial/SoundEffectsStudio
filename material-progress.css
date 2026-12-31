@@ -1,0 +1,64 @@
+
+/* Material Design Progress */
+progress,
+.progress {
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  border: none;
+  border-radius: 0px;
+  background: color-mix(in srgb, var(--md-primary) 18%, transparent);
+}
+
+/* Native progress — Chrome / Edge */
+progress::-webkit-progress-bar {
+  background: color-mix(in srgb, var(--md-primary) 18%, transparent);
+  border-radius: 0px;
+}
+
+progress::-webkit-progress-value {
+  background: var(--md-primary);
+  border-radius: 0px;
+  transition: width .25s ease;
+}
+
+/* Native progress — Firefox */
+progress::-moz-progress-bar {
+  background: var(--md-primary);
+  border-radius: 0px;
+}
+
+/* Bootstrap-style progress */
+.progress-bar {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--md-primary);
+  border-radius: inherit;
+  transition: width .25s ease;
+}
+
+/* Indeterminate animation */
+.progress.indeterminate .progress-bar {
+  width: 35%;
+  animation: md-progress-indeterminate 1.5s infinite ease-in-out;
+}
+
+@keyframes md-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  progress::-webkit-progress-value,
+  .progress-bar {
+    transition: none;
+    animation: none;
+  }
+}
