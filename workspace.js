@@ -1,6 +1,180 @@
 ipcRenderer.send("request-window-state");
 window.ISMIDIPLAYING = false;
 
+const {
+  CAPTION_SETTING_FIELDS,
+  VIDEO_SETTING_FIELDS,
+  getSettingsStorageKey,
+} = require("./system/settings-storage");
+
+const settingsWindowRuntimeState = new Map();
+const defaultCaptionSettings = {
+  fontFamily: "Roboto",
+  textColor: "#ffffff",
+  backgroundColor: "#000000",
+  edgeStyle: "default",
+  captionBGOpacity: "0",
+  osdBGOpacity: "0",
+  strokeColor: "#000000",
+};
+const defaultVideoSettings = {
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+  hue: 0,
+};
+
+function getSettingsControlValue(id) {
+  if (Object.hasOwn(CAPTION_SETTING_FIELDS, id)) {
+    const data = JSON.parse(
+      localStorage.getItem("captionSettings") ||
+        JSON.stringify(defaultCaptionSettings),
+    );
+    return data[CAPTION_SETTING_FIELDS[id]];
+  }
+  if (Object.hasOwn(VIDEO_SETTING_FIELDS, id)) {
+    const data = JSON.parse(
+      localStorage.getItem("videoAdjustmentSettings") ||
+        JSON.stringify(defaultVideoSettings),
+    );
+    return data[VIDEO_SETTING_FIELDS[id]];
+  }
+  if (id === "latInput" || id === "lonInput") {
+    const data = JSON.parse(localStorage.getItem("weatherSettings") || "{}");
+    return data[id === "latInput" ? "latitude" : "longitude"] ?? "";
+  }
+  return localStorage.getItem(getSettingsStorageKey(id));
+}
+
+function getSettingsWindowState(request = {}) {
+  const rootStyle = getComputedStyle(document.documentElement);
+  const rootVariables = {};
+
+  for (let index = 0; index < rootStyle.length; index += 1) {
+    const name = rootStyle[index];
+    if (name.startsWith("--")) {
+      rootVariables[name] = rootStyle.getPropertyValue(name);
+    }
+  }
+
+  const values = {};
+  for (const id of request.controlIds || []) {
+    if (typeof id === "string") values[id] = getSettingsControlValue(id);
+  }
+
+  return {
+    bodyClass: document.body.className,
+    bodyData: { ...document.body.dataset },
+    rootData: { ...document.documentElement.dataset },
+    rootVariables,
+    values,
+    runtime: Array.from(settingsWindowRuntimeState, ([id, state]) => ({
+      id,
+      ...state,
+    })),
+  };
+}
+
+ipcRenderer.on("settings-window-sync-request", (_event, request) => {
+  ipcRenderer.send("settings-window-sync-state", getSettingsWindowState(request));
+});
+ipcRenderer.on("settings-window-closed", () => {
+  ipcRenderer.send("menuchecks", "SETTINGS", false);
+});
+
+ipcRenderer.on("settings-window-control", (_event, control) => {
+  if (!control) return;
+
+  if (control.eventType === "click") {
+    window.dispatchEvent(
+      new CustomEvent("settings-action", { detail: control }),
+    );
+    return;
+  }
+
+  if (!["input", "change"].includes(control.eventType)) return;
+
+  if (Object.hasOwn(CAPTION_SETTING_FIELDS, control.id)) {
+    const data = JSON.parse(
+      localStorage.getItem("captionSettings") ||
+        JSON.stringify(defaultCaptionSettings),
+    );
+    data[CAPTION_SETTING_FIELDS[control.id]] = control.value;
+    localStorage.setItem("captionSettings", JSON.stringify(data));
+  } else if (Object.hasOwn(VIDEO_SETTING_FIELDS, control.id)) {
+    const data = JSON.parse(
+      localStorage.getItem("videoAdjustmentSettings") ||
+        JSON.stringify(defaultVideoSettings),
+    );
+    data[VIDEO_SETTING_FIELDS[control.id]] = control.value;
+    localStorage.setItem("videoAdjustmentSettings", JSON.stringify(data));
+  } else if (control.id === "latInput" || control.id === "lonInput") {
+    const data = JSON.parse(localStorage.getItem("weatherSettings") || "{}");
+    data[control.id === "latInput" ? "latitude" : "longitude"] =
+      Number(control.value) || 0;
+    localStorage.setItem("weatherSettings", JSON.stringify(data));
+  } else {
+    const value =
+      typeof control.checked === "boolean"
+        ? String(control.checked)
+        : String(control.value ?? "");
+    localStorage.setItem(getSettingsStorageKey(control.id), value);
+  }
+
+  window.dispatchEvent(
+    new CustomEvent("settings-control-change", { detail: control }),
+  );
+});
+
+window.SFXSTUDIO_SETTINGS_UPDATE = (id, state) => {
+  settingsWindowRuntimeState.set(id, state);
+  const element = document.getElementById(id);
+  if (element) {
+    if (state.options && element instanceof HTMLSelectElement) {
+      element.replaceChildren(
+        ...state.options.map((option) => {
+          const node = document.createElement("option");
+          node.value = option.value;
+          node.textContent = option.label;
+          node.disabled = Boolean(option.disabled);
+          return node;
+        }),
+      );
+    }
+    if (state.value !== undefined && "value" in element) {
+      element.value = String(state.value);
+    }
+    if (state.checked !== undefined && "checked" in element) {
+      element.checked =
+        state.checked === true ||
+        state.checked === "true" ||
+        state.checked === "1";
+    }
+    if (state.disabled !== undefined && "disabled" in element) {
+      element.disabled = Boolean(state.disabled);
+    }
+    if (state.hidden !== undefined && "hidden" in element) {
+      element.hidden = Boolean(state.hidden);
+    }
+    if (state.src !== undefined && "src" in element) {
+      element.src = state.src;
+    }
+    if (state.display !== undefined && element instanceof HTMLElement) {
+      element.style.display = state.display;
+    }
+    if (state.html !== undefined && element instanceof HTMLElement) {
+      element.innerHTML = state.html;
+    }
+    if (
+      state.textContent !== undefined &&
+      element.childElementCount === 0
+    ) {
+      element.textContent = state.textContent;
+    }
+  }
+  ipcRenderer.send("settings-window-state-update", { id, ...state });
+};
+
 ipcRenderer.on("dialog-close", () => {
   closeDialogInsteadofApp();
 });
@@ -111,8 +285,8 @@ function closeFunc() {
     message: "Are you sure you want to exit the app?",
     onConfirm: () => {
       if (
-        (audioCtx && audioCtx.state == "running") ||
-        audioCtx.state == "suspended"
+        audioCtx &&
+        (audioCtx.state == "running" || audioCtx.state == "suspended")
       ) {
         audioCtx.close();
         window.TYPE_FUNCTION = "CLOSE_APP";
@@ -150,7 +324,7 @@ function closeDialogInsteadofApp() {
 
 document.addEventListener("keydown", (event) => {
   if (event.altKey && event.key === "F4" && !event.repeat) {
-    e.preventDefault();
+    event.preventDefault();
   }
 });
 
@@ -551,20 +725,21 @@ ipcRenderer.on("force-scale-updated", (_, scale) => {
 });
 
 ipcRenderer.on("scale-updated", (e, scale) => {
-  document.getElementById("scaleSlider").value = Number(scale).toFixed(2);
-  document
-    .getElementById("scaleSlider")
-    .dispatchEvent(new Event("input", { bubbles: true }));
+  const value = Number(scale).toFixed(2);
+  window.SFXSTUDIO_SETTINGS_UPDATE("scaleSlider", { value });
+  window.SFXSTUDIO_SETTINGS_UPDATE("scaleSliderText", { textContent: value });
 });
 
-document.getElementById("scaleSlider").addEventListener("input", (e) => {
-  document.getElementById("scaleSliderText").textContent = Number(
-    e.target.value,
-  ).toFixed(2);
-});
-
-document.getElementById("scaleSlider").addEventListener("change", (e) => {
-  ipcRenderer.send("set-force-scale", Number(e.target.value));
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (detail.id !== "scaleSlider") return;
+  const value = Number(detail.value);
+  if (detail.eventType === "input") {
+    window.SFXSTUDIO_SETTINGS_UPDATE("scaleSliderText", {
+      textContent: value.toFixed(2),
+    });
+  } else if (detail.eventType === "change") {
+    ipcRenderer.send("set-force-scale", value);
+  }
 });
 
 async function isPIP(video) {
@@ -608,35 +783,31 @@ async function requestFullscreen(id) {
 }
 
 ipcRenderer.on("high-contrast-state", (event, isHighContrast) => {
-  if (isHighContrast) {
-    document.getElementById("highcontrast_text").style.display = `block`;
-    document.getElementById("usePerformanceMode").disabled = true;
-    document.body.dataset.highcontrast = "true";
-  } else {
-    document.getElementById("highcontrast_text").style.display = `none`;
-    document.getElementById("usePerformanceMode").disabled = false;
-    document.body.dataset.highcontrast = "false";
-  }
+  window.SFXSTUDIO_SETTINGS_UPDATE("highcontrast_text", {
+    hidden: !isHighContrast,
+  });
+  window.SFXSTUDIO_SETTINGS_UPDATE("usePerformanceMode", {
+    disabled: isHighContrast,
+  });
+  document.body.dataset.highcontrast = String(isHighContrast);
 });
 
 ipcRenderer.on("win11-state", (event, isWindows11) => {
-  if (isWindows11) {
-    document.getElementById("isWindows10_text").style.display = `none`;
-    document.getElementById("forceAcrylicToggle").disabled = false;
-  } else {
-    document.getElementById("isWindows10_text").style.display = `block`;
-    document.getElementById("forceAcrylicToggle").disabled = true;
-  }
+  window.SFXSTUDIO_SETTINGS_UPDATE("isWindows10_text", {
+    hidden: isWindows11,
+  });
+  window.SFXSTUDIO_SETTINGS_UPDATE("forceAcrylicToggle", {
+    disabled: !isWindows11,
+  });
 });
 
 ipcRenderer.on("gpu-acceleration-support", (event, isNotSupported) => {
-  if (isNotSupported) {
-    document.getElementById("gpusupport_text").style.display = `block`;
-    document.getElementById("hwToggle").disabled = true;
-  } else {
-    document.getElementById("gpusupport_text").style.display = `none`;
-    document.getElementById("hwToggle").disabled = false;
-  }
+  window.SFXSTUDIO_SETTINGS_UPDATE("gpusupport_text", {
+    hidden: !isNotSupported,
+  });
+  window.SFXSTUDIO_SETTINGS_UPDATE("hwToggle", {
+    disabled: isNotSupported,
+  });
 });
 
 ipcRenderer.on("window_state", (event, state) => {
@@ -1196,6 +1367,19 @@ const ffprobe = require("@derhuerst/ffprobe-static");
 
 window.SFXSTUDIO_CODECFORMAT = [];
 
+function escapeHTML(value) {
+  return String(value ?? "Unknown").replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+}
+
 function statsToHTML(stats, id) {
   let html = "";
 
@@ -1205,12 +1389,12 @@ function statsToHTML(stats, id) {
 
             <div class="stats-row">
                 <span>Format</span>
-                <span>${stats.format.name ?? "Unknown"}</span>
+                <span>${escapeHTML(stats.format.name)}</span>
             </div>
 
             <div class="stats-row">
                 <span>Format name</span>
-                <span>${stats.format.longName ?? "Unknown"}</span>
+                <span>${escapeHTML(stats.format.longName)}</span>
             </div>
 
             <div class="stats-row">
@@ -1249,31 +1433,31 @@ function statsToHTML(stats, id) {
 
                     <div class="stats-row">
                         <span>Codec Description</span>
-                        <span>${stream.codecLong ?? stream.codec ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.codecLong ?? stream.codec)}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Codec</span>
-                        <span>${stream.codec ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.codec)}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Sample rate</span>
-                        <span>${
+                        <span>${escapeHTML(
                           stream.sampleRate
                             ? `${stream.sampleRate.toLocaleString()} Hz`
                             : "Unknown"
-                        }</span>
+                        )}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Channels</span>
-                        <span>${stream.channels ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.channels)}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Channel layout</span>
-                        <span>${stream.channelLayout ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.channelLayout)}</span>
                     </div>
 
                     <div class="stats-row">
@@ -1283,11 +1467,11 @@ function statsToHTML(stats, id) {
 
                     <div class="stats-row">
                         <span>Bit depth</span>
-                        <span>${
+                        <span>${escapeHTML(
                           stream.bitsPerSample
                             ? `${stream.bitsPerSample}-bit`
                             : "Unknown"
-                        }</span>
+                        )}</span>
                     </div>
 
                     <div class="stats-row">
@@ -1300,7 +1484,7 @@ function statsToHTML(stats, id) {
                         ? `
                         <div class="stats-row">
                             <span>Language</span>
-                            <span>${stream.language}</span>
+                            <span>${escapeHTML(stream.language)}</span>
                         </div>
                     `
                         : ""
@@ -1311,7 +1495,7 @@ function statsToHTML(stats, id) {
                         ? `
                         <div class="stats-row">
                             <span>Title</span>
-                            <span>${stream.title}</span>
+                            <span>${escapeHTML(stream.title)}</span>
                         </div>
                     `
                         : ""
@@ -1327,26 +1511,26 @@ function statsToHTML(stats, id) {
 
                     <div class="stats-row">
                         <span>Codec Description</span>
-                        <span>${stream.codecLong ?? stream.codec ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.codecLong ?? stream.codec)}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Codec</span>
-                        <span>${stream.codec ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.codec)}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Resolution</span>
-                        <span>${
+                        <span>${escapeHTML(
                           stream.width && stream.height
                             ? `${stream.width} × ${stream.height}`
                             : "Unknown"
-                        }</span>
+                        )}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Frame rate</span>
-                        <span>${formatFrameRate(stream.frameRate)}</span>
+                        <span>${escapeHTML(formatFrameRate(stream.frameRate))}</span>
                     </div>
 
                     <div class="stats-row">
@@ -1356,12 +1540,12 @@ function statsToHTML(stats, id) {
 
                     <div class="stats-row">
                         <span>Pixel format</span>
-                        <span>${stream.pixelFormat ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.pixelFormat)}</span>
                     </div>
 
                     <div class="stats-row">
                         <span>Profile</span>
-                        <span>${stream.profile ?? "Unknown"}</span>
+                        <span>${escapeHTML(stream.profile)}</span>
                     </div>
 
                     <div class="stats-row">
@@ -1374,7 +1558,7 @@ function statsToHTML(stats, id) {
                         ? `
                         <div class="stats-row">
                             <span>Language</span>
-                            <span>${stream.language}</span>
+                            <span>${escapeHTML(stream.language)}</span>
                         </div>
                     `
                         : ""
@@ -1385,7 +1569,7 @@ function statsToHTML(stats, id) {
                         ? `
                         <div class="stats-row">
                             <span>Title</span>
-                            <span>${stream.title}</span>
+                            <span>${escapeHTML(stream.title)}</span>
                         </div>
                     `
                         : ""
@@ -1453,15 +1637,25 @@ function formatFrameRate(value) {
 async function showStats(file, statsElement, id) {
   try {
     const stats = await ipcRenderer.invoke("media:stats", file);
-    statsElement.innerHTML = statsToHTML(stats, id);
+    const html = statsToHTML(stats, id);
+    if (statsElement) {
+      statsElement.innerHTML = html;
+    } else {
+      window.SFXSTUDIO_SETTINGS_UPDATE?.(`Deck${id}Info`, { html });
+    }
   } catch (error) {
     console.error("Failed to get media information:", error);
 
-    statsElement.innerHTML = `
-            <div class="stats-error">
-                Unable to read media information.
-            </div>
-        `;
+    const html = `
+      <div class="stats-error">
+        Unable to read media information.
+      </div>
+    `;
+    if (statsElement) {
+      statsElement.innerHTML = html;
+    } else {
+      window.SFXSTUDIO_SETTINGS_UPDATE?.(`Deck${id}Info`, { html });
+    }
   }
 }
 
@@ -1612,7 +1806,7 @@ SFXSTUDIO_OSD_SEND_BUTTON.addEventListener("click", () => {
   contentstoSend();
 });
 
-document.getElementById("resetSettings").addEventListener("click", () => {
+function resetSettings() {
   choice({
     title: "Warning",
     message:
@@ -1627,8 +1821,8 @@ document.getElementById("resetSettings").addEventListener("click", () => {
         message: "Are you really sure about this? Do this as your last resort!",
         onConfirm: () => {
           if (
-            (audioCtx && audioCtx.state == "running") ||
-            audioCtx.state == "suspended"
+            audioCtx &&
+            (audioCtx.state == "running" || audioCtx.state == "suspended")
           ) {
             audioCtx.close();
             window.TYPE_FUNCTION = "RESET";
@@ -1640,7 +1834,7 @@ document.getElementById("resetSettings").addEventListener("click", () => {
       });
     },
   });
-});
+}
 
 async function SFXSTUDIO_EXPORT() {
   const data = {};
@@ -1704,13 +1898,17 @@ async function SFXSTUDIO_IMPORT() {
   }
 }
 
-document.getElementById("SFXSTUDIO_EXPORT_BUTTON").onclick = () => {
+window.addEventListener("settings-action", ({ detail }) => {
+  if (detail.id === "resetSettings") {
+    resetSettings();
+  } else if (detail.id === "SFXSTUDIO_EXPORT_BUTTON") {
     SFXSTUDIO_EXPORT();
-};
-
-document.getElementById("SFXSTUDIO_IMPORT_BUTTON").onclick = () => {
+  } else if (detail.id === "SFXSTUDIO_IMPORT_BUTTON") {
     SFXSTUDIO_IMPORT();
-};
+  } else if (detail.action === "openMap") {
+    ipcRenderer.send("map");
+  }
+});
 
 window.selectFont = async () => {
     try {

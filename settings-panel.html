@@ -1,0 +1,1538 @@
+        <div class="ANDROMEDA_APP_CONTAINER" data-screen="ANDROMEDA_SETTINGS" hidden>
+                <div class="arrangement_main">
+                    <div id="tabSettings">
+                        <div class="taboptions">
+                                <p class="text_shrink_pad">Preferences</p>
+                            <button
+                                class="settingsbuttonTab monosource_secbutton withtext widthfill mns_settings_animatebuttons"
+                                style="--delay: 0s;" aria-details="onInactiveTab" data-settingspage="G">
+                                <img src="icons/monosource/soundbutton.svg" alt="About Icon" width="24px"
+                                    class="logo-onprimary">
+                                <span class="text_shrink inline text_shrink_14px text_tab" id="settings_textG">Interface</span>
+                            </button title="Back to Workbench">
+                            <button
+                                class="settingsbuttonTab monosource_secbutton withtext widthfill mns_settings_animatebuttons"
+                                style="--delay: 0.05s;" aria-details="onActiveTab" data-settingspage="A">
+                                <img src="icons/monosource/peak_monitor.svg" alt="About Icon" width="24px"
+                                    class="logo-onprimary">
+                                <span class="text_shrink inline text_shrink_14px text_tab" id="settings_textA">Visuals</span>
+                            </button>
+                            <button
+                                class="settingsbuttonTab monosource_secbutton withtext widthfill mns_settings_animatebuttons"
+                                style="--delay: 0.1s;" aria-details="onActiveTab" data-settingspage="B">
+                                <img src="icons/monosource/headphones.svg" alt="About Icon" width="24px" class="logo-onprimary">
+                                <span class="text_shrink inline text_shrink_14px text_tab" id="settings_textB">Audio</span>
+                            </button>
+                            <button
+                                class="settingsbuttonTab monosource_secbutton withtext widthfill mns_settings_animatebuttons"
+                                style="--delay: 0.2s;" aria-details="onActiveTab" data-settingspage="C">
+                                <img src="icons/monosource/videoclip.svg" alt="About Icon" width="24px" class="logo-onprimary">
+                                <span class="text_shrink inline text_shrink_14px text_tab" id="settings_textD">Video</span>
+                            </button>
+                            <button
+                                class="settingsbuttonTab monosource_secbutton withtext widthfill mns_settings_animatebuttons"
+                                style="--delay: 0.25s;" aria-details="onInactiveTab" data-settingspage="F">
+                                <img src="icons/monosource/build.svg" alt="About Icon" width="24px" class="logo-onprimary">
+                                <span class="text_shrink inline text_shrink_14px text_tab" id="settings_textF">Advanced</span>
+                            </button>
+                            <p class="text_shrink_pad">Debug</p>
+                            <button
+                                class="settingsbuttonTab monosource_secbutton withtext widthfill mns_settings_animatebuttons"
+                                style="--delay: 0.25s;" aria-details="onInactiveTab" data-settingspage="H">
+                                <img src="icons/monosource/media_output.svg" alt="About Icon" width="24px" class="logo-onprimary">
+                                <span class="text_shrink inline text_shrink_14px text_tab" id="settings_textF">Audio Info</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mns_settings_limit400">
+                        <div id="settings_pageA">
+                            <div class="grid_cardviews_2">
+                                <div class="cardview_outlined margin16 settings_card">
+                                    <p class="text_shrink_pad">Spectrum Colors</p>
+                                    <span class="monosource_span">
+                                        <p>Default Color</p>
+                                        <input type="color" class="monosource_colorbutton" id="micLight" value="#3b422c">
+                                        <input type="color" class="monosource_colorbutton" id="samplerLight" value="#94fcf8">
+                                        <input type="color" class="monosource_colorbutton" id="listenLight" value="#94fcf8">
+                                    </span>
+                                    <span class="monosource_span">
+                                        <p>On Record Color</p>
+                                        <input type="color" class="monosource_colorbutton" id="micDark" value="#dfff93">
+                                        <input type="color" class="monosource_colorbutton" id="samplerDark" value="#294241">
+                                        <input type="color" class="monosource_colorbutton" id="listenDark" value="#294241">
+                                    </span>
+                                    <button onclick="resetColor()" class="monosource_secbutton">Reset Colors</button>
+                                </div>
+
+                                <div class="cardview_outlined margin16 settings_card">
+                                    <p class="text_shrink_pad">Scope Colors</p>
+                                    <span class="monosource_span">
+                                        <p>Default Color</p>
+                                        <input type="color" class="monosource_colorbutton" id="SFXSTUDIO_SCOPE_COLOR0" value="#ffffff">
+                                    </span>
+                                    <span class="monosource_span">
+                                        <p>On Record Color</p>
+                                        <input type="color" class="monosource_colorbutton" id="SFXSTUDIO_SCOPE_COLOR1" value="#ffffff">
+                                    </span>
+                                    <button onclick="resetColorScopes();" class="monosource_secbutton">Reset Colors</button>
+                                </div>
+                            </div>
+
+                            <div class="cardview_outlined margin16 settings_card last">
+                                <p class="text_shrink_pad">Properties</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/animation.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Frame Rate</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Updates every second interval. This might be impact to video rendering
+                                            issues.
+                                            Set
+                                            at
+                                            your own risk!
+                                        </p>
+                                    </div>
+                                    <select id="skipFramesSelector" class="monosource_select">
+                                        <option value="1000">Unlimited</option>
+                                        <option value="240">240 FPS PC NTSC (4.16ms)</option>
+                                        <option value="144">144 FPS PC NTSC (6.94ms)</option>
+                                        <option value="120">120 FPS PC NTSC (8.33ms)</option>
+                                        <option value="60">60 FPS PC NTSC (16ms)</option>
+                                        <option value="50">50 FPS PC PAL (20ms)</option>
+                                        <option value="30" selected>30 FPS NTSC (33.3ms)</option>
+                                        <option value="29.97">29.97 FPS TV (33.36ms)</option>
+                                        <option value="25">25 FPS PAL (40ms)</option>
+                                        <option value="24">24 FPS Film</option>
+                                        <option value="12">12 FPS Flipbook (83.3ms)</option>
+                                    </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/spectrogram.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Colorize Spectrogram</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Use your color settings to colorize the spectrogram while its transparent based on the intensity.
+                                        </p>
+                                    </div>
+                                    <input type="checkbox" id="VISUALIZER_SPEC_COLOR" class="monosource_switch">
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/vinyl.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Vertical Synchronization</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Sync Audio Analysing to 60fps instead of relying to the actual frame rate. 
+                                            but it will cause frame drop to the main interface.
+                                        </p>
+                                    </div>
+                                    <input type="checkbox" id="VSYNC" class="monosource_switch">
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/visulaiser.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>FFT Bar Render</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Select the limit of spectrum bar to render to canvas.
+                                        </p>
+                                    </div>
+                                    <select id="FFTSizeSelector" class="monosource_select">
+                                        <option value="1024">High</option>
+                                        <option value="512">Default</option>
+                                        <option value="256">Medium</option>
+                                        <option value="128">Small</option>
+                                    </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/interlaced.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Image Rendering</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Select rendering type to External TV while Image Show is active.
+                                        </p>
+                                    </div>
+                                    <select id="imageRenderingSelect" class="monosource_select">
+                                        <option value="auto">Auto</option>
+                                        <option value="smooth">Smooth</option>
+                                        <option value="high-quality">High Quality</option>
+                                        <option value="pixelated">Pixelated</option>
+                                        <option value="crisp-edges">Crisp Edges</option>
+                                    </select>
+                                </span>
+                            </div>
+                        </div>
+                        <div id="settings_pageB">
+                            <div class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">Output</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/media_output.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Output Device</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Select device to set the audio output without changing your
+                                            default audio settings.
+                                        </p>
+                                    </div>
+                                    <select id="outputSelector" class="monosource_select">
+                                        <option value="-1" disabled>&#xE02A; Select Device</option>
+                                        <option value="-2">Off</option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <button id="reconnectButton" class="monosource_secbutton">Reconnect Devices</button>
+                                    <button class="monosource_secbutton" onclick="audiotest()">Test Audio Output</button>
+                                    <button class="monosource_secbutton" onclick="audiotestSurround()">Test Surround Output</button>
+                                </span>
+                            </div>
+                            <div class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">Audio Effects</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/speed.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="timestretch">
+                                        <p>Time-stretching audio</p>
+                                        <p class="mns-text-opacity50 mns-text-small">Preserves normal pitch while
+                                            changing
+                                            speed.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="timestretch" class="monosource_switch">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/spatial_speaker.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="virtualizer_ENCODED">
+                                        <p>Virtualizer Safe Output Separation</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Side-input of the audio will be separated to the main output with 25% raw input gain, 
+                                            which can reduce the hearing fatigue on long listening sessions while using headphones or small speakers.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="virtualizer_ENCODED" class="monosource_switch">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/pitchshift.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="PITCHSHIFT_SWITCH">
+                                        <p>Pitch Shift processing mode</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Choose what processing mode you want to use for pitch shift.
+                                        </p>
+                                    </label>
+                                    <h5>SOLA</h5>
+                                    <input type="checkbox" id="PITCHSHIFT_SWITCH" class="monosource_switch">
+                                    <h5>FFT</h5>
+                                </span>
+                            </div>
+                            <div class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">AudioContext Properties</p>
+                                <blockquote>
+                                    <span>
+                                        <img src="icons/monosource/warning.svg" alt="warning" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                        You need to restart the application after you applied some settings here.
+                                    </span>
+                                </blockquote>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/samplerate.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Sample Rate</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Adjust the Sample Rate to render audio in real-time.
+                                        </p>
+                                    </div>
+                                    <select id="audioCtx_sampleRate_selection" class="monosource_select">
+                                        <option value="32000" selected data-title="FM Radio">
+                                            32kHz
+                                        </option>
+                                        <option value="44100" selected data-title="CD Quality">
+                                            44.1kHz
+                                        </option>
+                                        <option value="48000" selected data-title="DVD Quality">
+                                            48kHz
+                                        </option>
+                                        <option value="88200" selected data-title="Studio Quality">
+                                            88.2kHz
+                                        </option>
+                                        <option value="96000" selected data-title="Studio Quality (More Resources)">
+                                            96kHz
+                                        </option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/latencyhint.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Latency Hint</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Adjust the Latency to render audio buffer.
+                                        </p>
+                                    </div>
+                                    <select id="audioCtx_latencyhint_selection" class="monosource_select">
+                                        <option value="balanced" selected data-title="Good for power limited systems.">
+                                            Balanced
+                                        </option>
+                                        <option value="interactive" selected data-title="Default configuration">
+                                            Interactive
+                                        </option>
+                                        <option value="playback" selected data-title="Smooth Playback, uses more resources">
+                                            Playback
+                                        </option>
+                                        <option value="custom" selected data-title="Use custom buffer settings.">
+                                            Custom
+                                        </option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/latencyamount.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Latency Amount</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Adjust the custom to render audio buffer.
+                                        </p>
+                                    </div>
+                                    <div class="version_flex width80">
+                                        <div class="monosource_knob_volumeparent">
+                                            <div class="monosource_knob_volumegraphicguide_small" data-priority="true">
+                                            </div>
+                                            <div id="latencySlider_graphic" class="monosource_knob_volumegraphic_small">
+                                            </div>
+                                            <input type="range" id="latencySlider" class="monosource_knob" min="0.01" max="8"
+                                                step="0.01" value="0.005">
+                                        </div>
+                                        <h6 id="latencySliderText" class="monospace_font">--</h6>
+                                    </div>
+                                </span>
+                            </div>
+                            <div class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">Surround Properties</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/hdmi_outlined.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label>
+                                        <p>Channel Signal</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Behavior of surround channels to signal each channel outputs.
+                                        </p>
+                                    </label>
+                                    <select id="UpmixCheckbox" class="monosource_select">
+                                        <option value="auto" selected
+                                            data-title="Automatically downmix if the channel format is stereo. Recommended for most media that cause issue to channel routing.">
+                                            Auto (Recommended)
+                                        </option>
+                                        <option value="false"
+                                            data-title="Assigned only to specific channels. Some audios with mix to wrong channel in certain media. Use the Auto option if the issue persists.">
+                                            Channel Specific
+                                        </option>
+                                        <option value="true"
+                                            data-title="Surround channels will downmix to stereo. Setting this up will not be able to use multichannel speakers.">
+                                            Force Downmix
+                                        </option>
+                                    </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/splitter.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="REVERSECONNECTION">
+                                        <p>Reverse Audio Channels</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            This inverts audio channel configuration for users with reversed stereo 
+                                            speakers, headphones, headsets or adapter with wrong connections.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="REVERSECONNECTION" class="monosource_switch">
+                                </span>
+                                
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/merger.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label>
+                                        <p>Downmix to Stereo</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Gain value of each channel when the channel format is stereo.
+                                            This will not change the channel format but only mix the surround channels
+                                            to
+                                            stereo.
+                                        </p>
+                                    </label>
+                                    <div class="version_flex width80">
+                                        <div class="monosource_knob_volumeparent">
+                                            <div class="monosource_knob_volumegraphicguide_small" data-priority="true">
+                                            </div>
+                                            <div id="upmixValue_graphic" class="monosource_knob_volumegraphic_small">
+                                            </div>
+                                            <input type="range" id="upmixValue" class="monosource_knob" min="0.5" max="1"
+                                                step="0.01" value="1">
+                                        </div>
+                                        <h6 id="upMixValueText" class="monospace_font">--</h6>
+                                    </div>
+                                </span>
+                                <span class="columnrow_init row">
+                                    <img src="images/digi-truesrs.svg" height="48px" class="logo-onprimary">
+                                </span>
+                            </div>
+                            <div class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">Recording</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/audio_file.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="SFXSTUDIO_RECORDER_WATERMARK">
+                                        <p>Audio Watermark</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Add Intro and Outro Watermark to recorded audio files.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="SFXSTUDIO_RECORDER_WATERMARK" class="monosource_switch">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/compressor.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="SFXSTUDIO_RECORDER_LIMITER">
+                                        <p>Enable Limiter</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Render the recording with limiter to avoid audio clipping.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="SFXSTUDIO_RECORDER_LIMITER" class="monosource_switch">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/surround_sound.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Channel Configuration</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Select channels to record into a PCM file.
+                                        </p>
+                                    </div>
+                                    <select id="SFXSTUDIO_RECORDER_CHANNEL" class="monosource_select">
+                                        <option value="1">Mono</option>
+                                        <option value="2" selected>Stereo</option>
+                                        <option value="3">3.0</option>
+                                        <option value="6">5.1 Surround</option>
+                                        <option value="8">7.1 Surround</option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/pcm.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>PCM Signed Little Endian</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Select bits per sample to PCM file.
+                                        </p>
+                                    </div>
+                                    <select id="SFXSTUDIO_RECORDER_PCMSIGN" class="monosource_select">
+                                        <option value="16">16-bit integer PCM</option>
+                                        <option value="24" selected>24-bit integer PCM</option>
+                                        <option value="32">32-bit float</option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/cut.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Time Limit</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Type the number of minute to limit the recording. Time: <strong id="recordlimit">--:--:--</strong>
+                                        </p>
+                                    </div>
+                                    <input type="number" min="10" max="180" step="1" id="SFXSTUDIO_RECORDER_MINUTELIMIT">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/limit.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <div>
+                                        <p>Minutes Split Chunk</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Type the number of minute to split chunk temporarily to disk. Time: <strong id="recordlimit2">--:--:--</strong>
+                                        </p>
+                                    </div>
+                                    <input type="number" min="1" max="15" step="1" id="SFXSTUDIO_RECORDER_MINUTESPLIT">
+                                </span>
+                            </div>
+                        </div>
+                        <div id="settings_pageC">
+                            <div id="video-filters" class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">Video Enhancement</p>
+                                <div class="cardview_outlined settings_categorizationcard">
+                                    <span class="image_container_preview_absolute">
+                                        <div class="image_container_preview_container">
+                                            <div class="image_container_osd_preview" id="imageAdjust1"></div>
+                                        </div>
+                                        <div class="image_container_preview_container">
+                                            <div class="image_container_caption_preview2" id="imageAdjust2"></div>
+                                        </div>
+                                    </span>
+                                </div>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/brightness_5.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <p>Brightness</p>
+                                    <hr class="spacer">
+                                    <code id="brightness_videotext">0</code>
+                                    <input type="range" min="50" max="150" step="5" id="brightness"
+                                        class="monosource_range range_dialogwidth">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/contrast.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <p>Contrast</p>
+                                    <code id="contrast_videotext">0</code>
+                                    <input type="range" min="50" max="150" step="5" id="contrast"
+                                        class="monosource_range range_dialogwidth">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/colorize.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <p>Saturation</p>
+                                    <code id="saturation_videotext">0</code>
+                                    
+                                    <input type="range" min="0" max="200" step="5" id="saturation"
+                                        class="monosource_range_sat range_dialogwidth">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/palette.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <p>Hue</p>
+                                    <code id="hue_videotext">0</code>
+                                    
+                                    <input type="range" min="0" max="360" step="5" id="hue"
+                                        class="monosource_range_hue range_dialogwidth">
+                                </span>
+                            </div>
+                            <div class="cardview_outlined margin16 settings_card last">
+                                <p class="text_shrink_pad">Captions and On-screen display</p>
+                                <div class="cardview_outlined settings_categorizationcard">
+                                    <span class="image_container_preview_absolute">
+                                        <div class="image_container_preview_container">
+                                            <div class="image_container_osd_preview">
+                                                <span id="osdStyle"
+                                                    style="display: inline-flex; transform-origin: bottom left; padding: 12px;">
+                                                    On-screen<br>Display
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="image_container_preview_container">
+                                            <div class="image_container_caption_preview2">
+                                                <span id="captionStyle"
+                                                    style="display: inline-flex; transform-origin: bottom center;">
+                                                    Captions will look<br>like this.
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </span>
+                                </div>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/font.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <p>Font</p>
+                                    
+                                    <button class="monosource_secbutton"
+                                        onclick="document.getElementById('fontFamily').value = `Roboto`; updateCaptionSettings();">Reset</button>
+                                    
+                                    <select class="monosource_select" id="fontFamily">
+                                        <option value="" disabled>App Embedded Fonts</option>
+                                        <option value="Roboto">
+                                            <p style="font-family: Roboto, sans-serif;">Roboto (Default)</p>
+                                        </option>
+                                        <option value="Roboto_Smooth">
+                                            <p style="font-family: Roboto, sans-serif;">Roboto (Smooth)</p>
+                                        </option>
+                                        <option value="oneui">
+                                            <p style="font-family: 'oneui', sans-serif;">One UI Sans</p>
+                                        </option>
+                                        <option value="Roboto Mono">
+                                            <p style="font-family: 'Roboto Mono', sans-serif;">Roboto Mono</p>
+                                        </option>
+                                        <option value="Source Sans Pro">
+                                            <p style="font-family: 'Source Sans Pro', sans-serif;">Source Sans Pro</p>
+                                        </option>
+                                        <option value="Inconsolata">
+                                            <p style="font-family: 'Inconsolata', sans-serif;">Inconsolata</p>
+                                        </option>
+                                        <option value="" disabled>
+                                            <hr>
+                                        </option>
+                                        <option value="" disabled>System Fonts</option>
+                                        <option value="Arial">
+                                            <p style="font-family: 'Arial', sans-serif;">Arial</p>
+                                        </option>
+                                        <option value="Microsoft Sans Serif">
+                                            <p style="font-family: 'Microsoft Sans Serif', sans-serif;">Microsoft Sans
+                                                Serif
+                                            </p>
+                                        </option>
+                                        <option value="Consolas">
+                                            <p style="font-family: 'Consolas', sans-serif;">Consolas</p>
+                                        </option>
+                                        <option value="Tahoma">
+                                            <p style="font-family: 'Tahoma', sans-serif;">Tahoma</p>
+                                        </option>
+                                        <option value="Times New Roman">
+                                            <p style="font-family: 'Times New Roman', sans-serif;">Times New Roman</p>
+                                        </option>
+                                        <option value="Trebuchet MS">
+                                            <p style="font-family: 'Trebuchet MS', sans-serif;">Trebuchet MS</p>
+                                        </option>
+                                        <option value="Segoe Print">
+                                            <p style="font-family: 'Segoe Print', sans-serif;">Segoe Print</p>
+                                        </option>
+                                        <option value="Segoe Script">
+                                            <p style="font-family: 'Segoe Script', sans-serif;">Segoe Script</p>
+                                        </option>
+                                        <option value="Segoe UI">
+                                            <p style="font-family: 'Segoe UI', sans-serif;">Segoe UI</p>
+                                        </option>
+                                        <option value="Segoe UI Variable Display">
+                                            <p style="font-family: 'Segoe UI Variable Display', sans-serif;">Segoe UI
+                                                Variable
+                                                Display</p>
+                                        </option>
+                                        <option value="Segoe UI Variable Text">
+                                            <p style="font-family: 'Segoe UI Variable Text', sans-serif;">Segoe UI
+                                                Variable
+                                                Text
+                                            </p>
+                                        </option>
+                                        <option value="" disabled>
+                                            <hr>
+                                        </option>
+                                        <option value="" disabled>Generic</option>
+                                        <option value="serif">
+                                            <p style="font-family: serif, sans-serif;">serif</p>
+                                        </option>
+                                        <option value="sans-serif">
+                                            <p style="font-family: sans-serif;">sans-serif</p>
+                                        </option>
+                                        <option value="monospace">
+                                            <p style="font-family: monospace, sans-serif;">monospace</p>
+                                        </option>
+                                        <option value="cursive">
+                                            <p style="font-family: cursive, sans-serif;">cursive</p>
+                                        </option>
+                                        <option value="fantasy">
+                                            <p style="font-family: fantasy, sans-serif;">fantasy</p>
+                                        </option>
+                                        <option value="system-ui">
+                                            <p style="font-family: system-ui, sans-serif;">system-ui</p>
+                                        </option>
+                                        <option value="fangsong">
+                                            <p style="font-family: fangsong, sans-serif;">fangsong</p>
+                                        </option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/bgcolor.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <p>Background Color</p>
+                                    
+                                    
+                                    <button class="monosource_secbutton"
+                                        onclick="document.getElementById('bgColor').value = `#000000`; updateCaptionSettings();">Reset</button>
+                                    
+                                    <input class="monosource_colorbutton" id="bgColor" type="color" value="#ffffff">
+                                </span>
+                                <span class="monosource_span">
+                                    <p>Caption Background Opacity</p>
+                                    
+                                    <code id="captionBGOpacity_text">0</code>
+                                    
+                                    <input id="captionBGOpacity" class="monosource_range range_dialogwidth" type="range" min="0"
+                                        max="1" step="0.05" value="1"
+                                        oninput="document.getElementById(`${this.id}_text`).textContent = this.value">
+                                </span>
+                                <span class="monosource_span">
+                                    <p>OSD Background Opacity</p>
+                                    
+                                    <code id="osdBGOpacity_text">0</code>
+                                    
+                                    <input id="osdBGOpacity" class="monosource_range range_dialogwidth" type="range" min="0"
+                                        max="1" step="0.05" value="1"
+                                        oninput="document.getElementById(`${this.id}_text`).textContent = this.value">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/textcolor.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <p>Text Color</p>
+                                    
+                                    
+                                    <button class="monosource_secbutton"
+                                        onclick="document.getElementById('textColor').value = `#ffffff`; updateCaptionSettings();">Reset</button>
+                                    
+                                    <input class="monosource_colorbutton" id="textColor" type="color" value="#ffffff">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/teststroke.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <p>Stroke Color</p>
+                                    
+                                    
+                                    <button class="monosource_secbutton"
+                                        onclick="document.getElementById('strokeColor').value = `#000000`; updateCaptionSettings();">Reset</button>
+                                    
+                                    <input class="monosource_colorbutton" id="strokeColor" type="color" value="#000000">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/textstyle.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <p>Character Edge Style</p>
+                                    
+                                    
+                                    <button class="monosource_secbutton"
+                                        onclick="document.getElementById('edgeStyle').value = `none`; updateCaptionSettings();">Reset</button>
+                                    
+                                    <select class="monosource_select" id="edgeStyle">
+                                        <option value="default">Default</option>
+                                        <option value="none">None</option>
+                                        <option value="dropshadow">Drop Shadow</option>
+                                        <option value="outline">Outline</option>
+                                    </select>
+                                </span>
+                                <button id="testOSD" class="monosource_secbutton">Test OSD Send</button>
+                            </div>
+                        </div>
+                        <div id="settings_pageF">
+                            <div class="cardview_outlined margin16 settings_card last">
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/developer_board.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="hwToggle">
+                                        <p>Hardware Acceleration</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Uses your GPU to run app smoothly. (Recommended)
+                                        </p>
+                                        <p class="mns-text-small" id="gpusupport_text">
+                                            This feature is not supported on computers without GPU.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    <input type="checkbox" id="hwToggle" class="monosource_switch">
+                                </span>
+                                
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/refresh.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <div>
+                                        <p>Factory Reset</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            This resets all setting in this application, along with all Local Storage saved values.
+                                        </p>
+                                    </div>
+                                    
+                                    
+                                    <button id="resetSettings">Reset</button>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/upload.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <div>
+                                        <p>Export Settings</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Export Sound Effects Studio Data file from this app to your other computer that has this app installed.
+                                        </p>
+                                    </div>
+                                    
+                                    
+                                    <button id="SFXSTUDIO_EXPORT_BUTTON">Export As...</button>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/download.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <div>
+                                        <p>Import Settings</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Import Sound Effects Studio Data file to this app from your other computer.
+                                        </p>
+                                    </div>
+                                    
+                                    
+                                    <button id="SFXSTUDIO_IMPORT_BUTTON">Select File...</button>
+                                </span>
+                            </div>
+                        </div>
+                        <div id="settings_pageG">
+                            <div class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">Appearance</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/palette_f.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="usePerformanceMode">
+                                        <p>Background Color</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Overlay Background Effect from Windows OS with background color.
+                                        </p>
+                                        <p class="mns-text-small" id="highcontrast_text">
+                                            This feature is not available in High Contrast mode.
+                                        </p>
+                                    </label>
+                                    <input type="checkbox" id="usePerformanceMode" class="monosource_switch">
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/water_drop.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="forceAcrylicToggle">
+                                        <p>Background Material</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Use Windows 11 Background Material for background effect.
+                                        </p>
+                                        <p class="mns-text-small" id="isWindows10_text">
+                                            This feature is not available on Windows 10.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    <select class="monosource_select" id="forceAcrylicToggle">
+                                        <option value="false" data-title="Default Windows 11 Background">Mica</option>
+                                        <option value="true" data-title="Alternate Windows 11 Background">Tabbed</option>
+                                        <option value="acrylic" data-title="Default Windows 10 Background">Acrylic</option>
+                                        <option value="solid" data-title="Solid Background">Solid</option>
+                                        <option value="transparent" data-title="Not ideal for most people">Transparent</option>
+                                    </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/palette.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    <label for="useAccentColor">
+                                        <p>Accent Color</p>
+                                        <p class="mns-text-opacity50 mns-text-small">Overrides all UI colors into your
+                                            choice.
+                                        </p>
+                                    </label>
+                                    <button id="resetAccentColor" class="monosource_secbutton">Reset</button>
+                                    <input class="monosource_colorbutton" id="accentColor" type="color" value="#dfff93">
+                                    <input type="checkbox" id="useAccentColor" class="monosource_switch">
+                                </span>
+                                <div class="columnrow_init columnNoGap">
+                                    <span class="monosource_span widthfill">
+                                        <div class="widthfill m3_primaryhigh margin8" style="--increment: 25%;"
+                                            data-contrast="false">
+                                            <span>Primary L25</span>
+                                        </div>
+                                        <div class="widthfill m3_secondaryhigh margin8" style="--increment: 25%;"
+                                            data-contrast="false">
+                                            <span>Secondary L25</span>
+                                        </div>
+                                        <div class="widthfill m3_tertiaryhigh margin8" style="--increment: 25%;"
+                                            data-contrast="false">
+                                            <span>Tertiary L25</span>
+                                        </div>
+                                    </span>
+                                    <span class="monosource_span widthfill">
+                                        <div class="widthfill m3_primaryhigh margin8" style="--increment: 50%;"
+                                            data-contrast="false">
+                                            <span>Primary L50</span>
+                                        </div>
+                                        <div class="widthfill m3_secondaryhigh margin8" style="--increment: 50%;"
+                                            data-contrast="false">
+                                            <span>Secondary L50</span>
+                                        </div>
+                                        <div class="widthfill m3_tertiaryhigh margin8" style="--increment: 50%;"
+                                            data-contrast="false">
+                                            <span>Tertiary L50</span>
+                                        </div>
+                                    </span>
+                                    <span class="monosource_span widthfill">
+                                        <div class="widthfill m3_primaryhigh margin8" style="--increment: 75%;"
+                                            data-contrast="false">
+                                            <span>Primary L75</span>
+                                        </div>
+                                        <div class="widthfill m3_secondaryhigh margin8" style="--increment: 75%;"
+                                            data-contrast="false">
+                                            <span>Secondary L75</span>
+                                        </div>
+                                        <div class="widthfill m3_tertiaryhigh margin8" style="--increment: 75%;"
+                                            data-contrast="false">
+                                            <span>Tertiary L75</span>
+                                        </div>
+                                    </span>
+                                    <span class="monosource_span widthfill">
+                                        <div class="widthfill m3_primary margin8">
+                                            <span>Primary 100</span>
+                                        </div>
+                                        <div class="widthfill m3_secondary margin8">
+                                            <span>Secondary 100</span>
+                                        </div>
+                                        <div class="widthfill m3_tertiary margin8">
+                                            <span>Tertiary 100</span>
+                                        </div>
+                                    </span>
+                                    <span class="monosource_span widthfill">
+                                        <div class="widthfill m3_primary margin8" style="--increment: 75%;"
+                                            data-contrast="false">
+                                            <span>Primary 75</span>
+                                        </div>
+                                        <div class="widthfill m3_secondary margin8" style="--increment: 75%;"
+                                            data-contrast="false">
+                                            <span>Secondary 75</span>
+                                        </div>
+                                        <div class="widthfill m3_tertiary margin8" style="--increment: 75%;"
+                                            data-contrast="false">
+                                            <span>Tertiary 75</span>
+                                        </div>
+                                    </span>
+                                    <span class="monosource_span widthfill">
+                                        <div class="widthfill m3_primary margin8" style="--increment: 50%;"
+                                            data-contrast="true">
+                                            <span>Primary 50</span>
+                                        </div>
+                                        <div class="widthfill m3_secondary margin8" style="--increment: 50%;"
+                                            data-contrast="true">
+                                            <span>Secondary 50</span>
+                                        </div>
+                                        <div class="widthfill m3_tertiary margin8" style="--increment: 50%;"
+                                            data-contrast="true">
+                                            <span>Tertiary 50</span>
+                                        </div>
+                                    </span>
+                                    <span class="monosource_span widthfill">
+                                        <div class="widthfill m3_primary margin8" style="--increment: 25%;"
+                                            data-contrast="true">
+                                            <span>Primary 25</span>
+                                        </div>
+                                        <div class="widthfill m3_secondary margin8" style="--increment: 25%;"
+                                            data-contrast="true">
+                                            <span>Secondary 25</span>
+                                        </div>
+                                        <div class="widthfill m3_tertiary margin8" style="--increment: 25%;"
+                                            data-contrast="true">
+                                            <span>Tertiary 25</span>
+                                        </div>
+                                    </span>
+                                </div>
+                                
+                                <span class="monosource_span" id="settings_reducemotion_toggle">
+                                    <img src="icons/monosource/motion_photos_on.svg" alt="Legend Icon" width="24px"
+                                        height="24px" class="logo-onprimary">
+                                    
+                                    <label for="reduce-motion-toggle">
+                                        <p>Reduce Motion</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Disables animation in UI elements that can trigger discomfort. Teleprompter
+                                            animations are not affected.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    
+                                    <input type="checkbox" id="reduce-motion-toggle" class="monosource_switch">
+                                </span>
+                                <span class="monosource_span" id="settings_highcontrast">
+                                    <img src="icons/monosource/invert_colors.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="contrast-toggle">
+                                        <p>High Contrast</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Border and lines will use text color for accessibility purposes.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    
+                                    <input type="checkbox" id="contrast-toggle" class="monosource_switch">
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/routine.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="channeltypeSwitchID">
+                                        <p>Theme</p>
+                                        <p class="mns-text-opacity50 mns-text-small">Select mode for your preference.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    
+                                    <select id="themeSelect" class="monosource_select">
+                                        <option value="system">System</option>
+                                        <option value="light">Light</option>
+                                        <option value="dark">Dark</option>
+                                    </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/bubble_chart.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="datatype_font_graphic">
+                                        <p>Graph <code>powered by Datatype Font</code></p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Choose what graph can render in the performance graph at the topbar.
+                                        </p>
+                                    </label>
+                                    
+                                    <select id="datatype_font_graphic" class="monosource_select">
+                                        <option value="l">Linear</option>
+                                        <option value="b">Bar</option>
+                                        <option value="p">Pie</option>
+                                    </select>
+                                </span>
+                                
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/aspect_ratio.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <div>
+                                        <p>Interface Scale</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Set scale on DPI-aware monitors.
+                                        </p>
+                                    </div>
+                                    
+                                    <code id="scaleSliderText">1.0</code>
+                                    
+                                    <input type="range" id="scaleSlider" class="monosource_range width100" min="0.8" max="1.5"
+                                        value="1" step="0.05">
+                                </span>
+                            </div>
+                            <div class="cardview_outlined margin16 settings_card">
+                                <p class="text_shrink_pad">Weather</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/coordinates.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <p>Coordinates</p>
+                                    
+                                    
+                                    <div>
+                                        <p class="m2design_textbox_shrink">Latitude</p>
+                                        <input id="latInput" type="number" min="0" maxlength="3" step="0.001"
+                                            class="monosource_textbox m2design width150 monospace_font">
+                                    </div>
+                                    
+                                    <div>
+                                        <p class="m2design_textbox_shrink">Longitude</p>
+                                        <input id="lonInput" type="number" maxlength="3" step="0.001"
+                                            class="monosource_textbox m2design width150 monospace_font">
+                                    </div>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/map.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <div>
+                                        <p>Map Coordinates</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Use this feature to get manual coordinates based on your location.
+                                        </p>
+                                    </div>
+                                    
+                                    
+                                    <button onclick="ipcRenderer.send('map')">
+                                        <span>Open</span>
+                                    </button>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/refresh.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <div>
+                                        <p>Refresh Dashboard Info</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Refresh manually to get latest earth information.
+                                        </p>
+                                    </div>
+                                    
+                                    
+                                    <button id="refreshWeather" class="columnrow_init row">
+                                        <svg class="mdl-spinnersmall" viewBox="0 0 50 50" id="refreshWeatherIcon">
+                                            <circle class="pathonprimary" cx="25" cy="25" r="20" fill="none" stroke-width="6" />
+                                        </svg>
+                                        <span>Refresh</span>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <div class="cardview_outlined margin16 settings_card last">
+                                <p class="text_shrink_pad">Formats</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/time.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="timeFormatSelect">
+                                        <p>Time</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Change the format of the time depending on your country format.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    <select id="timeFormatSelect" class="monosource_select">
+                                        <option value="12h">12-hour</option>
+                                        <option value="12h-noampm">12-hour (No AM/PM)</option>
+                                        <option value="12h-sec">12-hour with Seconds</option>
+                                        <option value="12h-sec-noampm">12-hour with Seconds (No AM/PM)</option>
+                                        <option value="24h">24-hour</option>
+                                        <option value="24h-sec">24-hour with Seconds</option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/date.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="dateFormatSelect">
+                                        <p>Date</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Change the format of the date depending on your country format.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    <select id="dateFormatSelect" class="monosource_select">
+                                        <option value="dd-mmm">13 Mar</option>
+                                        <option value="mmm-dd">Mar 13</option>
+                                        <option value="dd-mmmm">13 March</option>
+                                        <option value="mmmm-dd">March 13</option>
+                                    </select>
+                                </span>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/globe_location_pin.svg" alt="Legend Icon" width="24px"
+                                        height="24px" class="logo-onprimary">
+                                    
+                                    <label for="dayLanguageSelect">
+                                        <p>Day Type Language</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Choose what your language you have to spoke as a operator and broadcaster.
+                                        </p>
+                                    </label>
+                                    
+                                    
+                                    <select id="dayLanguageSelect" class="monosource_select">
+                                        <option value="eng">English</option>
+                                        <option value="tgl">Tagalog</option>
+                                        <option value="bcl">Bicol</option>
+                                        <option value="ceb">Cebuano</option>
+                                        <option value="id">Indonesian</option>
+                                    </select>
+                                </span>
+                            </div>
+
+                            <div class="cardview_outlined margin16 settings_card last">
+                                <p class="text_shrink_pad">Audio Meter</p>
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/colorize.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="metercolorSelect">
+                                        <p>Meter Color</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Change the color of the meter from low to high.
+                                        </p>
+                                    </label>
+
+                                    <select id="metercolorSelect" class="monosource_select">
+                                        <option value="default">Default</option>
+                                        <option value="vibrant">Vibrant</option>
+                                        <option value="fruitsalad">Fruit Salad</option>
+                                        <option value="vjdy">VJDY Official Colors</option>
+                                        <option value="sytrus">Citrus</option>
+                                        <option value="earth">Earth</option>
+                                        <option value="veela">Violet Vibes</option>
+                                        <option value="gta6">GTA VI</option>
+                                        <option value="specific">App Specific Color</option>
+                                        <option value="primary">App Primary Color</option>
+                                        <option value="secondary">App Secondary Color</option>
+                                        <option value="tertiary">App Tertiary Color</option>
+                                    </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/voltage.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="meterVoltageSelect">
+                                        <p>Voltage Reference</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Change the reference of the voltage while you're on events.
+                                        </p>
+                                    </label>
+
+                                    <select id="meterVoltageSelect" class="monosource_select">
+                                        <option value="0.7746" selected>Default</option>
+                                        <option value="2.6782">AC-Powered Stereo Speaker</option>
+                                        <option value="0.66955">AC-Powered Multichannel Speaker</option>
+                                        <option value="0.5">DC-Powered Portable Speaker</option>
+                                        <option value="5.3564">Event Speaker</option>
+                                        <option value="2.45">Radio Transmitter</option>
+                                    </select>
+                                </span>
+
+                                <span class="monosource_span">
+                                    <img src="icons/monosource/vumeter.svg" alt="Legend Icon" width="24px" height="24px"
+                                        class="logo-onprimary">
+                                    
+                                    <label for="meterModeSelect">
+                                        <p>Level Format</p>
+                                        <p class="mns-text-opacity50 mns-text-small">
+                                            Change the format of an audio level peak on every stereo or multichannel meters.
+                                        </p>
+                                    </label>
+
+                                    <select id="meterModeSelect" class="monosource_select">
+                                    </select>
+                                </span>
+                            </div>
+                        </div>
+                        <div id="settings_pageH" class="spacerlinevert">
+                            <div id="printelement">
+                                <span class="monosource_spanleft">
+                                    <div class="listIcon">
+                                        <img src="icons/monosource/media_output.svg" alt="Legend Icon" width="24px"
+                                            height="24px" class="logo-onprimary">
+                                    </div>
+                                    <hr class="spacerelement">
+                                    <div class="listInfo">
+                                        <p>Sources</p>
+                                        <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                            Active Samples: <span id="activeSamplesDecksInfo">0</span><br>
+                                            Active Media Decks: <span id="activeAudioDecksInfo">0/4</span>
+                                        </p>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/music.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSub">
+                                                <p>Audio A</p>
+                                                <div class="mns-text-opacity50 mns-text-medium monospace_font_sub"
+                                                    id="DeckAInfo">
+                                                    No active streams found.
+                                                </div>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/music.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubMid">
+                                                <p>Audio B</p>
+                                                <div class="mns-text-opacity50 mns-text-medium monospace_font_sub"
+                                                    id="DeckBInfo">
+                                                    No active streams found.
+                                                </div>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/music.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubMid">
+                                                <p>Audio C</p>
+                                                <div class="mns-text-opacity50 mns-text-medium monospace_font_sub"
+                                                    id="DeckCInfo">
+                                                    No active streams found.
+                                                </div>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/music.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubMid">
+                                                <p>Audio D</p>
+                                                <div class="mns-text-opacity50 mns-text-medium monospace_font_sub"
+                                                    id="DeckDInfo">
+                                                    No active streams found.
+                                                </div>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/movie.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubMid">
+                                                <p>Video A</p>
+                                                <div class="mns-text-opacity50 mns-text-medium monospace_font_sub"
+                                                    id="Deck1Info">
+                                                    No active streams found.
+                                                </div>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/movie.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubMid">
+                                                <p>Video B</p>
+                                                <div class="mns-text-opacity50 mns-text-medium monospace_font_sub"
+                                                    id="Deck2Info">
+                                                    No active streams found.
+                                                </div>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/ffmpeg.svg" id="FFmpeg_icon" alt="Legend Icon"
+                                                    width="24px" height="24px" class="logo-colorized">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubEnd">
+                                                <p>Decoder</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    Chromium Built-in FFmpeg Decoder
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <hr class="spacer">
+                                        <hr class="spacer">
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/mic.svg" alt="Legend Icon" width="24px" height="24px"
+                                                    class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSub">
+                                                <p>Input Return A</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    <strong class="monospace_font_sub">Device: </strong><br><span
+                                                        id="info_mic1">null</span><br>
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/mic.svg" alt="Legend Icon" width="24px" height="24px"
+                                                    class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubEnd">
+                                                <p>Input Return B</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    <strong class="monospace_font_sub">Device: </strong><br><span
+                                                        id="info_mic2">null</span><br>
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+                                    </div>
+                                    <hr class="spacer">
+                                </span>
+                                <span class="monosource_spanleft">
+                                    <div class="listIcon">
+                                        <img src="icons/monosource/webaudioapi_logo.svg" alt="Legend Icon" width="24px"
+                                            height="24px" class="logo-colorized">
+                                    </div>
+                                    <hr class="spacerelement">
+                                    <div class="listInfo">
+                                        <p>Renderer</p>
+                                        <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                            AudioContext WebAudio Renderer API
+                                        </p>
+                                    </div>
+                                    <hr class="spacer">
+                                </span>
+                                <span class="monosource_spanleft">
+                                    <div class="listIcon">
+                                        <img src="icons/monosource/effect_icon.svg" alt="Legend Icon" width="24px" height="24px"
+                                            class="logo-onprimary">
+                                    </div>
+                                    <hr class="spacerelement">
+                                    <div class="listInfo">
+                                        <p>DSP</p>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/preamp.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSub">
+                                                <p>Preamp</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    <strong class="monospace_font_sub">Value: </strong><span
+                                                        id="info_preamp">null</span>
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/compressor.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubMid">
+                                                <p>Compressor</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    <strong class="monospace_font_sub">Threshold: </strong><span
+                                                        id="info_compthreshold">null</span>,
+                                                    <strong class="monospace_font_sub">Ratio: </strong><span
+                                                        id="info_compratio">null</span>,
+                                                    <strong class="monospace_font_sub">Attack: </strong><span
+                                                        id="info_compattack">null</span>,
+                                                    <strong class="monospace_font_sub">Release: </strong><span
+                                                        id="info_comprel">null</span>,
+                                                    <strong class="monospace_font_sub">Knee: </strong><span
+                                                        id="info_compknee">null</span>
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/surround_sound.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubEnd">
+                                                <p>Surround</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    <strong class="monospace_font_sub">Left Stereo: </strong><span
+                                                        id="info_srs_frontleft">null</span>,
+                                                    <strong class="monospace_font_sub">Right Stereo: </strong><span
+                                                        id="info_srs_frontright">null</span> <br>
+                                                    <strong class="monospace_font_sub">Center: </strong><span
+                                                        id="info_srs_center">null</span>,
+                                                    <strong class="monospace_font_sub">Subwoofer: </strong><span
+                                                        id="info_srs_lfe">null</span> <br>
+                                                    <strong class="monospace_font_sub">Left Back Surround:
+                                                    </strong><span id="info_srs_rearl">null</span>,
+                                                    <strong class="monospace_font_sub">Right Back Surround:
+                                                    </strong><span id="info_srs_rearr">null</span> <br>
+                                                    <strong class="monospace_font_sub">Left Side Surround:
+                                                    </strong><span id="info_srs_sidel">null</span>,
+                                                    <strong class="monospace_font_sub">Right Side Surround:
+                                                    </strong><span id="info_srs_sider">null</span>
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <hr class="spacer">
+                                        <hr class="spacer">
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/pitchshift.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSub">
+                                                <p>Pitch Shift</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    <span id="info_pitch">null</span>
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+
+                                        <span class="monosource_spanleft">
+                                            <div class="listIcon">
+                                                <img src="icons/monosource/volume_knob.svg" alt="Legend Icon" width="24px"
+                                                    height="24px" class="logo-onprimary">
+                                            </div>
+                                            <hr class="spacerelement">
+                                            <div class="listInfoSubEnd">
+                                                <p>Master Volume</p>
+                                                <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                                    <span id="info_master">null</span>
+                                                </p>
+                                            </div>
+                                            <hr class="spacer">
+                                        </span>
+                                    </div>
+                                    <hr class="spacer">
+                                </span>
+                                <span class="monosource_spanleft">
+                                    <div class="listIcon">
+                                        <img src="icons/monosource/output_circle.svg" alt="Legend Icon" width="24px"
+                                            height="24px" class="logo-onprimary">
+                                    </div>
+                                    <hr class="spacerelement">
+                                    <div class="listInfo">
+                                        <p>Output</p>
+                                        <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                            <strong class="monospace_font_sub">Sample Rate: </strong><span
+                                                id="info_samplerate">--</span><br>
+                                            <strong class="monospace_font_sub">Base Latency: </strong><span
+                                                id="info_baselatency">--</span><br>
+                                            <strong class="monospace_font_sub">Output Latency: </strong><span
+                                                id="info_outputlatency">--</span><br>
+                                            <strong class="monospace_font_sub">Buffers Underrun: </strong><span
+                                                id="info_lostbuffer">--</span> blocks
+                                        </p>
+                                    </div>
+                                    <hr class="spacer">
+                                </span>
+                                <span class="monosource_spanleft">
+                                    <div class="listIcon">
+                                        <img src="icons/monosource/headphones.svg" alt="Legend Icon" width="24px" height="24px"
+                                            class="logo-onprimary">
+                                    </div>
+                                    <hr class="spacerelement">
+                                    <div class="listInfoEnd">
+                                        <p>Output Device</p>
+                                        <p class="mns-text-opacity50 mns-text-medium monospace_font_sub">
+                                            <span id="info_defaultoutput">--</span><br><br>
+                                            <strong class="monospace_font_sub">Preferred Audio Output: </strong><span
+                                                id="info_preferreddefaultoutput">--</span><br>
+                                            <strong class="monospace_font_sub">Channel Configuration: </strong><span
+                                                id="info_outputchannel">--</span>
+                                        </p>
+                                    </div>
+                                    <hr class="spacer">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </div>
+

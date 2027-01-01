@@ -1,7 +1,4 @@
 const message = document.getElementById("message");
-const settings = document.querySelector(`.ANDROMEDA_APP_CONTAINER[data-screen="ANDROMEDA_SETTINGS"]`);
-const workbench = document.querySelector(`.ANDROMEDA_APP_CONTAINER[data-screen="ANDROMEDA_WORKBENCH"]`);
-const closesettings = document.getElementById('closesettings');
 const resetdialog = document.getElementById('resetDialog');
 
 let targetID;
@@ -62,13 +59,6 @@ function isElectron() {
     typeof navigator.userAgent === 'string' &&
     navigator.userAgent.toLowerCase().includes('electron');
 }
-
-closesettings.addEventListener('click', () => {
-  settings.hidden = true;
-  workbench.hidden = false;
-  ipcRenderer.send('menuchecks', "SETTINGS", false);
-  dropdownClose();
-});
 
 function closeImportDialog(isImportGoing) {
   const dialogOnInit = document.getElementById('ImportDialog');

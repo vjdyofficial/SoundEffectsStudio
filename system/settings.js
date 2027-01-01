@@ -1,3 +1,8 @@
+const {
+  CAPTION_SETTING_FIELDS: SETTINGS_CAPTION_FIELDS,
+  VIDEO_SETTING_FIELDS: SETTINGS_VIDEO_FIELDS,
+} = require("./system/settings-storage.js");
+
 function mixHexColors(color1, color2, ratio = 0.5) {
   const hexToRgb = (hex) => {
     hex = hex.replace(/^#/, "");
@@ -142,40 +147,25 @@ function loadSettings() {
   const accentColor = localStorage.getItem("accentColor") || "#ff0000";
   const timestretch = localStorage.getItem("timestretch") === "true";
 
-  document.getElementById("useAccentColor").checked = useAccentColor;
-  document.getElementById("usePerformanceMode").checked = usePerformanceMode;
-  document.getElementById("timestretch").checked = timestretch;
-  document.getElementById("accentColor").value = accentColor;
-
   preservesPitch(timestretch);
 
   if (useAccentColor) applyAccentColor(accentColor);
-  if (usePerformanceMode) {
-    document
-      .getElementById("topbar_backdrop")
-      .classList.add("topbar_onPerformance");
-    document.body.classList.remove("transparent");
-  } else {
-    document
-      .getElementById("topbar_backdrop")
-      .classList.remove("topbar_onPerformance");
-    document.body.classList.add("transparent");
-  }
-
+  applyPerformanceMode(usePerformanceMode);
   ipcRenderer.send("colorsavestate");
 }
 
-function saveSettings() {
-  const useAccentColor = document.getElementById("useAccentColor").checked;
-  const usePerformanceMode =
-    document.getElementById("usePerformanceMode").checked;
-  const accentColor = document.getElementById("accentColor").value;
-  const timestretch = document.getElementById("timestretch").checked;
+function applyPerformanceMode(enabled) {
+  const backdrop = document.getElementById("topbar_backdrop");
+  backdrop?.classList.toggle("topbar_onPerformance", enabled);
+  document.body.classList.toggle("transparent", !enabled);
+}
 
-  localStorage.setItem("useAccentColor", useAccentColor);
-  localStorage.setItem("usePerformanceMode", usePerformanceMode);
-  localStorage.setItem("accentColor", accentColor);
-  localStorage.setItem("timestretch", timestretch);
+function saveSettings() {
+  const useAccentColor = localStorage.getItem("useAccentColor") === "true";
+  const usePerformanceMode =
+    localStorage.getItem("usePerformanceMode") === "true";
+  const accentColor = localStorage.getItem("accentColor") || "#ff0000";
+  const timestretch = localStorage.getItem("timestretch") === "true";
 
   preservesPitch(timestretch);
 
@@ -185,18 +175,7 @@ function saveSettings() {
     removeStyle();
   }
 
-  if (usePerformanceMode) {
-    document
-      .getElementById("topbar_backdrop")
-      .classList.add("topbar_onPerformance");
-    document.body.classList.remove("transparent");
-  } else {
-    document
-      .getElementById("topbar_backdrop")
-      .classList.remove("topbar_onPerformance");
-    document.body.classList.add("transparent");
-  }
-
+  applyPerformanceMode(usePerformanceMode);
   ipcRenderer.send("colorsavestate");
 }
 
@@ -225,15 +204,6 @@ let listenDarkColor = getColor("listenDark", "#94eaef");
 
 document.addEventListener("DOMContentLoaded", loadSettings);
 
-document
-  .getElementById("useAccentColor")
-  .addEventListener("change", saveSettings);
-document
-  .getElementById("usePerformanceMode")
-  .addEventListener("change", saveSettings);
-document.getElementById("timestretch").addEventListener("change", saveSettings);
-document.getElementById("accentColor").addEventListener("input", saveSettings);
-
 // Load saved color or fallback
 function getColor(key, fallback) {
   return localStorage.getItem(key) || fallback;
@@ -242,17 +212,8 @@ function getColor(key, fallback) {
 // Save color
 function saveColor(key, value) {
   localStorage.setItem(key, value);
-
-  micLightColor = getColor("micLight", "#ff4343");
-  micDarkColor = getColor("micDark", "#ef6950");
-  samplerLightColor = getColor("samplerLight", "#ffb900");
-  samplerDarkColor = getColor("samplerDark", "#d7b760");
-  listenLightColor = getColor("listenLight", "#00b294");
-  listenDarkColor = getColor("listenDark", "#94eaef");
-
-  if (typeof window.UPDATECOLORS === "function") {
-    window.UPDATECOLORS();
-  }
+  updateColor();
+  window.UPDATECOLORS?.();
 }
 
 // Check if dark mode
@@ -260,63 +221,30 @@ function isDark() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-// Hook up color pickers
-function setupPickers() {
-  const micLight = document.getElementById("micLight");
-  const micDark = document.getElementById("micDark");
-  const samplerLight = document.getElementById("samplerLight");
-  const samplerDark = document.getElementById("samplerDark");
-  const listenLight = document.getElementById("listenLight");
-  const listenDark = document.getElementById("listenDark");
-  micLight.value = getColor("micLight", "#ff4343");
-  micDark.value = getColor("micDark", "#ef6950");
-  samplerLight.value = getColor("samplerLight", "#ffb900");
-  samplerDark.value = getColor("samplerDark", "#d7b760");
-  listenLight.value = getColor("listenLight", "#00b294");
-  listenDark.value = getColor("listenDark", "#94eaef");
-
-  micLight.oninput = () => saveColor("micLight", micLight.value);
-  micDark.oninput = () => saveColor("micDark", micDark.value);
-  samplerLight.oninput = () => saveColor("samplerLight", samplerLight.value);
-  samplerDark.oninput = () => saveColor("samplerDark", samplerDark.value);
-  listenLight.oninput = () => saveColor("listenLight", listenLight.value);
-  listenDark.oninput = () => saveColor("listenDark", listenDark.value);
-}
-
-setupPickers();
-
 function resetColor() {
-  const micLight = document.getElementById("micLight");
-  const micDark = document.getElementById("micDark");
-  const samplerLight = document.getElementById("samplerLight");
-  const samplerDark = document.getElementById("samplerDark");
-  const listenLight = document.getElementById("listenLight");
-  const listenDark = document.getElementById("listenDark");
-  micLight.value = "#ff4343";
-  micDark.value = "#ef6950";
-  samplerLight.value = "#ffb900";
-  samplerDark.value = "#d7b760";
-  listenLight.value = "#00b294";
-  listenDark.value = "#94eaef";
-
-  saveColor("micLight", micLight.value);
-  saveColor("micDark", micDark.value);
-  saveColor("samplerLight", samplerLight.value);
-  saveColor("samplerDark", samplerDark.value);
-  saveColor("listenLight", listenLight.value);
-  saveColor("listenDark", listenDark.value);
-
-  setupPickers();
+  const defaults = {
+    micLight: "#ff4343",
+    micDark: "#ef6950",
+    samplerLight: "#ffb900",
+    samplerDark: "#d7b760",
+    listenLight: "#00b294",
+    listenDark: "#94eaef",
+  };
+  for (const [key, value] of Object.entries(defaults)) {
+    localStorage.setItem(key, value);
+    window.SFXSTUDIO_SETTINGS_UPDATE?.(key, { value });
+  }
+  updateColor();
+  window.UPDATECOLORS?.();
 }
 
 function resetAccentColor() {
-  document.getElementById("accentColor").value = "#ff0000";
-  document.getElementById("useAccentColor").checked = false;
+  localStorage.setItem("accentColor", "#ff0000");
+  localStorage.setItem("useAccentColor", "false");
+  window.SFXSTUDIO_SETTINGS_UPDATE?.("accentColor", { value: "#ff0000" });
+  window.SFXSTUDIO_SETTINGS_UPDATE?.("useAccentColor", { checked: false });
   saveSettings();
 }
-
-const resetAccentColorBtn = document.getElementById("resetAccentColor");
-resetAccentColorBtn.addEventListener("click", () => resetAccentColor());
 
 function updateColor() {
   micLightColor = getColor("micLight", "#ff4343");
@@ -346,6 +274,28 @@ function setRangeById(bool, id) {
 
 updateColor();
 
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (
+    ["useAccentColor", "usePerformanceMode", "accentColor", "timestretch"].includes(
+      detail.id,
+    )
+  ) {
+    saveSettings();
+  } else if (
+    ["micLight", "micDark", "samplerLight", "samplerDark", "listenLight", "listenDark"].includes(
+      detail.id,
+    )
+  ) {
+    saveColor(detail.id, detail.value);
+  }
+});
+
+window.addEventListener("settings-action", ({ detail }) => {
+  if (detail.action === "resetColor") resetColor();
+  else if (detail.action === "resetColorScopes") resetColorScopes();
+  else if (detail.id === "resetAccentColor") resetAccentColor();
+});
+
 ipcRenderer.on("force-acrylic-updated", () => {
   alert(
     "Please restart app to take effect.",
@@ -356,56 +306,19 @@ ipcRenderer.on("force-acrylic-updated", () => {
   );
 });
 
-document
-  .getElementById("forceAcrylicToggle")
-  .addEventListener("change", (event) => {
-    const material = event.target.value;
-    localStorage.setItem("forceAcrylic", material);
-    ipcRenderer.send("set-force-acrylic", material);
-  });
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (detail.id === "forceAcrylicToggle") {
+    ipcRenderer.send("set-force-acrylic", detail.value);
+  }
+});
 
 ipcRenderer.on("acrylictoggle", (_event, material) => {
-  const control = document.getElementById("forceAcrylicToggle");
-  control.value = String(material);
+  window.SFXSTUDIO_SETTINGS_UPDATE?.("forceAcrylicToggle", {
+    value: String(material),
+  });
 });
 
-window.timeSelect = document.getElementById("timeFormatSelect");
-
-// 1️⃣ Load saved format from localStorage on startup
-let selectedTimeFormat = localStorage.getItem("timeFormat") || "24h";
-timeSelect.value = selectedTimeFormat;
-
-// 2️⃣ Update variable and save to localStorage on change
-timeSelect.addEventListener("change", () => {
-  selectedTimeFormat = timeSelect.value;
-  localStorage.setItem("timeFormat", selectedTimeFormat);
-});
-
-window.dateSelect = document.getElementById("dateFormatSelect");
-
-// 1️⃣ Load saved format from localStorage on startup
-let selectedDateFormat = localStorage.getItem("dateFormat") || "dd-mmm";
-dateSelect.value = selectedDateFormat;
-
-// 2️⃣ Update variable and save to localStorage on change
-dateSelect.addEventListener("change", () => {
-  selectedDateFormat = dateSelect.value;
-  localStorage.setItem("dateFormat", selectedDateFormat);
-});
-
-window.dayLanguageSelect = document.getElementById("dayLanguageSelect");
-
-// 1️⃣ Load saved format from localStorage on startup
-let selecteddayLanguage = localStorage.getItem("dayLanguage") || "eng";
-dayLanguageSelect.value = selecteddayLanguage;
-
-// 2️⃣ Update variable and save to localStorage on change
-dayLanguageSelect.addEventListener("change", () => {
-  selecteddayLanguage = dayLanguageSelect.value;
-  localStorage.setItem("dayLanguage", selecteddayLanguage);
-});
-
-const defaultVideoSettings = {
+const SETTINGS_DEFAULT_VIDEO_SETTINGS = {
   brightness: 100, // %
   contrast: 100, // %
   saturation: 100, // %
@@ -416,7 +329,7 @@ const defaultVideoSettings = {
 function loadVideoSettings() {
   return (
     JSON.parse(localStorage.getItem("videoAdjustmentSettings")) ||
-    defaultVideoSettings
+    SETTINGS_DEFAULT_VIDEO_SETTINGS
   );
 }
 
@@ -443,95 +356,39 @@ function sendVideoSettingsToMain(adjustmentsettings) {
 
 let adjustmentsettings = loadVideoSettings();
 
-// Initialize sliders
-for (let key in adjustmentsettings) {
-  const slider = document.getElementById(key);
-  const sliderText = document.getElementById(`${key}_videotext`);
-  if (slider) {
-    slider.value = adjustmentsettings[key];
-    sliderText.textContent = adjustmentsettings[key];
-  }
-}
-
-// Apply initially
-applyVideoSettings(
-  document.getElementById("media1"),
-  adjustmentsettings,
-);
-applyVideoSettings(
-  document.getElementById("media2"),
-  adjustmentsettings,
-);
-applyVideoSettings(document.getElementById("imageAdjust1"), adjustmentsettings);
-applyVideoSettings(document.getElementById("imageAdjust2"), adjustmentsettings);
+applyVideoSettings(document.getElementById("media1"), adjustmentsettings);
+applyVideoSettings(document.getElementById("media2"), adjustmentsettings);
 sendVideoSettingsToMain(adjustmentsettings);
 
-// Update on slider change
-document.getElementById("video-filters").addEventListener("input", (e) => {
-  const name = e.target.id;
-  const value = e.target.value;
-  if (adjustmentsettings[name] !== undefined) {
-    adjustmentsettings[name] = value;
-    applyVideoSettings(
-      document.getElementById("media1"),
-      adjustmentsettings,
-    );
-    applyVideoSettings(
-      document.getElementById("media2"),
-      adjustmentsettings,
-    );
-    applyVideoSettings(
-      document.getElementById("imageAdjust1"),
-      adjustmentsettings,
-    );
-    applyVideoSettings(
-      document.getElementById("imageAdjust2"),
-      adjustmentsettings,
-    );
+const savedReduceMotion = localStorage.getItem("reduceMotion");
+const savedHighContrast = localStorage.getItem("HighContrast");
+document.body.dataset.reduce = savedReduceMotion === "true" ? "true" : "false";
+document.body.dataset.contrast = savedHighContrast === "true" ? "true" : "false";
+
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (detail.id === "reduce-motion-toggle") {
+    document.body.dataset.reduce =
+      detail.checked === true ? "true" : "false";
+  } else if (detail.id === "contrast-toggle") {
+    document.body.dataset.contrast =
+      detail.checked === true ? "true" : "false";
+  } else if (detail.id === "hwToggle") {
+    ipcRenderer.send("set-hw-acceleration", detail.checked === true);
+  } else if (detail.id === "themeSelect") {
+    updateTheme(detail.value);
+  } else if (detail.id === "metercolorSelect") {
+    document.body.dataset.metertheme = detail.value;
+  } else if (detail.id === "imageRenderingSelect") {
+    selectOption(detail.value);
+  }
+
+  if (Object.hasOwn(SETTINGS_VIDEO_FIELDS, detail.id)) {
+    adjustmentsettings[detail.id] = Number(detail.value);
+    applyVideoSettings(document.getElementById("media1"), adjustmentsettings);
+    applyVideoSettings(document.getElementById("media2"), adjustmentsettings);
     saveVideoSettings(adjustmentsettings);
     sendVideoSettingsToMain(adjustmentsettings);
   }
-
-  const sliderText = document.getElementById(`${name}_videotext`);
-  if (sliderText) {
-    sliderText.textContent = value;
-  }
-});
-
-const checkboxReduce = document.getElementById("reduce-motion-toggle");
-const savedReduceMotion = localStorage.getItem("reduceMotion");
-checkboxReduce.checked = savedReduceMotion === "true";
-
-// 2. Notify main on load (important!)
-document.body.dataset.reduce = savedReduceMotion;
-
-// 3. Listen for user toggle
-checkboxReduce.addEventListener("change", () => {
-  const enabled = checkboxReduce.checked;
-  document.body.dataset.reduce = enabled;
-  // save locally
-  localStorage.setItem("reduceMotion", enabled);
-});
-
-const checkboxHighContrast = document.getElementById("contrast-toggle");
-const savedHighContrast = localStorage.getItem("HighContrast");
-checkboxHighContrast.checked = savedHighContrast === "true";
-
-// 2. Notify main on load (important!)
-document.body.dataset.contrast = savedHighContrast;
-
-// 3. Listen for user toggle
-checkboxHighContrast.addEventListener("change", () => {
-  const enabled = checkboxHighContrast.checked;
-  document.body.dataset.contrast = enabled;
-  // save locally
-  localStorage.setItem("HighContrast", enabled);
-});
-
-const toggle = document.getElementById("hwToggle");
-
-toggle.addEventListener("change", () => {
-  ipcRenderer.send("set-hw-acceleration", toggle.checked);
 });
 
 ipcRenderer.on("hw-acceleration-updated", (_, enabled) => {
@@ -553,7 +410,7 @@ ipcRenderer.on("hw-acceleration-updated", (_, enabled) => {
 });
 
 ipcRenderer.on("hwtoggle", (event, bool) => {
-  toggle.checked = bool;
+  window.SFXSTUDIO_SETTINGS_UPDATE?.("hwToggle", { checked: bool });
 });
 
 // Save settings
@@ -569,12 +426,21 @@ function saveCaptionSettings(data) {
 }
 
 function applyCaptionSettings(data) {
-  // Remove old style if any
-  const getCaption = document.getElementById("captionStyle");
+  let getCaption = document.getElementById("captionStyle");
+  if (!getCaption) {
+    getCaption = document.createElement("style");
+    getCaption.id = "captionStyle";
+    document.head.appendChild(getCaption);
+  }
   const captionBGOpacity = data.captionBGOpacity;
   const hexAlpha = decimalToHexAlpha(captionBGOpacity); // "80"
 
-  const getOSD = document.getElementById("osdStyle");
+  let getOSD = document.getElementById("osdStyle");
+  if (!getOSD) {
+    getOSD = document.createElement("style");
+    getOSD.id = "osdStyle";
+    document.head.appendChild(getOSD);
+  }
   const osdBGOpacity = data.osdBGOpacity;
   const hexAlpha2 = decimalToHexAlpha(osdBGOpacity); // "80"
 
@@ -606,19 +472,28 @@ function applyCaptionSettings(data) {
                 `
           : "none";
 
-  getCaption.style.cssText = `
+  const captionPreviewStyle = `
         color: ${data.textColor};
         background: ${data.backgroundColor}${hexAlpha};
         font-family: ${data.fontFamily}, sans-serif;
         text-shadow: ${textShadow};
     `;
 
-  getOSD.style.cssText = `
+  const osdPreviewStyle = `
         color: ${data.textColor};
         background: ${data.backgroundColor}${hexAlpha2};
         font-family: ${data.fontFamily}, sans-serif;
         text-shadow: ${textShadow};
     `;
+
+  getCaption.style.cssText = captionPreviewStyle;
+  getOSD.style.cssText = osdPreviewStyle;
+  window.SFXSTUDIO_SETTINGS_UPDATE?.("captionStyle", {
+    previewStyle: captionPreviewStyle,
+  });
+  window.SFXSTUDIO_SETTINGS_UPDATE?.("osdStyle", {
+    previewStyle: osdPreviewStyle,
+  });
 }
 
 // Load settings
@@ -652,58 +527,46 @@ function testOSD() {
   ipcRenderer.send("show-text", text);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  sendcaptionsdata();
-  document.getElementById("fontFamily").value = settingsdata.fontFamily || "";
-  document.getElementById("textColor").value =
-    settingsdata.textColor || "#ffffff";
-  document.getElementById("bgColor").value =
-    settingsdata.backgroundColor || "#000000";
-  document.getElementById("edgeStyle").value = settingsdata.edgeStyle || "none";
-  document.getElementById("captionBGOpacity").value =
-    settingsdata.captionBGOpacity || "0";
-  document.getElementById("osdBGOpacity").value =
-    settingsdata.osdBGOpacity || "0";
-  document.getElementById("strokeColor").value =
-    settingsdata.strokeColor || "#000000";
-});
+document.addEventListener("DOMContentLoaded", sendcaptionsdata);
 
-// shared save function
-function updateCaptionSettings() {
-  const data = {
-    fontFamily: document.getElementById("fontFamily").value,
-    textColor: document.getElementById("textColor").value,
-    backgroundColor: document.getElementById("bgColor").value,
-    edgeStyle: document.getElementById("edgeStyle").value,
-    captionBGOpacity: document.getElementById("captionBGOpacity").value,
-    osdBGOpacity: document.getElementById("osdBGOpacity").value,
-    strokeColor: document.getElementById("strokeColor").value,
-  };
+function updateCaptionSetting(field, value) {
+  settingsdata[field] = value;
+  saveCaptionSettings(settingsdata);
+  applyCaptionSettings(settingsdata);
+  ipcRenderer.send("caption-settings-updated", settingsdata);
 
-  saveCaptionSettings(data); // localStorage save
-  applyCaptionSettings(data);
-  ipcRenderer.send("caption-settings-updated", data); // send to other windows
+  const controlId = Object.keys(SETTINGS_CAPTION_FIELDS).find(
+    (id) => SETTINGS_CAPTION_FIELDS[id] === field,
+  );
+  if (controlId) {
+    window.SFXSTUDIO_SETTINGS_UPDATE?.(controlId, { value });
+  }
 }
 
-document.getElementById("testOSD").onclick = () => testOSD();
-
-// for text/color inputs
-[
-  "textColor",
-  "bgColor",
-  "strokeColor",
-  "captionBGOpacity",
-  "osdBGOpacity",
-].forEach((id) => {
-  document.getElementById(id).addEventListener("input", updateCaptionSettings);
+window.addEventListener("settings-control-change", ({ detail }) => {
+  const field = SETTINGS_CAPTION_FIELDS[detail.id];
+  if (field) updateCaptionSetting(field, detail.value);
 });
 
-// for dropdowns / selects
-["fontFamily", "edgeStyle"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", updateCaptionSettings);
+window.addEventListener("settings-action", async ({ detail }) => {
+  if (detail.id === "testOSD") {
+    testOSD();
+    return;
+  }
+
+  const resetFields = {
+    resetCaptionFont: ["fontFamily", "Roboto"],
+    resetCaptionBackground: ["bgColor", "#000000"],
+    resetCaptionText: ["textColor", "#ffffff"],
+    resetCaptionStroke: ["strokeColor", "#000000"],
+    resetCaptionEdge: ["edgeStyle", "none"],
+  };
+  if (resetFields[detail.action]) {
+    const [controlId, value] = resetFields[detail.action];
+    updateCaptionSetting(SETTINGS_CAPTION_FIELDS[controlId], value);
+  }
 });
 
-const themeSelect = document.getElementById("themeSelect");
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 function updateTheme(mode) {
@@ -721,7 +584,6 @@ function updateTheme(mode) {
 }
 
 const savedTheme = localStorage.getItem("themeMode") || "system";
-themeSelect.value = savedTheme;
 updateTheme(savedTheme);
 
 // System theme listener
@@ -731,63 +593,43 @@ prefersDark.addEventListener("change", () => {
   }
 });
 
-themeSelect.addEventListener("change", () => {
-  updateTheme(themeSelect.value);
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (detail.id === "themeSelect") updateTheme(detail.value);
 });
 
-window.SCOPECOLOR = [];
-window.SCOPECOLOR[0] = "#dfff93";
-window.SCOPECOLOR[1] = "#fc007e";
-
+window.SCOPECOLOR = [
+  localStorage.getItem("SCOPE_COLOR0") || "#dfff93",
+  localStorage.getItem("SCOPE_COLOR1") || "#fc007e",
+];
 window.SCOPECOLOR["def0"] = "#dfff93";
 window.SCOPECOLOR["def1"] = "#fc007e";
 
-const SFXSTUDIO_SCOPE_COLOR0 = document.getElementById(
-  "SFXSTUDIO_SCOPE_COLOR0",
-);
-const SFXSTUDIO_SCOPE_COLOR1 = document.getElementById(
-  "SFXSTUDIO_SCOPE_COLOR1",
-);
-
-SFXSTUDIO_SCOPE_COLOR0.addEventListener("change", (e) => {
-  window.SCOPECOLOR[0] = e.target.value;
-  if (typeof window.UPDATECOLORS === "function") {
-    window.UPDATECOLORS();
-  }
-  localStorage.setItem("SCOPE_COLOR0", e.target.value);
-});
-
-SFXSTUDIO_SCOPE_COLOR1.addEventListener("change", (e) => {
-  window.SCOPECOLOR[1] = e.target.value;
-  if (typeof window.UPDATECOLORS === "function") {
-    window.UPDATECOLORS();
-  }
-  localStorage.setItem("SCOPE_COLOR1", e.target.value);
-});
-
 function resetColorScopes() {
-  SFXSTUDIO_SCOPE_COLOR0.value = window.SCOPECOLOR["def0"];
-  SFXSTUDIO_SCOPE_COLOR1.value = window.SCOPECOLOR["def1"];
-  SFXSTUDIO_SCOPE_COLOR0.dispatchEvent(new Event("change"));
-  SFXSTUDIO_SCOPE_COLOR1.dispatchEvent(new Event("change"));
+  for (const [id, key, value] of [
+    ["SFXSTUDIO_SCOPE_COLOR0", "SCOPE_COLOR0", window.SCOPECOLOR.def0],
+    ["SFXSTUDIO_SCOPE_COLOR1", "SCOPE_COLOR1", window.SCOPECOLOR.def1],
+  ]) {
+    localStorage.setItem(key, value);
+    window.SFXSTUDIO_SETTINGS_UPDATE?.(id, { value });
+    window.SCOPECOLOR[id.endsWith("0") ? 0 : 1] = value;
+  }
+  window.UPDATECOLORS?.();
 }
 
-SFXSTUDIO_SCOPE_COLOR0.value =
-  localStorage.getItem("SCOPE_COLOR0") || window.SCOPECOLOR["def0"];
-SFXSTUDIO_SCOPE_COLOR1.value =
-  localStorage.getItem("SCOPE_COLOR1") || window.SCOPECOLOR["def1"];
-SFXSTUDIO_SCOPE_COLOR0.dispatchEvent(new Event("change"));
-SFXSTUDIO_SCOPE_COLOR1.dispatchEvent(new Event("change"));
-
-const metercolorSelect = document.getElementById("metercolorSelect");
-metercolorSelect.addEventListener("change", (e) => {
-  const v = String(e.target.value);
-  localStorage.setItem("METER_COLOR", v);
-  document.body.dataset.metertheme = v;
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (detail.id === "SFXSTUDIO_SCOPE_COLOR0") {
+    window.SCOPECOLOR[0] = detail.value;
+    window.UPDATECOLORS?.();
+  } else if (detail.id === "SFXSTUDIO_SCOPE_COLOR1") {
+    window.SCOPECOLOR[1] = detail.value;
+    window.UPDATECOLORS?.();
+  } else if (detail.id === "metercolorSelect") {
+    document.body.dataset.metertheme = detail.value;
+  }
 });
 
-metercolorSelect.value = localStorage.getItem("METER_COLOR") || "default";
-metercolorSelect.dispatchEvent(new Event("change"));
+document.body.dataset.metertheme =
+  localStorage.getItem("METER_COLOR") || "default";
 
 const IMAGE_RENDERING_KEY = "vjdyfm_imageRendering";
 const IMAGE_RENDERING_CHANNEL = "image-rendering-change";
@@ -842,12 +684,8 @@ window.IMAGE_RENDERING_OPTIONS = IMAGE_RENDERING_OPTIONS;
 window.selectImageRendering = selectOption;
 window.getImageRendering = getImageRendering;
 
-const select = document.getElementById("imageRenderingSelect");
-
-select.value = getImageRendering();
-
-select.addEventListener("change", () => {
-  selectOption(select.value);
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (detail.id === "imageRenderingSelect") selectOption(detail.value);
 });
 
 const fontNameInput = document.getElementById("TELEPROMPT_FONTNAME");

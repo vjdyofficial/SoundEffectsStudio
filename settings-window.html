@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    <link rel="icon" href="icon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles_app.css">
+    <link rel="stylesheet" href="styles-light.css">
+    <link rel="stylesheet" href="dseg.css">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="scroll-text.css">
+    <link rel="stylesheet" href="animation.css">
+    <style>
+        html,
+        body,
+        #settingsRoot {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #settingsRoot {
+            --topapp: 0px;
+            --bottomapp: 0px;
+        }
+
+        #settingsRoot > .ANDROMEDA_APP_CONTAINER {
+            position: relative;
+            top: 0;
+            height: 100%;
+        }
+    </style>
+</head>
+<body id="context" class="transparent">
+    <div class="ANDROMEDA_APP_CONTAINER_WRAPPER" id="settingsRoot"></div>
+    <script src="settings-window.js"></script>
+    <script src="styles_monosourcerange.js" defer></script>
+</body>
+</html>

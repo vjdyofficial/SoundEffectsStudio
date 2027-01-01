@@ -1,38 +1,19 @@
-const latInput = document.getElementById("latInput");
-const lonInput = document.getElementById("lonInput");
-
 // LocalStorage keys with prefix
 const WEATHER_STORAGE_KEY = "andromeda_weather_lastget_data";
 const WEATHER_STORAGE_TIME = "andromeda_weather_lastget_time";
 
-// Load settings from localStorage
-function loadWeatherSettings() {
-  const savedRaw = localStorage.getItem("weatherSettings");
-  if (!savedRaw) return;
-
+function getWeatherSettings() {
   try {
-    const saved = JSON.parse(savedRaw);
-    latInput.value = saved.latitude ?? "";
-    lonInput.value = saved.longitude ?? "";
+    return JSON.parse(localStorage.getItem("weatherSettings") || "{}");
   } catch (err) {
     console.warn("Failed to parse saved weather settings:", err);
+    return {};
   }
 }
 
-// Save settings
-function saveWeatherSettings() {
-  const settings = {
-    latitude: parseFloat(latInput.value) || 0,
-    longitude: parseFloat(lonInput.value) || 0,
-  };
-  localStorage.setItem("weatherSettings", JSON.stringify(settings));
+function updateSettingsControl(id, state) {
+  window.SFXSTUDIO_SETTINGS_UPDATE?.(id, state);
 }
-
-latInput.addEventListener("input", saveWeatherSettings);
-lonInput.addEventListener("input", saveWeatherSettings);
-
-// Initialize immediately if script is at end of body
-loadWeatherSettings();
 
 let folder = "icons/monosource/weather/";
 
@@ -263,54 +244,38 @@ function getCompassDirection(degrees) {
   return directions[Math.round(normalizedDegrees / 45) % directions.length];
 }
 
-const refreshButton = document.getElementById("refreshWeather");
-const refreshIcon = document.getElementById("refreshWeatherIcon");
-
 function updateWeatherUI(weather) {
   if (!weather) return;
   console.log(`[Weather - Get]`, weather);
 
-  const cityElement = document.getElementById("weathercityText");
-  const degreeElement = document.getElementById("weatherdegreeText");
-  const humidityElement = document.getElementById("weatherHumidityText");
-  const iconElement = document.getElementById("weatherIcon");
   const symbol = weather.weathercode || "unknown";
   const description = getWeatherDesc(symbol);
-
-  cityElement.textContent = String(weather.city || "--") + " - " + String(description);
-  cityElement.title = cityElement.textContent;
-
-  degreeElement.textContent =
-    weather.temperature != null ? `${weather.temperature}°C` : "N/A";
-
-  humidityElement.textContent =
-    String(weather.humidity != null
-      ? `${Math.round(weather.humidity)}%`
-      : "--") +
-    (weather.windspeed != null
-      ? ` - Wind: ${weather.windspeed} m/s`
-      : "") +
+  const cityText =
+    String(weather.city || "--") + " - " + String(description);
+  const humidityText =
+    String(
+      weather.humidity != null ? `${Math.round(weather.humidity)}%` : "--",
+    ) +
+    (weather.windspeed != null ? ` - Wind: ${weather.windspeed} m/s` : "") +
     (weather.winddirection != null
       ? ` ${weather.winddirection}° ${getCompassDirection(weather.winddirection)}`
       : "");
 
-  humidityElement.title = humidityElement.textContent;
-
-  iconElement.src = getWeatherIcon(symbol);
-
-  iconElement.onerror = function () {
-    this.onerror = null;
-    this.src = folder + "unknown.svg";
-  };
-
-  
-  if (refreshButton) {
-    refreshButton.disabled = false;
-  }
-
-  if (refreshIcon) {
-    refreshIcon.style.display = "none";
-  }
+  updateSettingsControl("weathercityText", {
+    textContent: cityText,
+    title: cityText,
+  });
+  updateSettingsControl("weatherdegreeText", {
+    textContent:
+      weather.temperature != null ? `${weather.temperature}°C` : "N/A",
+  });
+  updateSettingsControl("weatherHumidityText", {
+    textContent: humidityText,
+    title: humidityText,
+  });
+  updateSettingsControl("weatherIcon", { src: getWeatherIcon(symbol) });
+  updateSettingsControl("refreshWeather", { disabled: false });
+  updateSettingsControl("refreshWeatherIcon", { display: "none" });
 }
 
 // ----------------------
@@ -318,24 +283,18 @@ function updateWeatherUI(weather) {
 // ----------------------
 
 function showWeatherError(message) {
-  document.getElementById("weathercityText").textContent =
-    "Weather Not Available";
-
-  if (refreshButton) {
-    refreshButton.disabled = false;
-  }
-
-  if (refreshIcon) {
-    refreshIcon.style.display = "none";
-  }
-
-  document.getElementById("weathercityText").title = "No data"
-  document.getElementById("weatherdegreeText").textContent = "N/A";
-
-  document.getElementById("weatherHumidityText").textContent = message;
-  document.getElementById("weatherHumidityText").title = "No data"
-
-  document.getElementById("weatherIcon").src = folder + "unknown.svg";
+  updateSettingsControl("weathercityText", {
+    textContent: "Weather Not Available",
+    title: "No data",
+  });
+  updateSettingsControl("weatherdegreeText", { textContent: "N/A" });
+  updateSettingsControl("weatherHumidityText", {
+    textContent: message,
+    title: "No data",
+  });
+  updateSettingsControl("weatherIcon", { src: folder + "unknown.svg" });
+  updateSettingsControl("refreshWeather", { disabled: false });
+  updateSettingsControl("refreshWeatherIcon", { display: "none" });
 }
 
 // ----------------------
@@ -402,17 +361,13 @@ async function displayWeather(force = false) {
   // REFRESH BUTTON
   // ----------------------
 
-  if (refreshButton) {
-    refreshButton.disabled = true;
-  }
-
-  if (refreshIcon) {
-    refreshIcon.style.display = "inherit";
-  }
+  updateSettingsControl("refreshWeather", { disabled: true });
+  updateSettingsControl("refreshWeatherIcon", { display: "inherit" });
 
   try {
-    const lat = parseFloat(latInput.value);
-    const lon = parseFloat(lonInput.value);
+    const savedSettings = getWeatherSettings();
+    const lat = parseFloat(savedSettings.latitude);
+    const lon = parseFloat(savedSettings.longitude);
 
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
       throw new Error("Invalid latitude or longitude");
@@ -494,7 +449,8 @@ function updateEarthquakeUI(data) {
 }
 
 async function RefreshEathquakeData() {
-  earthquake.Init(latInput.value, lonInput.value);
+  const { latitude, longitude } = getWeatherSettings();
+  earthquake.Init(latitude, longitude);
   try {
     window.EARTHQUAKE_DATA = await earthquake.getLatest();
     updateEarthquakeUI(window.EARTHQUAKE_DATA);
@@ -514,17 +470,20 @@ async function RefreshEathquakeData() {
 // Refresh / clear
 // ----------------------
 function clearInfo() {
-  document.getElementById("weathercityText").textContent = "--";
-  document.getElementById("weatherdegreeText").textContent = "--";
-  document.getElementById("weatherHumidityText").textContent =
-    "Getting data...";
-  document.getElementById("weatherIcon").src = folder + "unknown.svg";
+  updateSettingsControl("weathercityText", { textContent: "--" });
+  updateSettingsControl("weatherdegreeText", { textContent: "--" });
+  updateSettingsControl("weatherHumidityText", {
+    textContent: "Getting data...",
+  });
+  updateSettingsControl("weatherIcon", { src: folder + "unknown.svg" });
 
   displayWeather(true); // force fetch
   RefreshEathquakeData();
 }
 
-document.getElementById("refreshWeather").onclick = clearInfo;
+window.addEventListener("settings-action", ({ detail }) => {
+  if (detail.id === "refreshWeather") clearInfo();
+});
 
 // ----------------------
 // Initial load + auto update every 30 mins
@@ -555,8 +514,11 @@ if (dashboards.length > 0) {
 }
 
 ipcRenderer.on("update-coords", (event, coords) => {
-  latInput.value = coords.lat;
-  lonInput.value = coords.lng;
-  latInput.dispatchEvent(new Event("input", { bubbles: true }));
-  lonInput.dispatchEvent(new Event("input", { bubbles: true }));
+  const settings = getWeatherSettings();
+  settings.latitude = coords.lat;
+  settings.longitude = coords.lng;
+  localStorage.setItem("weatherSettings", JSON.stringify(settings));
+  updateSettingsControl("latInput", { value: String(coords.lat) });
+  updateSettingsControl("lonInput", { value: String(coords.lng) });
+  clearInfo();
 });

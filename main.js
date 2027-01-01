@@ -1210,6 +1210,137 @@ let WelcomeWindow;
 let mainWindow;
 let consoleWindow;
 let MediaBrowserWindow;
+let settingsWindow;
+let colorWindowOwner = null;
+let colorWindowControlId = null;
+
+function destroyColorWindow() {
+  const windowToDestroy = colorWindow;
+  colorWindow = null;
+  colorWindowOwner = null;
+  colorWindowControlId = null;
+  if (windowToDestroy && !windowToDestroy.isDestroyed()) {
+    windowToDestroy.destroy();
+  }
+}
+
+function openSettingsWindow() {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.show();
+    settingsWindow.focus();
+    return;
+  }
+
+  const window = new BrowserWindow({
+    title: "Settings - Sound Effects Studio",
+    parent: mainWindow,
+    modal: true,
+    width: 1100,
+    height: 820,
+    minWidth: 850,
+    minHeight: 650,
+    show: false,
+    autoHideMenuBar: true,
+    backgroundColor: "#202020",
+    icon: path.join(__dirname, "icon.png"),
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: false,
+      nodeIntegration: true,
+      nodeIntegrationInSubFrames: true,
+    },
+  });
+  settingsWindow = window;
+
+  function destroyWindow() {
+    if (!window.isDestroyed()) window.destroy();
+  }
+
+  window.webContents.on("before-input-event", (event, input) => {
+    if (input.type === "keyDown" && input.key === "F4" && input.alt) {
+      event.preventDefault();
+      destroyWindow();
+    }
+  });
+  window.on("close", (event) => {
+    event.preventDefault();
+    destroyWindow();
+  });
+
+  window.loadFile("settings-window.html");
+  window.once("ready-to-show", () => {
+    if (settingsWindow === window && !window.isDestroyed()) {
+      window.show();
+      window.focus();
+    }
+  });
+  window.on("closed", () => {
+    if (settingsWindow !== window) return;
+    settingsWindow = null;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("settings-window-closed");
+    }
+  });
+}
+
+ipcMain.on("open-settings-window", (event) => {
+  if (mainWindow && event.sender === mainWindow.webContents) {
+    openSettingsWindow();
+  }
+});
+
+ipcMain.on("close-settings-window", (event) => {
+  if (
+    settingsWindow &&
+    !settingsWindow.isDestroyed() &&
+    (event.sender === settingsWindow.webContents ||
+      event.sender === mainWindow?.webContents)
+  ) {
+    settingsWindow.destroy();
+  }
+});
+
+ipcMain.on("settings-window-ready", (event, request) => {
+  if (
+    settingsWindow &&
+    event.sender === settingsWindow.webContents &&
+    mainWindow &&
+    !mainWindow.isDestroyed()
+  ) {
+    mainWindow.webContents.send("settings-window-sync-request", request);
+  }
+});
+
+ipcMain.on("settings-window-sync-state", (event, state) => {
+  if (
+    event.sender === mainWindow?.webContents &&
+    settingsWindow &&
+    !settingsWindow.isDestroyed()
+  ) {
+    settingsWindow.webContents.send("settings-window-sync-state", state);
+  }
+});
+
+ipcMain.on("settings-window-state-update", (event, update) => {
+  if (
+    event.sender === mainWindow?.webContents &&
+    settingsWindow &&
+    !settingsWindow.isDestroyed()
+  ) {
+    settingsWindow.webContents.send("settings-window-state-update", update);
+  }
+});
+
+ipcMain.on("settings-window-control", (event, control) => {
+  if (
+    settingsWindow &&
+    event.sender === settingsWindow.webContents &&
+    mainWindow &&
+    !mainWindow.isDestroyed()
+  ) {
+    mainWindow.webContents.send("settings-window-control", control);
+  }
+});
 let systemRenderer;
 let aboutWindow = [];
 let firstFile;
@@ -2940,7 +3071,7 @@ if (!gotTheLock) {
       });
     }
 
-    function createColorWindow() {
+    function createColorWindow(parentWindow) {
       return new Promise((resolve) => {
         colorWindow = new BrowserWindow({
           title: "Dialogs - Color Picker",
@@ -2950,8 +3081,8 @@ if (!gotTheLock) {
           height: 480,
           minHeight: 480,
           maxHeight: 480,
-          parent: mainWindow, // Make it a child of mainWindow
-          modal: true, // This blocks interaction with mainWindow
+          parent: parentWindow,
+          modal: true,
           backgroundColor: bgColor,
 
           show: false,
@@ -2980,14 +3111,12 @@ if (!gotTheLock) {
 
         colorWindow.webContents.on("render-process-gone", (event, details) => {
           console.error("⚠️ Renderer process gone!", details);
-          colorWindow.destroy(); // Destroy the main window to prevent further issues
-          colorWindow = null;
+          destroyColorWindow();
         });
 
         colorWindow.on("close", (e) => {
           e.preventDefault();
-          colorWindow.destroy(); // Destroy the main window to prevent further issues
-          colorWindow = null;
+          destroyColorWindow();
         });
 
         colorWindow.loadFile("colorpicker.html");
@@ -3711,20 +3840,49 @@ if (!gotTheLock) {
       );
     });
 
-    ipcMain.on("open-color-dialog", async (event, currentColor) => {
-      await createColorWindow();
+    ipcMain.on("open-color-dialog", async (event, currentColor, controlId) => {
+      let parentWindow;
+      if (event.sender === mainWindow?.webContents) {
+        parentWindow = mainWindow;
+        colorWindowOwner = mainWindow.webContents;
+        colorWindowControlId = null;
+      } else if (event.sender === settingsWindow?.webContents) {
+        parentWindow = settingsWindow;
+        colorWindowOwner = settingsWindow.webContents;
+        colorWindowControlId = controlId;
+      } else {
+        return;
+      }
+
+      await createColorWindow(parentWindow);
       colorWindow.webContents.send("current-color", currentColor);
     });
 
     ipcMain.on("color-selected", (event, color) => {
-      colorWindow.destroy();
-      colorWindow = null;
-      mainWindow.webContents.send("apply-color", color);
+      if (!colorWindow || event.sender !== colorWindow.webContents) return;
+      const owner = colorWindowOwner;
+      const controlId = colorWindowControlId;
+      destroyColorWindow();
+
+      if (
+        owner === settingsWindow?.webContents &&
+        settingsWindow &&
+        !settingsWindow.isDestroyed()
+      ) {
+        owner.send("settings-color-selected", controlId, color);
+      } else if (
+        owner === mainWindow?.webContents &&
+        mainWindow &&
+        !mainWindow.isDestroyed()
+      ) {
+        owner.send("apply-color", color);
+      }
     });
 
     ipcMain.on("colorpicker-close", (event) => {
-      colorWindow.destroy();
-      colorWindow = null;
+      if (event.sender === colorWindow?.webContents) {
+        destroyColorWindow();
+      }
     });
 
     let teleprompterLines = [];

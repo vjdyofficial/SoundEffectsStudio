@@ -328,13 +328,13 @@ ipcMenu.on("menu", (event, string) => {
       );
       break;
     case "SETTINGS":
-      settings.hidden = false;
-      workbench.hidden = true;
       dropdownClose();
+      ipcRenderer.send("open-settings-window");
       ipcRenderer.send('menuchecks', "SETTINGS", true);
       break;
     case "WORKBENCH":
-      closesettings.click();
+      ipcRenderer.send("close-settings-window");
+      ipcRenderer.send("menuchecks", "SETTINGS", false);
       break;
     default:
       break;

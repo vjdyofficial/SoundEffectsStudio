@@ -26,7 +26,9 @@ function updateAudioDeckCount() {
     });
 
     audioDeckCount = `${active.length}/${audioDecks.length}`;
-    document.getElementById('activeAudioDecksInfo').textContent = audioDeckCount;
+    window.SFXSTUDIO_SETTINGS_UPDATE?.("activeAudioDecksInfo", {
+        textContent: audioDeckCount,
+    });
 
     const metaname = metanamedata;
 
@@ -93,6 +95,8 @@ updateAudioDeckCount();
 // Active sample deck count (remains unchanged)
 setInterval(() => {
     const count = document.querySelectorAll('#storedata audio').length;
-    document.getElementById('activeSamplesDecksInfo').textContent = count;
+    window.SFXSTUDIO_SETTINGS_UPDATE?.("activeSamplesDecksInfo", {
+        textContent: String(count),
+    });
 }, 1000);
 

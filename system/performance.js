@@ -3,18 +3,17 @@ const { stat } = require("original-fs");
 
 window.SFXSTUDIO_VSYNC = true;
 
-const VSYNC = document.getElementById("VSYNC");
-
-VSYNC.addEventListener("change", (e) => {
-  const checked = e.target.checked;
-
-  window.SFXSTUDIO_VSYNC = checked;
-  localStorage.setItem("SFXSTUDIO_VSYNC", checked ? 1 : 0);
-});
-
 const savedVSYNC = localStorage.getItem("SFXSTUDIO_VSYNC") || 1;
-VSYNC.checked = savedVSYNC == 1;
-VSYNC.dispatchEvent(new Event("change"));
+window.SFXSTUDIO_VSYNC = savedVSYNC == 1;
+
+window.addEventListener("settings-control-change", ({ detail }) => {
+  if (detail.id === "VSYNC") {
+    window.SFXSTUDIO_VSYNC = detail.checked === true;
+  } else if (detail.id === "datatype_font_graphic") {
+    window.DATATYPEFONT_ = getDatatypeGraphType(detail.value);
+    updatePerformanceText();
+  }
+});
 
 // --- Performance configuration ---
 const maxPoints = 30;
@@ -57,22 +56,10 @@ function getDatatypeGraphType(value) {
   return "l";
 }
 
-const datatypeGraphicSelect = document.getElementById("datatype_font_graphic");
 const savedDatatypeGraphic = localStorage.getItem("datatype_font_graphic");
-if (datatypeGraphicSelect && savedDatatypeGraphic !== null) {
-  datatypeGraphicSelect.value = savedDatatypeGraphic;
-}
 window.DATATYPEFONT_ = getDatatypeGraphType(
-  datatypeGraphicSelect?.value || savedDatatypeGraphic || window.DATATYPEFONT_ || "l"
+  savedDatatypeGraphic || window.DATATYPEFONT_ || "l"
 );
-
-if (datatypeGraphicSelect) {
-  datatypeGraphicSelect.addEventListener("change", () => {
-    localStorage.setItem("datatype_font_graphic", datatypeGraphicSelect.value);
-    window.DATATYPEFONT_ = getDatatypeGraphType(datatypeGraphicSelect.value);
-    updatePerformanceText();
-  });
-}
 
 function formatDatatypeGraph(history) {
   const type = getDatatypeGraphType(window.DATATYPEFONT_);
@@ -342,7 +329,7 @@ function getTimeOfDayLabel(hour) {
   // Find first threshold that matches the current hour
   const found = timeLabels.find((entry) => hour >= entry.threshold);
 
-  const lang = `label_${dayLanguageSelect.value}`;
+  const lang = `label_${localStorage.getItem("dayLanguage") || "eng"}`;
   return found ? found[lang] : "midnight";
 }
 
@@ -419,7 +406,7 @@ function updateClock() {
   var visiblilities = ["visible", "visible"]; /* FOR SECONDS | FOR MERIDIEM */
 
   function getTimeFormat() {
-    switch (document.getElementById("timeFormatSelect").value) {
+    switch (localStorage.getItem("timeFormat") || "24h") {
       case "12h":
         visiblilities = ["hidden", "hidden"];
         return `${(((now.getHours() + 11) % 12) + 1).toString().padStart(2, "0")}${blink}${minutes}`;
@@ -444,7 +431,7 @@ function updateClock() {
   }
 
   function getDateFormat() {
-    switch (dateSelect.value) {
+    switch (localStorage.getItem("dateFormat") || "dd-mmm") {
       case "dd-mmm":
         return `${day} ${monthshort}`;
       case "mmm-dd":

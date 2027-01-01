@@ -13,6 +13,10 @@ function normalizePath(input) {
   }
 
 (() => {
+  const updateSettingsControl = (id, state) =>
+    window.SFXSTUDIO_SETTINGS_UPDATE?.(id, state);
+  const micSelector = document.getElementById("micSelector");
+
   let SURROUND_CHANNEL_NAMING = 0;
 
   const labels = [
@@ -262,7 +266,6 @@ function normalizePath(input) {
     }
   `;
 
-  const micSelector = document.getElementById("micSelector");
   let audioCtx;
   let source;
   let isReady = false;
@@ -274,30 +277,32 @@ function normalizePath(input) {
     localStorage.getItem("audioCtx_latencyHint") || "balanced";
   var latencyNumber = localStorage.getItem("audioCtx_latencyNumber") || 0.005;
 
-  const srOption = document.getElementById("audioCtx_sampleRate_selection");
-  srOption.addEventListener("change", (e) => {
-    localStorage.setItem("audioCtx_sampleRate", e.target.value);
-  });
-  srOption.value = sampleRateSettings;
-
-  const lhOption = document.getElementById("audioCtx_latencyhint_selection");
-  lhOption.addEventListener("change", (e) => {
-    localStorage.setItem("audioCtx_latencyHint", e.target.value);
-  });
-  lhOption.value = latencySettings;
-
   var latencyUse =
     latencySettings === "custom" ? Number(latencyNumber) : latencySettings;
 
-  const lhaOption = document.getElementById("latencySlider");
-  const lhaOptionText = document.getElementById("latencySliderText");
-  lhaOption.addEventListener("input", (e) => {
-    localStorage.setItem("audioCtx_latencyNumber", e.target.value);
-    lhaOptionText.textContent = e.target.value + "s/buffer";
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.id === "audioCtx_sampleRate_selection") {
+      localStorage.setItem("audioCtx_sampleRate", detail.value);
+    } else if (detail.id === "audioCtx_latencyhint_selection") {
+      localStorage.setItem("audioCtx_latencyHint", detail.value);
+    } else if (detail.id === "latencySlider") {
+      localStorage.setItem("audioCtx_latencyNumber", detail.value);
+      updateSettingsControl("latencySliderText", {
+        textContent: `${detail.value}s/buffer`,
+      });
+    }
   });
 
-  lhaOption.value = latencyNumber;
-  lhaOption.dispatchEvent(new Event("input"));
+  updateSettingsControl("audioCtx_sampleRate_selection", {
+    value: sampleRateSettings,
+  });
+  updateSettingsControl("audioCtx_latencyhint_selection", {
+    value: latencySettings,
+  });
+  updateSettingsControl("latencySlider", { value: latencyNumber });
+  updateSettingsControl("latencySliderText", {
+    textContent: `${latencyNumber}s/buffer`,
+  });
 
   try {
     // Create an AudioContext with a latency hint
@@ -514,36 +519,29 @@ function normalizePath(input) {
   const SFXSTUDIO_MEDIADEVICES_AUDIO = navigator.mediaDevices;
   let scanDevices = false;
 
-  const outputSelector = document.getElementById("outputSelector");
+  let outputDeviceOptions = [];
 
   async function loadOutputDevices() {
     isReady = false;
     const devices = await SFXSTUDIO_MEDIADEVICES_AUDIO.enumerateDevices();
     const audioOutputs = devices.filter((d) => d.kind === "audiooutput");
-    outputSelector.innerHTML = "";
-
-    // Default option
-    const defaultOption = document.createElement("option");
-    defaultOption.value = "default";
-    defaultOption.innerHTML = `<img src="icons/monosource/audiodevices/${outputDeviceIcons("default")}.svg" alt="icon" class="topbar_marginright_btn"> Default`;
-    outputSelector.appendChild(defaultOption);
-
-    audioOutputs.forEach((device) => {
-      if (
-        device.label.startsWith("Default -") ||
-        device.label.startsWith("Communications -")
-      ) {
-        return;
-      }
-
-      const option = document.createElement("option");
-      option.value = device.deviceId;
-      option.innerHTML = `<img src="icons/monosource/audiodevices/${outputDeviceIcons(device.label)}.svg" alt="icon" class="topbar_marginright_btn">${device.label || "Unknown Device"}`;
-      outputSelector.appendChild(option);
+    outputDeviceOptions = [
+      { value: "default", label: "Default" },
+      ...audioOutputs
+        .filter(
+          (device) =>
+            !device.label.startsWith("Default -") &&
+            !device.label.startsWith("Communications -"),
+        )
+        .map((device) => ({
+          value: device.deviceId,
+          label: device.label || "Unknown Device",
+        })),
+    ];
+    updateSettingsControl("outputSelector", {
+      options: outputDeviceOptions,
+      value: localStorage.getItem("preferredOutputDevice") || "default",
     });
-
-    const value = localStorage.getItem("preferredOutputDevice") || "default";
-    outputSelector.value = value;
     isReady = true;
   }
 
@@ -640,7 +638,7 @@ function normalizePath(input) {
               disconnectListen();
             }
 
-            document.getElementById("reconnectButton").disabled = false;
+            updateSettingsControl("reconnectButton", { disabled: false });
             ["listenSelector"].forEach((id) => {
               document.getElementById(id).disabled = false;
             });
@@ -668,7 +666,7 @@ function normalizePath(input) {
         listenSelector.value = "-2";
         disconnectListen();
 
-        document.getElementById("reconnectButton").disabled = false;
+        updateSettingsControl("reconnectButton", { disabled: false });
         ["listenSelector"].forEach((id) => {
           document.getElementById(id).disabled = false;
         });
@@ -679,7 +677,9 @@ function normalizePath(input) {
   loadOutputDevices();
 
   function refreshConnect() {
-    document.getElementById("info_defaultoutput").innerHTML = `Searching...`;
+    updateSettingsControl("info_defaultoutput", {
+      textContent: "Searching...",
+    });
     SFXSTUDIO_MEDIADEVICES_AUDIO.enumerateDevices()
       .then((devices) => {
         // Filter only audio outputs
@@ -692,40 +692,34 @@ function normalizePath(input) {
 
         if (defaultOutput) {
           console.info("Default audio output:", defaultOutput.label);
-          document.getElementById("info_defaultoutput").innerHTML =
-            `${defaultOutput.label.replace("Default - ", "")}`;
-          if (audioOutputs.find((d) => d.deviceId === "usb")) {
-            document.getElementById("usbdacIndicator").style.visibility =
-              "visible";
-          } else {
-            document.getElementById("usbdacIndicator").style.visibility =
-              "hidden";
-          }
+          updateSettingsControl("info_defaultoutput", {
+            textContent: defaultOutput.label.replace("Default - ", ""),
+          });
         } else {
           console.error("No default output found");
-          document.getElementById("info_defaultoutput").innerHTML =
-            `No default audio device found`;
+          updateSettingsControl("info_defaultoutput", {
+            textContent: "No default audio device found",
+          });
         }
 
         const usbDAC = audioOutputs.find((d) => /usb|dac/i.test(d.label));
 
         const isUsbDAC = defaultOutput && /usb|dac/i.test(defaultOutput.label);
 
-        const indicator = document.getElementById("usbdacIndicator");
-
         if (usbDAC) {
-          indicator.style.visibility = "visible";
+          updateSettingsControl("usbdacIndicator", { hidden: false });
           console.log("USB DAC detected:", usbDAC.label);
         } else {
-          indicator.style.visibility = "hidden";
+          updateSettingsControl("usbdacIndicator", { hidden: true });
         }
 
         ipcRenderer.send("video-reconnect", false);
       })
       .catch((err) => {
         console.error("Error enumerating devices:", err);
-        document.getElementById("info_defaultoutput").innerHTML =
-          `No default audio device found`;
+        updateSettingsControl("info_defaultoutput", {
+          textContent: "No default audio device found",
+        });
         ipcRenderer.send("video-reconnect", false);
       });
   }
@@ -742,7 +736,7 @@ function normalizePath(input) {
       sel.disabled = true; // prevent user interaction until populated
     });
     // --- Notify main process ---
-    document.getElementById("reconnectButton").disabled = true;
+    updateSettingsControl("reconnectButton", { disabled: true });
 
     // --- Populate new devices ---
     await populateList();
@@ -802,8 +796,10 @@ function normalizePath(input) {
         currentStream = stream;
         source = audioCtx.createMediaStreamSource(stream);
         source.connect(nr1);
-        document.getElementById("info_mic1").innerHTML =
-          `${micSelector.options[micSelector.selectedIndex].textContent}`;
+        updateSettingsControl("info_mic1", {
+          textContent:
+            micSelector.options[micSelector.selectedIndex].textContent,
+        });
       })
       .catch((err) => {
         const text = `Audio device stream error on Return A. <br><code>${err}</code>`;
@@ -817,7 +813,7 @@ function normalizePath(input) {
       currentStream.getTracks().forEach((track) => track.stop());
       currentStream = null;
       const text = `Audio device stream is now inactive.`;
-      document.getElementById("info_mic1").innerHTML = `null`;
+      updateSettingsControl("info_mic1", { textContent: "null" });
       snackbar(text); // Show snackbar notification
     }
   }
@@ -895,7 +891,7 @@ function normalizePath(input) {
       const value = Number(e.target.value);
       valueDisplayId.textContent = gainTodB(value);
       audioParam.gain.value = value;
-      document.getElementById(`info_preamp`).textContent = gainTodB(value);
+      updateSettingsControl("info_preamp", { textContent: gainTodB(value) });
       localStorage.setItem(storageKey, e.target.value); // save
     });
 
@@ -1005,10 +1001,8 @@ function normalizePath(input) {
   // Normal output
   switcher.setInput(0);
 
-  const PITCHSHIFT_SWITCH = document.getElementById("PITCHSHIFT_SWITCH");
-
-  PITCHSHIFT_SWITCH.addEventListener("change", (e) => {
-    if (e.target.checked) {
+  function applyPitchshiftMode(enabled) {
+    if (enabled) {
       switcher.setInput(1);
       try {
         pitchOutputs["a"].disconnect(pitchNode);
@@ -1028,11 +1022,19 @@ function normalizePath(input) {
 
       localStorage.setItem("SFXSTUDIO_FX_PITCHSHIFT_SWITCH", "false");
     }
-  });
+  }
 
-  PITCHSHIFT_SWITCH.checked =
-    localStorage.getItem("SFXSTUDIO_FX_PITCHSHIFT_SWITCH") === "true";
-  PITCHSHIFT_SWITCH.dispatchEvent(new Event("change"));
+  applyPitchshiftMode(
+    localStorage.getItem("SFXSTUDIO_FX_PITCHSHIFT_SWITCH") === "true",
+  );
+  updateSettingsControl("PITCHSHIFT_SWITCH", {
+    checked: localStorage.getItem("SFXSTUDIO_FX_PITCHSHIFT_SWITCH") === "true",
+  });
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.id === "PITCHSHIFT_SWITCH" && detail.eventType === "change") {
+      applyPitchshiftMode(detail.checked === true);
+    }
+  });
 
   pitchNode.connect(faderNode);
   pitchNodeHQ.connect(faderNode);
@@ -1177,7 +1179,9 @@ function normalizePath(input) {
   pitchSlider.addEventListener("input", (e) => {
     pitchValue.textContent = Number(e.target.value).toFixed(2) + "st";
     localStorage.setItem("pitchVolume", e.target.value); // save
-    document.getElementById(`info_pitch`).textContent = pitchValue.textContent;
+    updateSettingsControl("info_pitch", {
+      textContent: pitchValue.textContent,
+    });
   });
 
   pitchSlider.addEventListener("change", (e) => {
@@ -1264,8 +1268,10 @@ function normalizePath(input) {
         // Connect to AudioContext chain
         listenSource = audioCtx.createMediaStreamSource(stream);
         listenSource.connect(nr2);
-        document.getElementById("info_mic2").innerHTML =
-          `${listenSelector.options[listenSelector.selectedIndex].textContent}`;
+        updateSettingsControl("info_mic2", {
+          textContent:
+            listenSelector.options[listenSelector.selectedIndex].textContent,
+        });
       })
       .catch((err) => {
         const text = `Audio device stream error on Return B. <br><code>${err}</code>`;
@@ -1304,7 +1310,7 @@ function normalizePath(input) {
 
   // === Disconnect Listen ===
   function disconnectListen() {
-    document.getElementById("info_mic2").innerHTML = `null`;
+    updateSettingsControl("info_mic2", { textContent: "null" });
     if (listenSource) {
       try {
         listenSource.disconnect();
@@ -1340,7 +1346,8 @@ function normalizePath(input) {
     }
   });
 
-  document.getElementById("reconnectButton").addEventListener("click", () => {
+  window.addEventListener("settings-action", ({ detail }) => {
+    if (detail.id !== "reconnectButton") return;
     refreshDevices();
     devicechanging = false;
   });
@@ -1372,7 +1379,7 @@ function normalizePath(input) {
         sel.value = "-2"; // reset to "Disable"
         sel.disabled = true; // prevent user interaction until populated
       });
-      document.getElementById("reconnectButton").disabled = true;
+      updateSettingsControl("reconnectButton", { disabled: true });
       ReconnectFunction = setInterval(() => {
         if (timeReconnection >= 5) {
           refreshDevices();
@@ -1472,11 +1479,11 @@ function normalizePath(input) {
   });
   virtualizerDelay.dispatchEvent(new Event("change"));
 
-  const virtualizerEncoded = document.getElementById("virtualizer_ENCODED");
-  const savedvirtualizerEncoded = localStorage.getItem("virtualizer_ENCODED");
-  if (savedvirtualizerEncoded !== null) {
-    virtualizerEncoded.checked = savedvirtualizerEncoded === "true";
-  }
+  let virtualizerEncoded =
+    localStorage.getItem("virtualizer_ENCODED") === "true";
+  updateSettingsControl("virtualizer_ENCODED", {
+    checked: virtualizerEncoded,
+  });
 
   const savedInput = localStorage.getItem("virtualizerInput") || 0;
   const virtualizer_WIDTH_INPUT = document.getElementById(
@@ -1493,7 +1500,7 @@ function normalizePath(input) {
     virtualizer_WIDTH_INPUT_VALUE.textContent =
       v <= -0.01 ? p + " Merge" : v >= 0.01 ? p + " Wide" : "Normal";
 
-    const s = v <= -0.01 ? v : virtualizerEncoded.checked ? v * 0.75 : v;
+    const s = v <= -0.01 ? v : virtualizerEncoded ? v * 0.75 : v;
 
     virtualizer.setSeparation(s);
     localStorage.setItem("virtualizerInput", v);
@@ -1502,16 +1509,21 @@ function normalizePath(input) {
   virtualizer_WIDTH_INPUT.value = savedInput;
   virtualizer_WIDTH_INPUT.dispatchEvent(new Event("input", { bubbles: true }));
 
-  virtualizerEncoded.addEventListener("change", () => {
-    localStorage.setItem("virtualizer_ENCODED", virtualizerEncoded.checked);
-    virtualizer.setOutputMode(
-      virtualizerEncoded.checked ? "encoded" : "decoded",
-    );
+  function applyVirtualizerEncoding(enabled) {
+    virtualizerEncoded = enabled;
+    localStorage.setItem("virtualizer_ENCODED", enabled);
+    virtualizer.setOutputMode(enabled ? "encoded" : "decoded");
     virtualizer_WIDTH_INPUT.dispatchEvent(
       new Event("input", { bubbles: true }),
     );
+  }
+
+  applyVirtualizerEncoding(virtualizerEncoded);
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.id === "virtualizer_ENCODED" && detail.eventType === "change") {
+      applyVirtualizerEncoding(detail.checked === true);
+    }
   });
-  virtualizerEncoded.dispatchEvent(new Event("change"));
 
   mixerNode.connect(nodeToSurround);
 
@@ -2225,12 +2237,17 @@ function normalizePath(input) {
     SFXSTUDIO_FX_PROCESS11_OUT,
     SFXSTUDIO_FX_PROCESS12_OUT,
   );
+  const trueSoundOutput = audioCtx.createGain();
+  trueSoundOutput.channelCount = 8;
+  trueSoundOutput.channelCountMode = "explicit";
+  trueSoundOutput.channelInterpretation = "discrete";
   const truesound3d = new TrueSound(
     audioCtx,
     SFXSTUDIO_FX_PROCESS12_OUT,
-    preamp,
+    trueSoundOutput,
     true,
   );
+  const trueAir = new TrueAir(audioCtx, trueSoundOutput, preamp, 8);
 
   const TrueSound_SLIDERS = {
     strength: {
@@ -2344,6 +2361,79 @@ function normalizePath(input) {
     localStorage.getItem("SFXSTUDIO_FX_TRUESOUND_ENABLED") === "true";
 
   TRUESOUND_CHECK.dispatchEvent(new Event("change"));
+
+  const TRUEAIR_SWITCH = document.getElementById("TRUEAIR_SWITCH");
+  TRUEAIR_SWITCH.addEventListener("change", (event) => {
+    if (event.target.checked) {
+      trueAir.unbypass();
+      localStorage.setItem("SFXSTUDIO_FX_TRUEAIR_ENABLED", "true");
+    } else {
+      trueAir.bypass();
+      localStorage.setItem("SFXSTUDIO_FX_TRUEAIR_ENABLED", "false");
+    }
+  });
+  TRUEAIR_SWITCH.checked =
+    localStorage.getItem("SFXSTUDIO_FX_TRUEAIR_ENABLED") === "true";
+  TRUEAIR_SWITCH.dispatchEvent(new Event("change"));
+
+  const TRUEAIR_SLIDERS = {
+    cutoff: {
+      min: 100,
+      max: 20000,
+      step: 1,
+      def: 4000,
+      format: (value) => `${Math.round(value)} Hz`,
+      set: (value) => trueAir.setCutoff(value),
+    },
+    drive: {
+      min: 0,
+      max: 100,
+      step: 1,
+      def: 50,
+      format: (value) => `${Math.round(value)}%`,
+      set: (value) => trueAir.setDrive(value / 100),
+    },
+    air: {
+      min: -12,
+      max: 12,
+      step: 0.1,
+      def: 3,
+      format: (value) => `${Number(value.toFixed(1))} dB`,
+      set: (value) => trueAir.setAir(value),
+    },
+    mix: {
+      min: 0,
+      max: 100,
+      step: 1,
+      def: 35,
+      format: (value) => `${Math.round(value)}%`,
+      set: (value) => trueAir.setMix(value / 100),
+    },
+  };
+
+  for (const [param, cfg] of Object.entries(TRUEAIR_SLIDERS)) {
+    const slider = document.getElementById(
+      `TrueAir_${param.toUpperCase()}_SLIDER`,
+    );
+    const label = document.getElementById(
+      `TrueAir_${param.toUpperCase()}_SLIDER_VALUE`,
+    );
+    slider.min = cfg.min;
+    slider.max = cfg.max;
+    slider.step = cfg.step;
+    const saved = localStorage.getItem(
+      `SFXSTUDIO_TrueAir_${param.toUpperCase()}`,
+    );
+    const parsedValue = saved === null ? cfg.def : Number(saved);
+    slider.value = Number.isFinite(parsedValue) ? parsedValue : cfg.def;
+    slider.addEventListener("input", () => {
+      const value = Number(slider.value);
+      label.textContent = cfg.format(value);
+      localStorage.setItem(`SFXSTUDIO_TrueAir_${param.toUpperCase()}`, value);
+      cfg.set(value);
+    });
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  }
 
   reverb.setDry(1.0);
   reverb.setWet(0.35);
@@ -2738,19 +2828,94 @@ function normalizePath(input) {
   const sg = new SurroundSoundGain(audioCtx, preamp, toPitchProcess);
   const dm = new SurroundSoundDownmix(audioCtx, faderNode, stereoReverse.input);
 
-  stereoReverse.connect(semi);
-  const REVERSECONNECTION = document.getElementById("REVERSECONNECTION");
+  const resampler = new ResamplerEffect(audioCtx, stereoReverse.output, semi, {
+    channels: 8,
+  });
+  const resamplerControls = [
+    {
+      name: "CUTOFF",
+      slider: "RESAMPLER_CUTOFF_SLIDER",
+      value: "RESAMPLER_CUTOFF_VALUE",
+      defaultValue: 4595,
+      format: (value) => `${Math.round(value)} Hz`,
+      set: (value) => resampler.setCutoff(value),
+    },
+    {
+      name: "DRIVE",
+      slider: "RESAMPLER_DRIVE_SLIDER",
+      value: "RESAMPLER_DRIVE_VALUE",
+      defaultValue: 50,
+      format: (value) => `${Math.round(value)}%`,
+      set: (value) => resampler.setDrive(value / 100),
+    },
+    {
+      name: "AIRBOOST",
+      slider: "RESAMPLER_AIRBOOST_SLIDER",
+      value: "RESAMPLER_AIRBOOST_VALUE",
+      defaultValue: 3,
+      format: (value) => `${Number(value.toFixed(1))} dB`,
+      set: (value) => resampler.setAirBoost(value),
+    },
+    {
+      name: "MIX",
+      slider: "RESAMPLER_MIX_SLIDER",
+      value: "RESAMPLER_MIX_VALUE",
+      defaultValue: 20,
+      format: (value) => `${Math.round(value)}%`,
+      set: (value) => resampler.setMix(value / 100),
+    },
+  ];
 
-  REVERSECONNECTION.addEventListener("change", (e) => {
-    const checked = e.target.checked;
+  resamplerControls.forEach((control) => {
+    const slider = document.getElementById(control.slider);
+    const value = document.getElementById(control.value);
+    const storageKey = `SFXSTUDIO_FX_RESAMPLER_${control.name}`;
+    const savedValue = localStorage.getItem(storageKey);
+    const parsedValue =
+      savedValue === null ? control.defaultValue : Number(savedValue);
+
+    slider.value = Number.isFinite(parsedValue)
+      ? parsedValue
+      : control.defaultValue;
+    slider.addEventListener("input", () => {
+      const currentValue = Number(slider.value);
+      value.textContent = control.format(currentValue);
+      localStorage.setItem(storageKey, currentValue);
+      control.set(currentValue);
+    });
+    slider.dispatchEvent(new Event("input"));
+  });
+
+  const resamplerSwitch = document.getElementById("RESAMPLER_SWITCH");
+  resamplerSwitch.addEventListener("change", (event) => {
+    if (event.target.checked) {
+      resampler.unbypass();
+      localStorage.setItem("SFXSTUDIO_FX_RESAMPLER_ENABLED", "true");
+    } else {
+      resampler.bypass();
+      localStorage.setItem("SFXSTUDIO_FX_RESAMPLER_ENABLED", "false");
+    }
+  });
+  resamplerSwitch.checked =
+    localStorage.getItem("SFXSTUDIO_FX_RESAMPLER_ENABLED") === "true";
+  resamplerSwitch.dispatchEvent(new Event("change"));
+
+  function applyReverseConnection(checked) {
     stereoReverse.reverse(checked);
     localStorage.setItem("SFXSTUDIO_REVERSECONNECTION", checked ? 1 : 0);
-  });
+  }
 
   const savedREVERSECONNECTION =
     localStorage.getItem("SFXSTUDIO_REVERSECONNECTION") || 0;
-  REVERSECONNECTION.checked = savedREVERSECONNECTION == 1;
-  REVERSECONNECTION.dispatchEvent(new Event("change"));
+  applyReverseConnection(savedREVERSECONNECTION == 1);
+  updateSettingsControl("REVERSECONNECTION", {
+    checked: savedREVERSECONNECTION == 1,
+  });
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.id === "REVERSECONNECTION" && detail.eventType === "change") {
+      applyReverseConnection(detail.checked === true);
+    }
+  });
 
   // Disable reversal
   stereoReverse.reverse(false);
@@ -2772,11 +2937,11 @@ function normalizePath(input) {
   ];
 
   const compInfo = [
-    document.getElementById("info_compthreshold"),
-    document.getElementById("info_compratio"),
-    document.getElementById("info_compattack"),
-    document.getElementById("info_comprel"),
-    document.getElementById("info_compknee"),
+    "info_compthreshold",
+    "info_compratio",
+    "info_compattack",
+    "info_comprel",
+    "info_compknee",
   ];
 
   const compSettings = [
@@ -2830,7 +2995,7 @@ function normalizePath(input) {
       const text = setting.text(value);
 
       compValue[index].textContent = text;
-      compInfo[index].textContent = text;
+      updateSettingsControl(compInfo[index], { textContent: text });
       localStorage.setItem(setting.storageKey, value);
       setCompParam();
     });
@@ -2851,9 +3016,9 @@ function normalizePath(input) {
     document.getElementById("masterValue").textContent = gainTodB(
       e.target.value,
     );
-    document.getElementById("info_master").textContent = gainTodB(
-      e.target.value,
-    );
+    updateSettingsControl("info_master", {
+      textContent: gainTodB(e.target.value),
+    });
     localStorage.setItem("masterVolume", e.target.value); // save
   });
 
@@ -2880,20 +3045,25 @@ function normalizePath(input) {
   visualizer.resize(1024, 256);
   visualizer.setSpeed(12); // pixels per call (alias: viz.speed(2))
 
-  const VISUALIZER_SPEC_COLOR = document.getElementById(
-    "VISUALIZER_SPEC_COLOR",
-  );
-
-  VISUALIZER_SPEC_COLOR.addEventListener("change", (e) => {
-    const checked = e.target.checked;
+  function applyVisualizerSpecColor(checked) {
     visualizer.changeSpectroColor(checked ? "colorize" : "default");
     localStorage.setItem("SFXSTUDIO_VISUALIZER_SPEC_COLOR", checked ? 1 : 0);
-  });
+  }
 
   const savedVISUALIZER_SPEC_COLOR =
     localStorage.getItem("SFXSTUDIO_VISUALIZER_SPEC_COLOR") || 0;
-  VISUALIZER_SPEC_COLOR.checked = savedVISUALIZER_SPEC_COLOR == 1;
-  VISUALIZER_SPEC_COLOR.dispatchEvent(new Event("change"));
+  applyVisualizerSpecColor(savedVISUALIZER_SPEC_COLOR == 1);
+  updateSettingsControl("VISUALIZER_SPEC_COLOR", {
+    checked: savedVISUALIZER_SPEC_COLOR == 1,
+  });
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (
+      detail.id === "VISUALIZER_SPEC_COLOR" &&
+      detail.eventType === "change"
+    ) {
+      applyVisualizerSpecColor(detail.checked === true);
+    }
+  });
 
   window.UPDATECOLORS = () => {
     visualizer.setColors({
@@ -2979,58 +3149,56 @@ function normalizePath(input) {
   rec.onState = StatusRecord;
   StatusRecord("idle"); // initial look
 
-  const SFXSTUDIO_RECORDER_WATERMARK = document.getElementById(
-    "SFXSTUDIO_RECORDER_WATERMARK",
-  );
-
-  SFXSTUDIO_RECORDER_WATERMARK.addEventListener("change", (e) => {
-    const v = e.target.checked;
+  function applyRecorderWatermark(v) {
     rec.enableWatermark(v);
     localStorage.setItem("SFXSTUDIO_RECORDER_WATERMARK", v);
+  }
+
+  const recorderWatermark =
+    localStorage.getItem("SFXSTUDIO_RECORDER_WATERMARK") === "true";
+  applyRecorderWatermark(recorderWatermark);
+  updateSettingsControl("SFXSTUDIO_RECORDER_WATERMARK", {
+    checked: recorderWatermark,
   });
 
-  SFXSTUDIO_RECORDER_WATERMARK.checked =
-    Boolean(localStorage.getItem("SFXSTUDIO_RECORDER_WATERMARK") === "true") ||
-    false;
-  SFXSTUDIO_RECORDER_WATERMARK.dispatchEvent(new Event("change"));
-
-  const SFXSTUDIO_RECORDER_LIMITER = document.getElementById(
-    "SFXSTUDIO_RECORDER_LIMITER",
-  );
-  SFXSTUDIO_RECORDER_LIMITER.addEventListener("change", (e) => {
-    const v = e.target.checked;
+  function applyRecorderLimiter(v) {
     rec.enableLimiter(v);
     localStorage.setItem("SFXSTUDIO_RECORDER_LIMITER", v);
-  });
+  }
 
-  SFXSTUDIO_RECORDER_LIMITER.checked =
-    Boolean(localStorage.getItem("SFXSTUDIO_RECORDER_LIMITER") === "true") ||
-    true;
-  SFXSTUDIO_RECORDER_LIMITER.dispatchEvent(new Event("change"));
+  const recorderLimiter =
+    localStorage.getItem("SFXSTUDIO_RECORDER_LIMITER") !== "false";
+  applyRecorderLimiter(recorderLimiter);
+  updateSettingsControl("SFXSTUDIO_RECORDER_LIMITER", {
+    checked: recorderLimiter,
+  });
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
-  function bindRecorderSetting({ id, labelId, key, min, max, def, apply }) {
-    const el = document.getElementById(id);
-    el.min = min;
-    el.max = max;
-
-    el.addEventListener("change", (e) => {
-      const v = clamp(Math.round(Number(e.target.value)) || min, min, max);
-      e.target.value = v; // snap the box to the allowed value
+  function bindRecorderSetting({ id, key, min, max, def, apply }) {
+    function update(value) {
+      const v = clamp(Math.round(Number(value)) || min, min, max);
       apply(v);
-      document.getElementById(labelId).textContent =
-        Formats.formatTimeFromNumber(v);
       localStorage.setItem(key, v);
-    });
+      updateSettingsControl(id, { value: v });
+      updateSettingsControl(
+        id === "SFXSTUDIO_RECORDER_MINUTELIMIT"
+          ? "recordlimit"
+          : "recordlimit2",
+        { textContent: Formats.formatTimeFromNumber(v) },
+      );
+    }
 
-    el.value = localStorage.getItem(key) || def;
-    el.dispatchEvent(new Event("change")); // old saved values get snapped too
+    update(localStorage.getItem(key) || def);
+    window.addEventListener("settings-control-change", ({ detail }) => {
+      if (detail.id === id && detail.eventType === "change") {
+        update(detail.value);
+      }
+    });
   }
 
   bindRecorderSetting({
     id: "SFXSTUDIO_RECORDER_MINUTELIMIT",
-    labelId: "recordlimit",
     key: "SFXSTUDIO_RECORDER_MINUTELIMIT",
     min: 10,
     max: 180,
@@ -3040,7 +3208,6 @@ function normalizePath(input) {
 
   bindRecorderSetting({
     id: "SFXSTUDIO_RECORDER_MINUTESPLIT",
-    labelId: "recordlimit2",
     key: "SFXSTUDIO_RECORDER_MINUTESPLIT",
     min: 1,
     max: 10,
@@ -3048,45 +3215,66 @@ function normalizePath(input) {
     apply: (v) => rec.setMinuteSplit(v),
   });
 
-  const SFXSTUDIO_RECORDER_CHANNEL = document.getElementById(
-    "SFXSTUDIO_RECORDER_CHANNEL",
-  );
-  SFXSTUDIO_RECORDER_CHANNEL.addEventListener("change", (e) => {
-    const v = Number(e.target.value);
+  function applyRecorderChannels(value) {
+    const v = Number(value);
     rec.setChannel(v);
     localStorage.setItem("SFXSTUDIO_RECORDER_CHANNEL", v);
-  });
-  SFXSTUDIO_RECORDER_CHANNEL.value =
+  }
+  const recorderChannels =
     localStorage.getItem("SFXSTUDIO_RECORDER_CHANNEL") || 2;
-  SFXSTUDIO_RECORDER_CHANNEL.dispatchEvent(new Event("change"));
+  applyRecorderChannels(recorderChannels);
+  updateSettingsControl("SFXSTUDIO_RECORDER_CHANNEL", {
+    value: recorderChannels,
+  });
 
-  const SFXSTUDIO_RECORDER_PCMSIGN = document.getElementById(
-    "SFXSTUDIO_RECORDER_PCMSIGN",
-  );
-  SFXSTUDIO_RECORDER_PCMSIGN.addEventListener("change", (e) => {
-    const v = Number(e.target.value);
+  function applyRecorderPcmSign(value) {
+    const v = Number(value);
     rec.setPCMSign(v);
     localStorage.setItem("SFXSTUDIO_RECORDER_PCMSIGN", v);
-  });
-  SFXSTUDIO_RECORDER_PCMSIGN.value =
+  }
+  const recorderPcmSign =
     localStorage.getItem("SFXSTUDIO_RECORDER_PCMSIGN") || 24;
-  SFXSTUDIO_RECORDER_PCMSIGN.dispatchEvent(new Event("change"));
+  applyRecorderPcmSign(recorderPcmSign);
+  updateSettingsControl("SFXSTUDIO_RECORDER_PCMSIGN", {
+    value: recorderPcmSign,
+  });
+
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.eventType !== "change") return;
+    if (detail.id === "SFXSTUDIO_RECORDER_WATERMARK") {
+      applyRecorderWatermark(detail.checked === true);
+    } else if (detail.id === "SFXSTUDIO_RECORDER_LIMITER") {
+      applyRecorderLimiter(detail.checked === true);
+    } else if (detail.id === "SFXSTUDIO_RECORDER_CHANNEL") {
+      applyRecorderChannels(detail.value);
+    } else if (detail.id === "SFXSTUDIO_RECORDER_PCMSIGN") {
+      applyRecorderPcmSign(detail.value);
+    }
+  });
 
   const rendererchannel = new BroadcastChannel("renderer-channel");
 
   setInterval(() => {
-    document.getElementById("info_samplerate").textContent =
-      `${audioCtx.sampleRate}Hz`;
-    document.getElementById("info_baselatency").textContent =
-      `${Number(audioCtx.baseLatency).toFixed(3)}ms`;
-    document.getElementById("info_outputlatency").textContent =
-      `${Number(audioCtx.outputLatency).toFixed(3)}ms`;
-    document.getElementById("audioCtx_currenttime").textContent =
-      `${formatTimeFromNumber(audioCtx.currentTime)}`;
-    document.getElementById("audioCtx_underruntime").textContent =
-      `${formatTimeFromNumber(audioCtx.playbackStats.underrunDuration)}`;
-    document.getElementById("info_lostbuffer").textContent =
-      `${audioCtx.playbackStats.underrunEvents}`;
+    updateSettingsControl("info_samplerate", {
+      textContent: `${audioCtx.sampleRate}Hz`,
+    });
+    updateSettingsControl("info_baselatency", {
+      textContent: `${Number(audioCtx.baseLatency).toFixed(3)}ms`,
+    });
+    updateSettingsControl("info_outputlatency", {
+      textContent: `${Number(audioCtx.outputLatency).toFixed(3)}ms`,
+    });
+    updateSettingsControl("audioCtx_currenttime", {
+      textContent: formatTimeFromNumber(audioCtx.currentTime),
+    });
+    updateSettingsControl("audioCtx_underruntime", {
+      textContent: formatTimeFromNumber(
+        audioCtx.playbackStats.underrunDuration,
+      ),
+    });
+    updateSettingsControl("info_lostbuffer", {
+      textContent: String(audioCtx.playbackStats.underrunEvents),
+    });
 
     rendererchannel.postMessage({
       sampleRate: audioCtx.sampleRate,
@@ -3111,8 +3299,8 @@ function normalizePath(input) {
   const merger = audioCtx.createChannelMerger(8);
   merger.connect(masterVolume);
 
-  const checkboxUpmix = document.getElementById("UpmixCheckbox");
-  const upmixValue = document.getElementById("upmixValue");
+  let upmixLevel = Number(localStorage.getItem("UpmixValue")) || 1;
+  let upmixMode = localStorage.getItem("UpmixEnabled") || "auto";
   var isCenterMuted = false;
 
   // channelAssign holds current channel mapping as both array and string
@@ -3123,7 +3311,7 @@ function normalizePath(input) {
   };
 
   function setSRSValueDownmix() {
-    const enabled = checkboxUpmix.value;
+    const enabled = upmixMode;
     sg.channel[0].gain.value =
       channelAssign.array[0] != 1
         ? 0
@@ -3159,7 +3347,7 @@ function normalizePath(input) {
         : document.getElementById("SRS_SIDER").value;
 
     for (let i = 3; i < 8; i++) {
-      dm.setGain(i, Number(upmixValue.value)); // LFE at half level
+      dm.setGain(i, upmixLevel); // LFE at half level
     }
 
     if (
@@ -3176,8 +3364,8 @@ function normalizePath(input) {
     }
   }
 
-  checkboxUpmix.addEventListener("change", () => {
-    const enabled = checkboxUpmix.value;
+  function applyUpmixMode(enabled) {
+    upmixMode = enabled;
     if (enabled == "true") {
       masterVolume.channelCount = 2;
     } else if (enabled == "auto") {
@@ -3188,26 +3376,38 @@ function normalizePath(input) {
     }
 
     setSRSValueDownmix();
-    document.getElementById("upMixValueText").textContent = gainTodB(
-      upmixValue.value,
-    );
+    updateSettingsControl("upMixValueText", {
+      textContent: gainTodB(upmixLevel),
+    });
 
     localStorage.setItem("UpmixEnabled", enabled);
+  }
+
+  applyUpmixMode(upmixMode);
+  updateSettingsControl("UpmixCheckbox", { value: upmixMode });
+  updateSettingsControl("upmixValue", { value: upmixLevel });
+  updateSettingsControl("upMixValueText", {
+    textContent: gainTodB(upmixLevel),
+  });
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.id === "UpmixCheckbox" && detail.eventType === "change") {
+      applyUpmixMode(detail.value);
+    } else if (detail.id === "upmixValue" && detail.eventType === "input") {
+      applyUpmixLevel(detail.value);
+    }
   });
 
-  checkboxUpmix.checked = localStorage.getItem("UpmixEnabled") === "auto";
-  checkboxUpmix.dispatchEvent(new Event("change"));
-
-  upmixValue.addEventListener("input", () => {
-    checkboxUpmix.dispatchEvent(new Event("change"));
+  function applyUpmixLevel(value) {
+    upmixLevel = Math.min(1, Math.max(0.5, Number(value) || 0.5));
+    localStorage.setItem("UpmixValue", upmixLevel);
+    updateSettingsControl("upmixValue", { value: upmixLevel });
+    updateSettingsControl("upMixValueText", {
+      textContent: gainTodB(upmixLevel),
+    });
     setSRSValueDownmix();
-    localStorage.setItem("UpmixValue", upmixValue.value);
-  });
+  }
 
-  const savedUpmix = localStorage.getItem("UpmixValue") || 1;
-
-  upmixValue.value = Number(savedUpmix);
-  upmixValue.dispatchEvent(new Event("input", { bubbles: true }));
+  applyUpmixLevel(upmixLevel);
 
   function updateChannelAssignFromValues(values) {
     const order = [
@@ -3388,9 +3588,6 @@ function normalizePath(input) {
   function setupSurroundValueFader(channelstring) {
     const slider = document.getElementById(`SRS_${channelstring}`);
     const text = document.getElementById(`SRS_${channelstring}_text`);
-    const text2 = document.getElementById(
-      `info_srs_${channelstring.toLowerCase()}`,
-    );
 
     const state =
       localStorage.getItem(`andromeda_audiosettings_save_${channelstring}`) ||
@@ -3403,7 +3600,9 @@ function normalizePath(input) {
         Number(e.target.value),
       );
       text.textContent = gainTodB(e.target.value);
-      text2.textContent = gainTodB(e.target.value);
+      updateSettingsControl(`info_srs_${channelstring.toLowerCase()}`, {
+        textContent: gainTodB(e.target.value),
+      });
     });
 
     slider.value = Number(state);
@@ -3422,10 +3621,8 @@ function normalizePath(input) {
   let skipFrames = 0;
   let frameCounter = 0;
 
-  const skipFramesSelector = document.getElementById("skipFramesSelector");
   const frameratevalue = localStorage.getItem("framerate") || 30;
 
-  const fftbarsizeSelector = document.getElementById("FFTSizeSelector");
   const fftbarsizevalue = localStorage.getItem("fftbarsize") || 512;
 
   const visualizersplit = audioCtx.createChannelSplitter(8);
@@ -3486,10 +3683,10 @@ function normalizePath(input) {
   // Initial check
   updateFPSLimit();
 
-  let VISUALIZER_TYPE = 0;
+  window.VISUALIZER_TYPE = 0;
 
-  function clearBeforeSetVisualizer(index) {
-    VISUALIZER_TYPE = index;
+  window.clearBeforeSetVisualizer = (index) => {
+    window.VISUALIZER_TYPE = index;
     localStorage.setItem("VISUALIZER_TYPE", index);
   }
 
@@ -3527,32 +3724,18 @@ function normalizePath(input) {
   meter.setSpeakerImpedance(8);
   meter.setFullScaleDbu(24);
 
-  const voltageSelect = document.getElementById("meterVoltageSelect");
   const VOLTAGE_KEY = "meterVoltageSelect";
 
-  // current reference voltage, always a number
-  function getVoltageRef() {
-    return parseFloat(voltageSelect.value) || 0.7746;
+  function applyVoltageReference(value) {
+    try {
+      localStorage.setItem(VOLTAGE_KEY, value);
+    } catch (e) {}
+    meter.voltageReference = parseFloat(value) || 0.7746;
   }
 
-  voltageSelect.addEventListener("change", () => {
-    try {
-      localStorage.setItem(VOLTAGE_KEY, voltageSelect.value);
-    } catch (e) {}
-    meter.voltageReference = getVoltageRef();
-  });
-
-  // restore saved value (falls back to the default if missing or invalid)
-  try {
-    const saved = localStorage.getItem(VOLTAGE_KEY);
-    if (
-      saved !== null &&
-      [...voltageSelect.options].some((o) => o.value === saved)
-    ) {
-      voltageSelect.value = saved;
-      voltageSelect.dispatchEvent(new Event("change"));
-    }
-  } catch (e) {}
+  const savedVoltage = localStorage.getItem(VOLTAGE_KEY) || "0.7746";
+  applyVoltageReference(savedVoltage);
+  updateSettingsControl("meterVoltageSelect", { value: savedVoltage });
 
   const METER_MODES = [
     ["peak", "Standard dB"],
@@ -3569,43 +3752,32 @@ function normalizePath(input) {
   ];
   const METER_MODE_KEY = "meterMode";
 
-  function setupMeterModeSelect(meter, select) {
-    if (!select || select.tagName !== "SELECT") {
-      console.error(
-        "setupMeterModeSelect needs a <select> element, got:",
-        select,
-      );
-      return;
-    }
-
-    // fill the options
-    select.innerHTML = "";
-    for (const [value, label] of METER_MODES)
-      select.appendChild(new Option(label, value));
-
-    // user picks a mode: apply it and save it
-    select.addEventListener("change", () => {
-      const selectedOption = select.options[select.selectedIndex];
-      document.getElementById("audiometerformat").textContent = selectedOption
-        ? selectedOption.text
-        : "";
-      meter.setMode(select.value);
-      try {
-        localStorage.setItem(METER_MODE_KEY, select.value);
-      } catch (e) {}
-    });
-
-    // restore the saved mode, then fire 'change' so the handler above applies it
-    let saved = "peak";
-    try {
-      saved = localStorage.getItem(METER_MODE_KEY) || "peak";
-    } catch (e) {}
-    if (!METER_MODES.some((m) => m[0] === saved)) saved = "peak";
-    select.value = saved;
-    select.dispatchEvent(new Event("change"));
+  function applyMeterMode(value) {
+    const mode = METER_MODES.find(([optionValue]) => optionValue === value)
+      ? value
+      : "peak";
+    const label = METER_MODES.find(([optionValue]) => optionValue === mode)[1];
+    document.getElementById("audiometerformat").textContent = label;
+    meter.setMode(mode);
+    localStorage.setItem(METER_MODE_KEY, mode);
   }
 
-  setupMeterModeSelect(meter, document.getElementById("meterModeSelect"));
+  const savedMeterMode = localStorage.getItem(METER_MODE_KEY) || "peak";
+  applyMeterMode(savedMeterMode);
+  updateSettingsControl("meterModeSelect", {
+    options: METER_MODES.map(([value, label]) => ({ value, label })),
+    value: METER_MODES.some(([value]) => value === savedMeterMode)
+      ? savedMeterMode
+      : "peak",
+  });
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.eventType !== "change") return;
+    if (detail.id === "meterVoltageSelect") {
+      applyVoltageReference(detail.value);
+    } else if (detail.id === "meterModeSelect") {
+      applyMeterMode(detail.value);
+    }
+  });
 
   const meters = document.querySelector(".ANDROMEDA_METERS");
   meters.dataset.orientation =
@@ -3901,32 +4073,39 @@ function normalizePath(input) {
 
   window.FUNCTION_UPDATE[0] = startVisualUpdatesonRAF;
 
-  skipFramesSelector.addEventListener("change", () => {
-    framerate = 1000 / Number(skipFramesSelector.value);
-    localStorage.setItem("framerate", skipFramesSelector.value);
-    window.SFXSTUDIO_FRAMERATEVALUE = Number(skipFramesSelector.value);
-  });
+  function applyFrameRate(value) {
+    framerate = 1000 / Number(value);
+    localStorage.setItem("framerate", value);
+    window.SFXSTUDIO_FRAMERATEVALUE = Number(value);
+  }
 
   ipcRenderer.on("change_frametype_visual", (event, type) => {
     VisualFrameUpdate = type;
-    skipFramesSelector.dispatchEvent(new Event("change")); // trigger initial setup
+    applyFrameRate(localStorage.getItem("framerate") || 30);
   });
 
-  framerate = 1000 / frameratevalue;
-  skipFramesSelector.value = frameratevalue;
-  skipFramesSelector.dispatchEvent(new Event("change")); // trigger initial
+  applyFrameRate(frameratevalue);
+  updateSettingsControl("skipFramesSelector", { value: frameratevalue });
   VisualUpdatesStarted = true;
 
   // 📝 Update skipFrames and save to localStorage
-  fftbarsizeSelector.addEventListener("change", (e) => {
-    localStorage.setItem("fftbarsize", e.target.value);
-    analysermeter.fftSize = Number(e.target.value);
+  function applyFftBarSize(value) {
+    localStorage.setItem("fftbarsize", value);
+    analysermeter.fftSize = Number(value);
     timeData = new Uint8Array(analysermeter.frequencyBinCount);
     freqData = new Uint8Array(analysermeter.frequencyBinCount);
-  });
+  }
 
-  fftbarsizeSelector.value = fftbarsizevalue;
-  fftbarsizeSelector.dispatchEvent(new Event("change")); // trigger initial setup
+  applyFftBarSize(fftbarsizevalue);
+  updateSettingsControl("FFTSizeSelector", { value: fftbarsizevalue });
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.eventType !== "change") return;
+    if (detail.id === "skipFramesSelector") {
+      applyFrameRate(detail.value);
+    } else if (detail.id === "FFTSizeSelector") {
+      applyFftBarSize(detail.value);
+    }
+  });
 
   async function outputDeviceConnect(selectedId) {
     await audioCtx.setSinkId(selectedId);
@@ -3938,10 +4117,13 @@ function normalizePath(input) {
     document.getElementById("channelname").textContent = getChannelSetupName(
       audioCtx.destination.maxChannelCount,
     );
+    const outputLabel =
+      outputDeviceOptions.find((option) => option.value === selectedId)?.label ||
+      selectedId;
     const text =
-      outputSelector.value == "default"
+      selectedId == "default"
         ? `Default audio output has now been used`
-        : `The audio device: <strong>${outputSelector.options[outputSelector.options.selectedIndex].label}</strong> is now been used for output`;
+        : `The audio device: <strong>${outputLabel}</strong> is now been used for output`;
 
     snackbar(
       text +
@@ -3951,18 +4133,18 @@ function normalizePath(input) {
     );
     document.getElementById("srsType").src =
       `icons/monosource/${getChannelSetupIcon(audioCtx.destination.maxChannelCount)}.svg`;
-    document.getElementById("info_preferreddefaultoutput").textContent =
-      outputSelector.options[outputSelector.options.selectedIndex].label;
-    document.getElementById("info_outputchannel").textContent =
-      getChannelSetupName(audioCtx.destination.maxChannelCount);
-    checkboxUpmix.dispatchEvent(new Event("change"));
+    updateSettingsControl("info_preferreddefaultoutput", {
+      textContent: outputLabel,
+    });
+    updateSettingsControl("info_outputchannel", {
+      textContent: getChannelSetupName(audioCtx.destination.maxChannelCount),
+    });
+    applyUpmixMode(upmixMode);
   }
 
-  outputSelector.addEventListener("change", async () => {
-    const selectedId = outputSelector.value;
-
+  async function connectOutputDevice(selectedId) {
     try {
-      outputDeviceConnect(selectedId);
+      await outputDeviceConnect(selectedId);
     } catch (err) {
       console.warn(
         "Failed to set output device. Falling back to default.",
@@ -3970,17 +4152,26 @@ function normalizePath(input) {
       );
 
       try {
-        outputDeviceConnect("default");
+        await outputDeviceConnect("default");
       } catch (fallbackErr) {
         console.error("Even default device failed:", fallbackErr);
       }
+    }
+  }
+
+  window.addEventListener("settings-control-change", ({ detail }) => {
+    if (detail.id === "outputSelector" && detail.eventType === "change") {
+      void connectOutputDevice(detail.value);
     }
   });
 
   function setDevice() {
     const value = localStorage.getItem("preferredOutputDevice") || "default";
-    outputSelector.value = value;
-    outputSelector.dispatchEvent(new Event("change"));
+    updateSettingsControl("outputSelector", {
+      options: outputDeviceOptions,
+      value,
+    });
+    void connectOutputDevice(value);
   }
 
   setTimeout(() => {
